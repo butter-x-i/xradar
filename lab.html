@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1628">
+<title>버터연구실</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#0B1628;--card:#102038;--box:#1A2D4A;--line:#24344F;--ink:#fff;--soft:#A9B5C9;--mute:#7F8DA6;--up:#3DDC97;--dn:#FF6B6B;--gold:#F5C451}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Noto Sans KR",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 6px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}
+h1 a{font-size:13px;font-weight:400;color:var(--soft);text-decoration:none;background:var(--box);border-radius:16px;padding:4px 10px;margin-left:auto}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:18px;padding:6px 12px;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:6px 10px}
+.sec{background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+.sec h2{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:6px}
+.sub{color:var(--soft);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.chips button,.btn{flex:none;border:1px solid var(--line);background:var(--box);color:var(--ink);border-radius:18px;padding:7px 12px;font-size:14px}
+.btn.main{background:var(--up);color:var(--bg);border-color:var(--up);font-weight:700}
+.btn.warn{color:var(--dn)}
+.chips button.on{background:var(--ink);color:var(--bg)}
+input,select,textarea{width:100%;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit}
+textarea{min-height:44px;resize:vertical}
+label{display:block;margin:8px 0 4px;color:var(--soft);font-size:13px}
+.ask{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.ask textarea{flex:1}
+.log{display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:12px;padding:9px 11px;max-width:100%;overflow-x:auto}
+.msg.me{background:var(--box);align-self:flex-end;max-width:88%}
+.msg.ai{background:var(--card);border:1px solid var(--line)}
+.msg.err{border-color:var(--dn);color:var(--dn)}
+.msg table{border-collapse:collapse;font-size:13px;margin:6px 0}
+.msg td,.msg th{border:1px solid var(--line);padding:3px 6px;text-align:right}
+.msg th{color:var(--soft)}
+.msg pre,.txt{background:#07101E;border-radius:8px;padding:8px;overflow-x:auto;font-size:12px;white-space:pre-wrap}
+.msg img{max-width:100%;border-radius:8px;background:#fff;margin:6px 0}
+.msg h3,.msg h4{margin:8px 0 4px}
+.cite{color:var(--gold);font-size:12px}
+details{margin-top:6px}summary{color:var(--soft);font-size:13px}
+.say{background:none;border:0;color:var(--soft);font-size:13px;padding:2px 0}
+.hide{display:none!important}
+.doc{display:grid;grid-template-columns:56px 1fr auto;gap:10px;background:var(--card);border-radius:14px;padding:10px;margin:8px 0;align-items:center}
+.doc .th{width:56px;height:72px;border-radius:6px;background:var(--box) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:22px}
+.doc b{display:block;font-size:15px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.pg{position:relative;background:var(--box);border-radius:8px;overflow:hidden;aspect-ratio:3/4}
+.pg img{width:100%;height:100%;object-fit:cover;display:block}
+.pg span{position:absolute;left:4px;bottom:4px;background:#0B1628cc;border-radius:6px;padding:0 6px;font-size:12px}
+.pg button{position:absolute;right:4px;top:4px;border:0;border-radius:6px;background:#0B1628cc;color:var(--ink);font-size:12px;padding:2px 6px}
+#viewer,#editor{position:fixed;inset:0;z-index:20;background:#050B16;display:flex;flex-direction:column}
+#viewer img{flex:1;object-fit:contain;width:100%;min-height:0}
+.bar{display:flex;gap:6px;padding:8px;overflow-x:auto;background:var(--card);align-items:center}
+#edWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:none}
+#edCanvas{max-width:100%;max-height:100%;touch-action:none}
+.sl{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding:0 10px;background:var(--card)}
+.sl input{padding:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 14px;font-size:14px;z-index:30}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--soft);padding:12px 0;font-size:14px}
+nav button.on{color:var(--up);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 버터연구실 <a href="index.html">X 레이더로</a></h1>
+  <div class="tabs"><button class="on">아이 랩</button></div>
+</header>
+<main>
+  <!-- ===== 문서 ===== -->
+  <div id="v-doc">
+    <!-- 목록 -->
+    <div id="docList">
+      <div class="sec">
+        <h2>문서함</h2>
+        <div class="row">
+          <button class="btn main" id="btnCam">📷 문서 찍기</button>
+          <button class="btn" id="btnImg">🖼 사진에서</button>
+          <button class="btn" id="btnPdf">📄 PDF 가져오기</button>
+        </div>
+        <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
+        <input type="file" id="fImg" accept="image/*" multiple class="hide">
+        <input type="file" id="fPdf" accept="application/pdf,.pdf" class="hide">
+        <input id="search" placeholder="제목·폴더·내용 검색" style="margin-top:10px">
+        <div class="chips" id="folders"></div>
+      </div>
+      <div id="docs"></div>
+    </div>
+    <!-- 상세 -->
+    <div id="docDetail" class="hide">
+      <div class="sec">
+        <div class="row" style="margin-bottom:8px"><button class="btn" id="dBack">← 문서함</button><span class="sub" id="dInfo" style="margin-left:auto"></span></div>
+        <input id="dTitle" placeholder="제목">
+        <div class="row" style="margin-top:6px">
+          <select id="dFolder" style="flex:1"></select>
+          <button class="btn" id="dAddPage">📷 장 추가</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="dExpPdf">⬇ PDF로</button>
+          <button class="btn" id="dExpImg">⬇ 이미지로</button>
+          <button class="btn" id="dExpTxt">⬇ 텍스트로</button>
+          <button class="btn warn" id="dDel">삭제</button>
+        </div>
+      </div>
+      <div class="pages" id="dPages"></div>
+      <div class="sec" id="dTextBox"><details><summary>옮긴 글자 보기</summary><div class="txt" id="dText"></div></details></div>
+      <div class="sec">
+        <h2>Claude와 읽기</h2>
+        <div class="chips" id="docQuick">
+          <button data-q="이 문서를 3줄로 요약해 주세요.">3줄 요약</button>
+          <button data-q="연구문제, 이론틀, 자료와 방법, 핵심 결과, 기여를 항목별로 정리해 주세요.">구조 정리</button>
+          <button data-q="이 글의 이론틀과 핵심 개념을 처음 배우는 사람에게 설명하듯 풀어 주세요.">이론틀 설명</button>
+          <button data-q="이 연구의 한계를 짚고, 사회연대경제·사회정책 연구자가 후속 연구나 인용으로 연결할 지점을 제안해 주세요.">한계·내 연구 연결</button>
+          <button data-ocr="1">글자로 옮기기</button>
+        </div>
+      </div>
+      <div class="log" id="docLog"></div>
+      <div class="ask"><textarea id="docQ" placeholder="이 문서에 대해 물어보세요"></textarea><button class="btn main" id="docSend">보내기</button></div>
+    </div>
+  </div>
+
+  <!-- ===== 영어 ===== -->
+  <div id="v-eng" class="hide">
+    <div class="sec">
+      <h2>영어 대화</h2>
+      <div class="chips" id="engRole">
+        <button data-r="conf" class="on">학회 질의응답</button>
+        <button data-r="sup">교수 면담</button>
+        <button data-r="rev">리뷰어 대응</button>
+        <button data-r="talk">자유 대화</button>
+      </div>
+      <div class="sub">키보드 마이크(음성 입력)로 말하면 글자로 들어가요.</div>
+    </div>
+    <div class="log" id="engLog"></div>
+    <div class="ask"><textarea id="engQ" placeholder="Say something in English"></textarea><button class="btn main" id="engSend">Send</button></div>
+    <div class="chips" style="margin-top:8px"><button id="engWrap">오늘 표현 정리</button><button id="engReset">새 대화</button></div>
+  </div>
+
+  <!-- ===== 통계 ===== -->
+  <div id="v-stat" class="hide">
+    <div class="sec">
+      <h2>양적 통계</h2>
+      <input type="file" id="statFile" accept=".csv,.xlsx,.xls,.dta,.sav,.parquet,text/csv">
+      <div class="sub" id="statName">자료를 올리면 Claude가 서버에서 파이썬으로 실제 분석을 돌려요.</div>
+      <div class="chips" id="statQuick">
+        <button data-q="자료 구조(단위, 기간, 변수, 결측)를 파악하고 주요 변수의 기술통계 표를 만들어 주세요.">자료 파악</button>
+        <button data-q="시군구×연도 패널로 보고, 이원 고정효과 회귀(시군구·연도 고정효과, 시군구 군집 표준오차)를 돌려 주세요. 종속변수와 설명변수는 먼저 제안하고 바로 추정해 주세요.">고정효과 패널회귀</button>
+        <button data-q="주요 변수의 연도별 추이 그래프를 그려 주세요.">추이 그래프</button>
+        <button data-q="주요 변수 간 상관행렬과 다중공선성(VIF)을 확인해 주세요.">상관·VIF</button>
+      </div>
+    </div>
+    <div class="log" id="statLog"></div>
+    <div class="ask"><textarea id="statQ" placeholder="분석을 한국어로 요청하세요"></textarea><button class="btn main" id="statSend">분석</button></div>
+    <div class="chips" style="margin-top:8px"><button id="statReset">새 분석</button></div>
+  </div>
+
+  <!-- ===== 설정 ===== -->
+  <div id="v-set" class="hide">
+    <div class="sec">
+      <h2>설정</h2>
+      <label>Claude API 키 (이 폰 앱 안에만 저장)</label>
+      <input type="password" id="setKey" autocomplete="off" placeholder="sk-ant-...">
+      <label>모델</label>
+      <select id="setModel">
+        <option value="claude-opus-5-5">Claude Opus 5.5 (기본, 가장 정확)</option>
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (절반 가격)</option>
+      </select>
+      <div class="row" style="margin-top:10px"><button class="btn main" id="setSave">저장</button><button class="btn" id="setDel">키 지우기</button></div>
+      <div class="sub" id="setMsg" style="margin-top:8px"></div>
+      <div class="sub" style="margin-top:8px">콘솔(platform.claude.com)에서 이 키에 월 사용 한도를 걸어 두세요.</div>
+    </div>
+    <div class="sec">
+      <h2>보관함</h2>
+      <div class="sub" id="setStore"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="setBackup">⬇ 문서함 전체 백업(PDF 묶음)</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- 페이지 크게 보기 -->
+<div id="viewer" class="hide">
+  <div class="bar"><button class="btn" id="vClose">닫기</button><button class="btn" id="vPrev">◀</button><span class="sub" id="vNum"></span><button class="btn" id="vNext">▶</button><button class="btn" id="vEdit">보정</button><button class="btn warn" id="vDel">이 장 삭제</button></div>
+  <img id="vImg" alt="">
+</div>
+
+<!-- 보정 -->
+<div id="editor" class="hide">
+  <div class="bar">
+    <button class="btn" id="eCancel">취소</button>
+    <button class="btn" id="eRot">↻ 회전</button>
+    <button class="btn" id="eFull">전체</button>
+    <select id="eMode" style="width:auto"><option value="doc">문서(그림자 제거)</option><option value="gray">흑백</option><option value="color">컬러</option></select>
+    <button class="btn main" id="eOk" style="margin-left:auto">적용</button>
+  </div>
+  <div class="sub" style="padding:4px 10px;background:var(--card)">네 모서리 점을 종이 끝에 맞추면 반듯하게 펴져요.</div>
+  <div id="edWrap"><canvas id="edCanvas"></canvas></div>
+  <div class="sl"><span class="sub">밝기</span><input type="range" id="eBri" min="-80" max="80" value="0"></div>
+  <div class="sl" style="padding-bottom:10px"><span class="sub">대비</span><input type="range" id="eCon" min="-60" max="80" value="20"></div>
+</div>
+
+<div id="toast" class="hide"></div>
+<nav id="nav"><button data-v="doc" class="on">문서</button><button data-v="eng">영어</button><button data-v="stat">통계</button><button data-v="set">설정</button></nav>
+
+<script type="module">
+import Anthropic from "https://esm.sh/@anthropic-ai/sdk@1.20.0";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = t => { const d = $("toast"); d.textContent = t; d.classList.remove("hide"); clearTimeout(toast.h); toast.h = setTimeout(() => d.classList.add("hide"), 2200); };
+const KEY = "ip_key", MODEL = "ip_model";
+const getKey = () => localStorage.getItem(KEY) || "";
+const getModel = () => localStorage.getItem(MODEL) || "claude-opus-5-5";
+let client = null;
+function api() {
+  const k = getKey();
+  if (!k) { show("set"); throw new Error("설정에서 API 키를 먼저 넣어 주세요."); }
+  if (!client || client.apiKey !== k) client = new Anthropic({ apiKey: k, dangerouslyAllowBrowser: true });
+  return client;
+}
+
+/* ---------- 화면 전환 ---------- */
+function show(v) {
+  for (const x of ["doc", "eng", "stat", "set"]) $("v-" + x).classList.toggle("hide", x !== v);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  localStorage.setItem("lab_view", v);
+  if (v === "set") storeInfo();
+}
+$("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
+
+/* ---------- 간단 마크다운 ---------- */
+function md(src) {
+  const lines = String(src).split("\n"), out = [];
+  let i = 0, list = null;
+  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { close(); const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue; }
+    if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      close(); const row = (r, t) => "<tr>" + r.trim().replace(/^\||\|$/g, "").split("|").map(c => `<${t}>${inline(c.trim())}</${t}>`).join("") + "</tr>";
+      let h = "<table>" + row(l, "th"); i += 2;
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) h += row(lines[i++], "td");
+      out.push(h + "</table>"); continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { close(); const n = Math.min(m[1].length + 2, 4); out.push(`<h${n}>${inline(m[2])}</h${n}>`); }
+    else if ((m = l.match(/^\s*[-*]\s+(.*)/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if (!l.trim()) close();
+    else { close(); out.push(`<p>${inline(l)}</p>`); }
+    i++;
+  }
+  close(); return out.join("");
+}
+
+/* ---------- Claude 공통 ---------- */
+function bubble(log, who, html) {
+  const d = document.createElement("div"); d.className = "msg " + who; d.innerHTML = html;
+  $(log).appendChild(d); d.scrollIntoView({ behavior: "smooth", block: "end" }); return d;
+}
+const fail = (log, e) => bubble(log, "ai err", esc(e?.message || String(e)));
+// 스트리밍 호출. 거절되면 서버가 다른 모델로 넘겨 줌(fallbacks).
+async function ask(params, onText) {
+  const stream = api().beta.messages.stream({
+    model: getModel(), max_tokens: 64000,
+    betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+    ...params,
+  });
+  if (onText) stream.on("text", onText);
+  const msg = await stream.finalMessage();
+  if (msg.stop_reason === "refusal") throw new Error("Claude가 이 요청에 답하지 않았어요. 표현을 바꿔 다시 물어보세요.");
+  return msg;
+}
+const textOf = msg => msg.content.filter(b => b.type === "text").map(b => b.text).join("");
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+
+/* ---------- 저장소(IndexedDB, 앱 안에 보관) ---------- */
+const db = await new Promise((ok, no) => {
+  const r = indexedDB.open("butterlab", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("docs", { keyPath: "id" });
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+try { navigator.storage?.persist?.(); } catch (e) {}
+const store = (mode, fn) => new Promise((ok, no) => {
+  const t = db.transaction("docs", mode), r = fn(t.objectStore("docs"));
+  t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error);
+});
+const allDocs = () => store("readonly", s => s.getAll());
+const getDoc = id => store("readonly", s => s.get(id));
+const putDoc = d => { d.updated = Date.now(); return store("readwrite", s => s.put(d)); };
+const delDoc = id => store("readwrite", s => s.delete(id));
+const folderList = () => JSON.parse(localStorage.getItem("lab_folders") || '["논문","보고서","강의","기타"]');
+const saveFolders = f => localStorage.setItem("lab_folders", JSON.stringify(f));
+async function storeInfo() {
+  const ds = await allDocs(); let n = 0, sz = 0;
+  ds.forEach(d => { n += d.pages.length; d.pages.forEach(p => sz += p.blob.size + (p.orig?.size || 0)); if (d.pdf) sz += d.pdf.size; });
+  $("setStore").textContent = `문서 ${ds.length}개 · 장 ${n}개 · 약 ${(sz / 1048576).toFixed(1)}MB (앱 안에 저장, 앱을 지우면 함께 지워져요)`;
+}
+
+/* ---------- 내보내기 ---------- */
+// 앱(APK)에 XRN.saveFile이 있으면 다운로드 폴더에 저장, 없으면 브라우저 다운로드.
+async function saveOut(name, mime, blob) {
+  if (window.XRN && XRN.saveFile) { XRN.saveFile(name, mime, await b64(blob)); toast("다운로드 폴더에 저장했어요"); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+const safe = s => String(s || "문서").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60);
+const loadImg = blob => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(blob); });
+async function pdfOf(doc) {
+  if (doc.pdf && !doc.pages.length) return doc.pdf;
+  const { jsPDF } = await import("https://esm.sh/jspdf@4.2.1");
+  let pdf = null;
+  for (const p of doc.pages) {
+    const img = await loadImg(p.blob), w = img.naturalWidth, h = img.naturalHeight;
+    const W = 595, H = Math.round(595 * h / w), o = w > h ? "l" : "p";
+    if (!pdf) pdf = new jsPDF({ unit: "pt", format: [W, H], orientation: o });
+    else pdf.addPage([W, H], o);
+    pdf.addImage(img, "JPEG", 0, 0, W, H);
+    URL.revokeObjectURL(img.src);
+  }
+  return pdf ? pdf.output("blob") : null;
+}
+
+/* ---------- 문서함 화면 ---------- */
+let curFolder = "전체", cur = null, urls = [];
+const freeUrls = () => { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; };
+const url = blob => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
+const ymd = t => new Date(t).toLocaleDateString("ko-KR", { year: "2-digit", month: "2-digit", day: "2-digit" });
+async function renderList() {
+  freeUrls();
+  const fs = folderList();
+  $("folders").innerHTML = ["전체", ...fs].map(f => `<button data-f="${esc(f)}" class="${f === curFolder ? "on" : ""}">${esc(f)}</button>`).join("") + `<button data-f="+">+ 폴더</button>`;
+  const q = $("search").value.trim().toLowerCase();
+  let ds = (await allDocs()).sort((a, b) => b.updated - a.updated);
+  if (curFolder !== "전체") ds = ds.filter(d => d.folder === curFolder);
+  if (q) ds = ds.filter(d => (d.title + " " + d.folder + " " + (d.text || "")).toLowerCase().includes(q));
+  $("docs").innerHTML = ds.length ? ds.map(d => `<div class="doc" data-id="${d.id}">
+      <div class="th" style="${d.pages[0] ? `background-image:url(${url(d.pages[0].blob)})` : ""}">${d.pages[0] ? "" : "📄"}</div>
+      <div><b>${esc(d.title)}</b><span class="sub">${esc(d.folder)} · ${d.pages.length ? d.pages.length + "장" : "PDF"} · ${ymd(d.updated)}</span></div>
+      <div class="sub">›</div></div>`).join("") : `<div class="sub" style="text-align:center;padding:30px 0">${q ? "찾는 문서가 없어요" : "문서를 찍거나 가져와 보세요"}</div>`;
+}
+$("folders").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.f === "+") { const n = (prompt("새 폴더 이름") || "").trim(); if (n && !folderList().includes(n)) saveFolders([...folderList(), n]); }
+  else curFolder = b.dataset.f;
+  renderList();
+});
+$("search").addEventListener("input", renderList);
+$("docs").addEventListener("click", e => { const d = e.target.closest(".doc"); if (d) openDoc(d.dataset.id); });
+
+async function newDoc(extra) {
+  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: "새 문서 " + new Date().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+    folder: curFolder !== "전체" ? curFolder : folderList()[0] || "기타", created: Date.now(), pages: [], pdf: null, text: "", ...extra };
+  await putDoc(d); return d;
+}
+
+/* ---------- 촬영·가져오기 ---------- */
+let addTarget = null; // 장을 추가할 문서 id (없으면 새 문서)
+$("btnCam").onclick = () => { addTarget = null; $("fCam").click(); };
+$("btnImg").onclick = () => { addTarget = null; $("fImg").click(); };
+$("btnPdf").onclick = () => $("fPdf").click();
+$("dAddPage").onclick = () => { addTarget = cur.id; $("fCam").click(); };
+async function takeImages(files) {
+  if (!files.length) return;
+  let doc = addTarget ? await getDoc(addTarget) : await newDoc();
+  for (const f of files) {
+    const res = await editImage(f);
+    if (!res) continue;
+    doc = await getDoc(doc.id); doc.pages.push(res); await putDoc(doc);
+  }
+  doc = await getDoc(doc.id);
+  if (!doc.pages.length && !doc.pdf) { await delDoc(doc.id); renderList(); return; }
+  openDoc(doc.id);
+  if (files.length === 1 && confirm("다음 장도 찍을까요?")) { addTarget = doc.id; $("fCam").click(); }
+}
+$("fCam").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; takeImages(f); });
+$("fImg").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; takeImages(f); });
+$("fPdf").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const d = await newDoc({ title: f.name.replace(/\.pdf$/i, ""), pdf: f });
+  openDoc(d.id);
+});
+
+/* ---------- 문서 상세 ---------- */
+let docMsgs = [];
+async function openDoc(id) {
+  cur = await getDoc(id); docMsgs = []; $("docLog").innerHTML = "";
+  $("docList").classList.add("hide"); $("docDetail").classList.remove("hide");
+  renderDetail(); window.scrollTo(0, 0);
+}
+function renderDetail() {
+  freeUrls();
+  const d = cur;
+  $("dTitle").value = d.title;
+  const fs = folderList(); if (!fs.includes(d.folder)) fs.push(d.folder);
+  $("dFolder").innerHTML = fs.map(f => `<option ${f === d.folder ? "selected" : ""}>${esc(f)}</option>`).join("");
+  $("dInfo").textContent = `${ymd(d.created)} 만듦`;
+  $("dPages").innerHTML = (d.pdf ? `<div class="pg" data-pdf="1" style="display:flex;align-items:center;justify-content:center;font-size:30px">📄<span>PDF</span></div>` : "") +
+    d.pages.map((p, i) => `<div class="pg" data-i="${i}"><img src="${url(p.blob)}" alt=""><span>${i + 1}</span></div>`).join("");
+  $("dTextBox").classList.toggle("hide", !d.text);
+  $("dText").textContent = d.text || "";
+  $("dExpTxt").classList.toggle("hide", !d.text);
+  $("dExpImg").classList.toggle("hide", !d.pages.length);
+}
+$("dBack").onclick = () => { $("docDetail").classList.add("hide"); $("docList").classList.remove("hide"); cur = null; renderList(); };
+$("dTitle").addEventListener("change", async () => { cur.title = $("dTitle").value.trim() || cur.title; await putDoc(cur); });
+$("dFolder").addEventListener("change", async () => { cur.folder = $("dFolder").value; await putDoc(cur); toast(cur.folder + " 폴더로 옮겼어요"); });
+$("dDel").onclick = async () => { if (!confirm("이 문서를 지울까요?")) return; await delDoc(cur.id); $("dBack").onclick(); };
+$("dExpPdf").onclick = async () => { toast("PDF 만드는 중…"); const p = await pdfOf(cur); if (p) saveOut(safe(cur.title) + ".pdf", "application/pdf", p); };
+$("dExpImg").onclick = async () => { for (let i = 0; i < cur.pages.length; i++) await saveOut(`${safe(cur.title)}_${i + 1}.jpg`, "image/jpeg", cur.pages[i].blob); };
+$("dExpTxt").onclick = () => saveOut(safe(cur.title) + ".md", "text/markdown", new Blob([cur.text], { type: "text/markdown" }));
+$("dPages").addEventListener("click", e => {
+  const p = e.target.closest(".pg"); if (!p) return;
+  if (p.dataset.pdf) { saveOut(safe(cur.title) + ".pdf", "application/pdf", cur.pdf); return; }
+  openViewer(+p.dataset.i);
+});
+
+/* ---------- 크게 보기 ---------- */
+let vi = 0;
+function openViewer(i) {
+  vi = Math.max(0, Math.min(i, cur.pages.length - 1));
+  if (!cur.pages.length) { $("viewer").classList.add("hide"); return; }
+  $("vImg").src = url(cur.pages[vi].blob); $("vNum").textContent = `${vi + 1} / ${cur.pages.length}`;
+  $("viewer").classList.remove("hide");
+}
+$("vClose").onclick = () => { $("viewer").classList.add("hide"); renderDetail(); };
+$("vPrev").onclick = () => openViewer(vi - 1);
+$("vNext").onclick = () => openViewer(vi + 1);
+$("vDel").onclick = async () => { if (!confirm("이 장을 지울까요?")) return; cur.pages.splice(vi, 1); await putDoc(cur); openViewer(vi); };
+$("vEdit").onclick = async () => {
+  const p = cur.pages[vi]; const res = await editImage(p.orig || p.blob, p.edit);
+  if (res) { cur.pages[vi] = res; await putDoc(cur); openViewer(vi); }
+};
+
+/* ---------- 보정(자르기·원근·밝기·대비·그림자 제거) ---------- */
+function solve(A, b) { // 가우스 소거
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function homography(src, dst) { // dst 점 -> src 점
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = dst[i], [u, v] = src[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  return [...solve(A, b), 1];
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function warp(srcCanvas, q) {
+  const W0 = Math.max(dist(q[0], q[1]), dist(q[3], q[2])), H0 = Math.max(dist(q[0], q[3]), dist(q[1], q[2]));
+  const k = Math.min(1, 2200 / Math.max(W0, H0)), W = Math.round(W0 * k), H = Math.round(H0 * k);
+  const h = homography(q, [[0, 0], [W, 0], [W, H], [0, H]]);
+  const sw = srcCanvas.width, sh = srcCanvas.height, sd = srcCanvas.getContext("2d").getImageData(0, 0, sw, sh).data;
+  const out = document.createElement("canvas"); out.width = W; out.height = H;
+  const octx = out.getContext("2d"), od = octx.createImageData(W, H), o = od.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const z = h[6] * x + h[7] * y + 1, u = (h[0] * x + h[1] * y + h[2]) / z, v = (h[3] * x + h[4] * y + h[5]) / z;
+    const x0 = Math.max(0, Math.min(sw - 2, u | 0)), y0 = Math.max(0, Math.min(sh - 2, v | 0)), fx = Math.min(1, Math.max(0, u - x0)), fy = Math.min(1, Math.max(0, v - y0));
+    const i00 = (y0 * sw + x0) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4, j = (y * W + x) * 4;
+    for (let c = 0; c < 3; c++) o[j + c] = (sd[i00 + c] * (1 - fx) + sd[i10 + c] * fx) * (1 - fy) + (sd[i01 + c] * (1 - fx) + sd[i11 + c] * fx) * fy;
+    o[j + 3] = 255;
+  }
+  octx.putImageData(od, 0, 0); return out;
+}
+function finish(c, mode, bri, con) {
+  const W = c.width, H = c.height, ctx = c.getContext("2d"), im = ctx.getImageData(0, 0, W, H), d = im.data;
+  let bg = null;
+  if (mode === "doc") { // 흐린 배경을 만들어 나누면 그림자·얼룩이 빠짐
+    const s = document.createElement("canvas"); s.width = Math.max(1, W >> 5); s.height = Math.max(1, H >> 5);
+    const sc = s.getContext("2d"); sc.imageSmoothingQuality = "high"; sc.drawImage(c, 0, 0, s.width, s.height);
+    const b = document.createElement("canvas"); b.width = W; b.height = H; const bc = b.getContext("2d"); bc.imageSmoothingQuality = "high"; bc.drawImage(s, 0, 0, W, H);
+    bg = bc.getImageData(0, 0, W, H).data;
+  }
+  const f = (259 * (con * 2.55 + 255)) / (255 * (259 - con * 2.55)), add = bri * 1.6;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (mode !== "color") { let L = 0.299 * r + 0.587 * g + 0.114 * b; if (bg) L = Math.min(255, L / Math.max(1, 0.299 * bg[i] + 0.587 * bg[i + 1] + 0.114 * bg[i + 2]) * 240); r = g = b = L; }
+    d[i] = f * (r + add - 128) + 128; d[i + 1] = f * (g + add - 128) + 128; d[i + 2] = f * (b + add - 128) + 128;
+  }
+  ctx.putImageData(im, 0, 0); return c;
+}
+const toBlob = (c, q = 0.85) => new Promise(ok => c.toBlob(ok, "image/jpeg", q));
+let ed = null;
+async function editImage(fileOrBlob, prev) {
+  const img = await loadImg(fileOrBlob);
+  const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+  const src = document.createElement("canvas"); src.width = Math.round(img.naturalWidth * k); src.height = Math.round(img.naturalHeight * k);
+  src.getContext("2d").drawImage(img, 0, 0, src.width, src.height); URL.revokeObjectURL(img.src);
+  const orig = fileOrBlob instanceof Blob && fileOrBlob.size < 4e6 ? fileOrBlob : await toBlob(src, 0.9);
+  return new Promise(done => {
+    ed = { src, rot: prev?.rot || 0, q: null, drag: -1, done, orig };
+    for (let r = 0; r < ed.rot; r++) rotate(true);
+    const w = ed.src.width, h = ed.src.height, m = 0.04;
+    ed.q = prev?.q ? prev.q.map(p => [...p]) : [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]];
+    $("eMode").value = prev?.mode || "doc"; $("eBri").value = prev?.bri ?? 0; $("eCon").value = prev?.con ?? 20;
+    $("editor").classList.remove("hide"); draw();
+  });
+}
+function rotate(silent) {
+  const s = ed.src, c = document.createElement("canvas"); c.width = s.height; c.height = s.width;
+  const x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(s, 0, 0); ed.src = c;
+  if (!silent) { ed.rot = (ed.rot + 1) % 4; const w = c.width, h = c.height, m = 0.04; ed.q = [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]]; draw(); }
+}
+function draw() {
+  const cv = $("edCanvas"), s = ed.src, wrap = $("edWrap");
+  const k = Math.min(wrap.clientWidth / s.width, wrap.clientHeight / s.height); ed.k = k;
+  cv.width = Math.round(s.width * k); cv.height = Math.round(s.height * k);
+  const x = cv.getContext("2d"); x.drawImage(s, 0, 0, cv.width, cv.height);
+  x.fillStyle = "rgba(61,220,151,.18)"; x.strokeStyle = "#3DDC97"; x.lineWidth = 2;
+  x.beginPath(); ed.q.forEach((p, i) => i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)); x.closePath(); x.fill(); x.stroke();
+  ed.q.forEach(p => { x.beginPath(); x.arc(p[0] * k, p[1] * k, 12, 0, 7); x.fillStyle = "#F5C451"; x.fill(); });
+}
+const ptr = e => { const r = $("edCanvas").getBoundingClientRect(); return [(e.clientX - r.left) / ed.k, (e.clientY - r.top) / ed.k]; };
+$("edCanvas").addEventListener("pointerdown", e => {
+  const p = ptr(e); let best = -1, bd = 40 / ed.k;
+  ed.q.forEach((c, i) => { const dd = dist(c, p); if (dd < bd) { bd = dd; best = i; } });
+  ed.drag = best; if (best >= 0) $("edCanvas").setPointerCapture(e.pointerId);
+});
+$("edCanvas").addEventListener("pointermove", e => {
+  if (!ed || ed.drag < 0) return; const p = ptr(e);
+  ed.q[ed.drag] = [Math.max(0, Math.min(ed.src.width, p[0])), Math.max(0, Math.min(ed.src.height, p[1]))]; draw();
+});
+$("edCanvas").addEventListener("pointerup", () => { if (ed) ed.drag = -1; });
+$("eRot").onclick = () => rotate(false);
+$("eFull").onclick = () => { const w = ed.src.width, h = ed.src.height; ed.q = [[0, 0], [w, 0], [w, h], [0, h]]; draw(); };
+$("eCancel").onclick = () => { $("editor").classList.add("hide"); const d = ed.done; ed = null; d(null); };
+$("eOk").onclick = async () => {
+  $("eOk").textContent = "처리 중…";
+  await new Promise(r => setTimeout(r, 30));
+  const mode = $("eMode").value, bri = +$("eBri").value, con = +$("eCon").value;
+  const out = finish(warp(ed.src, ed.q), mode, bri, con);
+  const blob = await toBlob(out);
+  $("eOk").textContent = "적용"; $("editor").classList.add("hide");
+  const d = ed.done, res = { blob, orig: ed.orig, edit: { q: ed.q, rot: ed.rot, mode, bri, con } }; ed = null; d(res);
+};
+addEventListener("resize", () => { if (ed) draw(); });
+
+/* ---------- Claude와 읽기 ---------- */
+const DOC_SYS = "당신은 사회정책·사회연대경제 분야 연구자를 돕는 학술 읽기 조교입니다. 첨부 문서(PDF 또는 찍은 문서 사진)를 근거로 한국어로 간결하게 답하세요. 핵심 학술 용어는 처음 나올 때 원어를 괄호로 병기하세요. 근거가 된 쪽(사진은 몇 번째 장)을 밝히고, 문서에 없는 내용은 없다고 말하세요.";
+async function docBlocks(d) {
+  const out = [];
+  if (d.pdf) out.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: await b64(d.pdf) }, title: d.title, citations: { enabled: true } });
+  const ps = d.pages.slice(0, 100);
+  for (let i = 0; i < ps.length; i++) { out.push({ type: "text", text: `[${i + 1}장]` }); out.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: await b64(ps[i].blob) } }); }
+  if (out.length) out[out.length - 1].cache_control = { type: "ephemeral" };
+  return out;
+}
+function renderCited(msg) {
+  return md(msg.content.filter(b => b.type === "text").map(b => {
+    const c = (b.citations || []).map(x => x.start_page_number ? (x.end_page_number - 1 > x.start_page_number ? `p.${x.start_page_number}-${x.end_page_number - 1}` : `p.${x.start_page_number}`) : "").filter(Boolean);
+    return b.text + (c.length ? ` 〔${[...new Set(c)].join(", ")}〕` : "");
+  }).join("")).replace(/〔([^〕]+)〕/g, '<span class="cite">($1)</span>');
+}
+async function docAsk(q, ocr) {
+  if (!q.trim() || !cur) return;
+  if (!cur.pdf && !cur.pages.length) { fail("docLog", new Error("문서에 장이 없어요.")); return; }
+  bubble("docLog", "me", esc(ocr ? "글자로 옮기기" : q));
+  const out = bubble("docLog", "ai", "…"); let buf = "";
+  try {
+    const blocks = await docBlocks(cur);
+    if (ocr) {
+      const msg = await ask({ system: "문서의 글자를 빠짐없이 원문 그대로 옮기세요. 제목·문단·표는 마크다운으로 살리고, 장이 바뀌면 '--- n장 ---'으로 표시하세요. 설명은 붙이지 마세요.",
+        messages: [{ role: "user", content: [...blocks, { type: "text", text: "이 문서의 글자를 모두 옮겨 주세요." }] }], output_config: { effort: "low" } },
+        t => { buf += t; out.innerHTML = `<div class="txt">${esc(buf)}</div>`; });
+      cur.text = textOf(msg); await putDoc(cur); renderDetail();
+      out.innerHTML = "옮긴 글자를 문서에 저장했어요. 위 '옮긴 글자 보기'와 검색, 텍스트 내보내기에 쓰여요.";
+      return;
+    }
+    docMsgs.push({ role: "user", content: docMsgs.length ? [{ type: "text", text: q }] : [...blocks, { type: "text", text: q }] });
+    const msg = await ask({ system: DOC_SYS, messages: docMsgs, output_config: { effort: "high" } }, t => { buf += t; out.innerHTML = md(buf); });
+    docMsgs.push({ role: "assistant", content: msg.content });
+    out.innerHTML = renderCited(msg);
+  } catch (e) { if (!ocr) docMsgs.pop(); out.remove(); fail("docLog", e); }
+}
+$("docQuick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) b.dataset.ocr ? docAsk("ocr", true) : docAsk(b.dataset.q); });
+$("docSend").addEventListener("click", () => { const q = $("docQ").value; $("docQ").value = ""; docAsk(q); });
+
+/* ---------- 영어 대화 ---------- */
+const ROLES = {
+  conf: "You are an audience member at an international social policy conference, asking the presenter (the user) questions about their research on the social and solidarity economy in Korea.",
+  sup: "You are a senior professor meeting the user, a Korean researcher in social policy and social economy, to discuss their research plans and career.",
+  rev: "You are a journal reviewer (SSCI social policy journal) discussing your review comments with the author (the user), who must respond and defend their paper.",
+  talk: "You are a friendly colleague at an academic workshop having small talk with the user.",
+};
+let role = "conf", engMsgs = [];
+const engSys = () => ROLES[role] + "\nSpeak naturally in English, 2-4 sentences per turn, and end with a question that keeps the conversation going. After your reply, add a line starting with '✏️' that gives 1-2 more natural or more academic ways to say something from the user's last message (only if it can be improved; skip otherwise). Keep corrections brief and encouraging.";
+const canSpeak = "speechSynthesis" in window || (window.XRN && XRN.speak);
+const speak = t => {
+  t = t.replace(/✏️[\s\S]*/, "");
+  if (window.XRN && XRN.speak) { XRN.speak(t); return; }
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+};
+$("engRole").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  role = b.dataset.r; document.querySelectorAll("#engRole button").forEach(x => x.classList.toggle("on", x === b));
+  engMsgs = []; $("engLog").innerHTML = "";
+});
+async function engTurn(text, sys) {
+  engMsgs.push({ role: "user", content: text });
+  const out = bubble("engLog", "ai", "…"); let buf = "";
+  try {
+    const msg = await ask({ system: sys || engSys(), messages: engMsgs, max_tokens: 16000, output_config: { effort: "low" } },
+      t => { buf += t; out.innerHTML = md(buf); });
+    engMsgs.push({ role: "assistant", content: msg.content });
+    const t = textOf(msg); out.innerHTML = md(t);
+    if (canSpeak && !sys) { const s = document.createElement("button"); s.className = "say"; s.textContent = "🔊 듣기"; s.onclick = () => speak(t); out.appendChild(s); }
+  } catch (e) { engMsgs.pop(); out.remove(); fail("engLog", e); }
+}
+$("engSend").addEventListener("click", () => {
+  const q = $("engQ").value.trim(); if (!q) return; $("engQ").value = "";
+  bubble("engLog", "me", esc(q)); engTurn(q);
+});
+$("engWrap").addEventListener("click", () => {
+  if (!engMsgs.length) return;
+  engTurn("Please wrap up our session.", engSys() + "\nNow the session is over. In Korean, list the 5 most useful English expressions from this conversation (English expression + Korean meaning + one example sentence), then the user's 3 most common mistakes with corrections.");
+});
+$("engReset").addEventListener("click", () => { engMsgs = []; $("engLog").innerHTML = ""; });
+
+/* ---------- 양적 통계 ---------- */
+const STAT_SYS = "당신은 사회정책·사회연대경제 양적 연구를 돕는 통계 분석가입니다. 업로드된 자료를 코드 실행 도구에서 pandas, statsmodels(필요하면 linearmodels 설치 시도)로 실제로 분석하세요. 결과는 한국어로: ① 분석 설계 한 줄 ② 결과 표(마크다운 표: 계수, 표준오차, 유의수준 *, **, ***, N, R²) ③ 논문 본문에 넣을 수 있는 해석 문단 ④ 주의할 점. 그래프는 한글 깨짐을 피하려고 축·범례를 영어로 쓰고 PNG 파일로 저장하세요. 숫자는 실제 실행 결과만 쓰세요.";
+let statFileId = null, statName = "", statMsgs = [], container = null;
+$("statFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("statName").textContent = "올리는 중…";
+  try {
+    const up = await api().files.upload({ file: f });
+    statFileId = up.id; statName = f.name; statMsgs = []; container = null; $("statLog").innerHTML = "";
+    $("statName").textContent = "분석할 자료: " + f.name;
+  } catch (err) { $("statName").textContent = "올리기 실패"; fail("statLog", err); }
+});
+async function showFiles(msg, out) {
+  for (const b of msg.content) {
+    const inner = b.content && b.content.content;
+    if (!Array.isArray(inner)) continue;
+    for (const x of inner) {
+      if (!x.file_id) continue;
+      try {
+        const res = await api().files.download(x.file_id); const blob = await res.blob();
+        const meta = await api().files.retrieveMetadata(x.file_id).catch(() => ({}));
+        const name = meta.filename || x.file_id, u = URL.createObjectURL(blob);
+        if (/^image\//.test(blob.type) || /\.(png|jpe?g)$/i.test(name)) out.insertAdjacentHTML("beforeend", `<img src="${u}" alt="${esc(name)}">`);
+        const a = document.createElement("button"); a.className = "say"; a.textContent = "⬇ " + name; a.onclick = () => saveOut(name, blob.type || "application/octet-stream", blob);
+        out.appendChild(a);
+      } catch (e) {}
+    }
+  }
+}
+function codeLog(msg) {
+  const cmds = msg.content.filter(b => b.type === "server_tool_use").map(b => b.input?.command || b.input?.code || b.input?.file_text || "").filter(Boolean);
+  return cmds.length ? `<details><summary>실행한 코드 ${cmds.length}개</summary><pre>${esc(cmds.join("\n\n# ----\n"))}</pre></details>` : "";
+}
+async function statAsk(q) {
+  if (!q.trim()) return;
+  if (!statFileId) { fail("statLog", new Error("먼저 자료 파일을 올려 주세요.")); return; }
+  bubble("statLog", "me", esc(q));
+  const content = statMsgs.length ? [{ type: "text", text: q }] : [{ type: "text", text: `자료 파일: ${statName}\n\n${q}` }, { type: "container_upload", file_id: statFileId }];
+  statMsgs.push({ role: "user", content });
+  const out = bubble("statLog", "ai", "분석 중… (몇 분 걸릴 수 있어요)"); let buf = "";
+  try {
+    let msg;
+    for (let n = 0; n < 6; n++) {
+      msg = await ask({ system: STAT_SYS, messages: statMsgs, output_config: { effort: "high" },
+        tools: [{ type: "code_execution_20260521", name: "code_execution" }], ...(container ? { container } : {}) },
+        t => { buf += t; out.innerHTML = md(buf); });
+      if (msg.container) container = msg.container.id;
+      statMsgs.push({ role: "assistant", content: msg.content });
+      if (msg.stop_reason !== "pause_turn") break;
+    }
+    out.innerHTML = md(textOf(msg) || buf) + codeLog(msg);
+    await showFiles(msg, out);
+  } catch (e) { out.remove(); fail("statLog", e); }
+}
+$("statQuick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) statAsk(b.dataset.q); });
+$("statSend").addEventListener("click", () => { const q = $("statQ").value; $("statQ").value = ""; statAsk(q); });
+$("statReset").addEventListener("click", () => { statMsgs = []; container = null; $("statLog").innerHTML = ""; });
+
+/* ---------- 설정 ---------- */
+$("setModel").value = getModel();
+const keyPh = () => { $("setKey").placeholder = getKey() ? "저장됨 (바꾸려면 새로 입력)" : "sk-ant-..."; };
+keyPh();
+$("setSave").addEventListener("click", () => {
+  const k = $("setKey").value.trim();
+  if (k) localStorage.setItem(KEY, k);
+  localStorage.setItem(MODEL, $("setModel").value);
+  $("setKey").value = ""; keyPh();
+  $("setMsg").textContent = getKey() ? "저장했어요." : "키가 아직 없어요.";
+});
+$("setDel").addEventListener("click", () => { localStorage.removeItem(KEY); client = null; keyPh(); $("setMsg").textContent = "키를 지웠어요."; });
+$("setBackup").addEventListener("click", async () => {
+  const ds = await allDocs(); if (!ds.length) return toast("문서가 없어요");
+  toast(`${ds.length}개 문서를 내보내는 중…`);
+  for (const d of ds) { const p = await pdfOf(d); if (p) await saveOut(`${safe(d.folder)}_${safe(d.title)}.pdf`, "application/pdf", p); }
+});
+
+renderList();
+show(localStorage.getItem("lab_view") || (getKey() ? "doc" : "set"));
+</script>
+</body>
+</html>
