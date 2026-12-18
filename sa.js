@@ -203,7 +203,16 @@
   }
   var tpObs = null;
   function tpWatch() { var box = document.getElementById("xtp"); if (!box || box.__bx) return; box.__bx = 1;
-    tpObs = new MutationObserver(function () { if (!tpBusy) { clearTimeout(tpWatch.t); tpWatch.t = setTimeout(tpFix, 30); } }); tpObs.observe(box, { childList: true, subtree: true, characterData: true }); tpFix(); }
+    /* 13:21 버터 "깜빡거려": 괴리 화면은 앱이 1초마다 통째로 다시 그림 → 정렬 줄을 30ms 늦게 붙여 한 프레임 빠졌다 붙고(화면 들썩), "상승 N등" 칩도 빈칸으로 다시 그려져 깜빡
+       → 다시 그린 그 순간(그리기 전) 바로 붙이고, 직전 순위 칩 내용을 기억해 빈칸에 채움 */
+    var RK = {};
+    tpObs = new MutationObserver(function () {
+      if (tpBusy) return;
+      box.querySelectorAll(".xrank[data-s]").forEach(function (r) { if (r.innerHTML.trim()) RK[r.dataset.s] = r.innerHTML; });
+      tpFix(); tpBusy = true;
+      box.querySelectorAll(".xrank[data-s]").forEach(function (r) { if (!r.innerHTML.trim() && RK[r.dataset.s]) r.innerHTML = RK[r.dataset.s]; });
+      setTimeout(function () { tpBusy = false; }, 0);
+    }); tpObs.observe(box, { childList: true, subtree: true, characterData: true }); tpFix(); }
 
   /* ── 명령 보내기 ── */
   function sendCmd(m) {
