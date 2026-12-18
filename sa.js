@@ -39,7 +39,7 @@
     ".bxwhy{font-size:12.5px;color:#C9D3E3;background:#0E1A2E;border-radius:10px;padding:7px 9px;margin:6px 0}.bxwhy b{color:#F5C451}.bxwhy .bxnw{margin-top:4px;color:#A9B5C9}.bxwhy .bxnw div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#xtp .xth-r[data-bxs]{cursor:pointer}" +
     ".bxa{background:#102038;border:1px solid #F5C451;border-radius:14px;padding:10px 12px;margin:8px 0;color:#fff;font-size:14px}.bxa .r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #24344F}.bxa .r .v{margin-left:auto;color:#C9D3E3;font-size:13px}.bxa .q{width:22px;height:22px;border-radius:50%;border:1px solid #6CB6FF;color:#6CB6FF;text-align:center;line-height:20px;font-size:12px;flex:none}.bxa .mdr{color:#FF6B6B}.bxa .mdp{color:#6CB6FF}.bxa .mdo{color:#7F8DA6}.bxa .p{padding:6px 0;font-size:13px}.bxa .p .sb{background:#1A2D4A;border:1px solid #FF6B6B;color:#FF6B6B;border-radius:8px;padding:3px 8px;margin-left:6px;font-size:12px}.bxa .hi{color:#7F8DA6;font-size:12px;margin-top:4px}" +
     "body.bx-fs #bixtr,body.bx-fs #bixsr{display:none!important}body.bx-fs #saf{right:auto;left:8px;bottom:8px}body.bx-fs #saf .fab{width:40px;height:40px;font-size:0}body.bx-fs #saf .fab:before{content:'⚡';font-size:18px}body.bx-fs #saf .fab small{display:none}" +
-    ".bx-an{position:absolute;left:96px;top:6px;z-index:3;background:rgba(11,22,40,.9);color:#F5C451;border:1px solid #F5C451;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:800}" +
+    ".xlc .bx-au,.xlc .bx-in{color:#F5C451!important;border-color:#F5C451!important}.xlc .bx-au.on{background:#F5C451!important;color:#0B1628!important}" +
     "#bxan{position:fixed;inset:0;z-index:2147483300;background:#0B1628;color:#fff;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;display:flex;flex-direction:column}#bxan .hd{display:flex;align-items:center;gap:8px;padding:10px}#bxan .hd .x{margin-left:auto;background:#1A2D4A;border:0;color:#fff;border-radius:10px;padding:6px 12px}#bxan .iv button{background:#16243C;border:1px solid #24344F;color:#A9B5C9;border-radius:14px;padding:4px 10px;margin-right:4px}#bxan .iv button.on{background:#fff;color:#0B1628}#bxan canvas{width:100%;display:block}#bxan .sm{padding:8px 12px;font-size:13px}#bxan .hi{padding:0 12px 12px;color:#7F8DA6;font-size:11.5px}#bxan .ly{display:flex;gap:5px;overflow-x:auto;padding:0 10px 6px}#bxan .ly button{flex:none;background:#16243C;border:1px solid #24344F;color:#7F8DA6;border-radius:12px;padding:3px 9px;font-size:12px}#bxan .ly button.on{border-color:#F5C451;color:#F5C451}#bxan .sm{max-height:28vh;overflow:auto}" +
     ".xnml{flex-wrap:wrap!important;row-gap:2px}.xnml>.xsec{flex:none!important;max-width:none!important;font-size:10px!important}.row .xgrd{font-size:11px}" +
     "#bixtr.fx{position:fixed;top:6px;right:96px;z-index:2147483000}#bixtr.fx,#bixsr.fx{background:#16243C;color:#E8EEF8;border:1px solid #26385A;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:700}#bixsr.fx{position:fixed;top:6px;right:10px;z-index:2147483000}" +
@@ -170,9 +170,40 @@
   /* ── 차트 크게 볼 때: 위 버튼 숨기고 ⚡ 작게 · 📐 분석(자동 그리기·VWAP·RSI) 버튼 (버터 14:21) ── */
   function fsFix() {
     var fs = document.querySelector(".xlc.xlc-fs"); document.body.classList.toggle("bx-fs", !!fs);
-    if (fs && !fs.querySelector(".bx-an")) { var s = ((fs.querySelector(".fsn") || {}).textContent || "").trim(); var b = document.createElement("button"); b.className = "bx-an"; b.textContent = "📐 자동 그리기";
-      b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); analyze(s || SYM); }); fs.appendChild(b); }
+    /* 14:42 버터 "그리기 제대로 안 됨 · 지표 안 보여": 앱 차트의 ✏️ 그리기 바로 옆에 🤖 자동 · 📐 지표 버튼 (크게·작게 둘 다) */
+    document.querySelectorAll(".xlc").forEach(function (n) {
+      var xb = n.querySelector(".xdb"); if (!xb || n.querySelector(".bx-au")) return;
+      var s = (n.querySelector(".fsn") || {}).textContent || ""; s = s.trim();
+      if (!s) { var row = n.closest("[data-s]"); s = row ? row.dataset.s : ""; }
+      [["bx-au", "🤖 자동"], ["bx-in", "📐 지표"]].forEach(function (d, k) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "xdb " + d[0]; b.textContent = d[1];
+        b.style.left = (xb.offsetLeft + (xb.offsetWidth + 6) * (k + 1)) + "px";
+        b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); var sy = s || SYM; if (!sy) return toast("종목을 못 찾았어요");
+          if (k === 0) autoDraw(sy, b); else analyze(sy); });
+        xb.parentNode.insertBefore(b, xb.nextSibling === null ? null : xb.nextSibling); });
+    });
+    document.querySelectorAll(".xlc .bx-au,.xlc .bx-in").forEach(function (b) { var xb = b.parentNode.querySelector(".xdb:not(.bx-au):not(.bx-in)"); if (xb && xb.offsetWidth) { var k = b.classList.contains("bx-au") ? 1 : 2; b.style.top = xb.offsetTop + "px"; b.style.left = (xb.offsetLeft + (xb.offsetWidth + 6) * k - (k === 2 ? 0 : 0)) + "px"; } });
   }
+  /* 🤖 자동: 앱 그리기 저장소(xdraw:종목)에 선을 넣으면 앱 차트가 직접 그림 · 내가 그린 선은 그대로 · 다시 누르면 자동 선만 지움 */
+  function autoDraw(s, btn) {
+    var K = "xdraw:" + s, cur = []; try { cur = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) {}
+    var mine = cur.filter(function (d) { return !d.au; });
+    if (cur.length !== mine.length) { localStorage.setItem(K, JSON.stringify(mine)); btn.classList.remove("on"); toast("자동 선을 지웠어요"); return; }
+    toast("계산 중…");
+    xrq("https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=minute&span=day&bounds=24_5", function (d) {
+      var r = d && d.results && d.results[0], H = (r && r.historicals || []).filter(function (x) { return !x.interpolated; }).map(function (x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; });
+      if (H.length < 20) return toast("봉이 부족해서 못 그렸어요");
+      if (H.length > 300) H = H.slice(-300);
+      var A = calcPro(H), n = H.length, out = [], hp = function (p) { if (p > 0 && !out.some(function (o) { return o.k === "h" && Math.abs(o.p - p) <= p * 0.004; })) out.push({ k: "h", p: p, au: 1 }); };
+      hp(A.hod); hp(A.lod); if (A.prevS) { hp(A.prevS.h); hp(A.prevS.l); }
+      if (A.dz) { hp(A.dz.h); hp(A.dz.l); } if (A.sz) { hp(A.sz.l); }
+      if (A.fib) { var dd = A.fib.b - A.fib.a; hp(A.fib.b - dd * 0.5); hp(A.fib.b - dd * 0.618); }
+      [A.up, A.dn].forEach(function (T) { if (T) out.push({ k: "t", a: [H[T.i0].t, T.p0], b: [H[n - 1].t, T.p0 + T.k * (n - 1 - T.i0)], au: 1 }); });
+      localStorage.setItem(K, JSON.stringify(mine.concat(out).slice(-30))); btn.classList.add("on");
+      toast("🤖 선 " + out.length + "개 · 고가·저가·직전 장·수요·공급·피보·추세선 · 다시 누르면 지움");
+    });
+  }
+
 
 
   /* ── 📐 자동 그리기 + VWAP + RSI(14) · 앱 차트 위에 따로 여는 분석 화면 (앱 차트 코드는 앱 안이라 직접 못 그림) ── */
@@ -187,7 +218,7 @@
      ① 핵심 가격(오늘 고가·저가, 직전 장 고가·저가, 전날 고가·종가) ② VWAP와 ±1·2σ 밴드 ③ 라운드 넘버($0.05·$0.10·$0.50·$1)
      ④ 마지막 상승 파동의 피보나치 되돌림(38.2·50·61.8%) ⑤ 수요·공급 구역(급등·급락이 시작된 좁은 받침 구간을 상자로)
      ⑥ 추세선(종가가 한 번도 안 깬 저점끼리·고점끼리) ⑦ 매물대(POC·가치영역 70%) ⑧ 이평 5·20·60·120 · 층마다 켜고 끔 */
-  var LAY = L.get("anlay", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 0 });
+  var LAY = L.get("anlay2", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 1 });
   var LAYN = [["key", "핵심가격"], ["vw", "VWAP"], ["zone", "수요·공급"], ["tr", "추세선"], ["fib", "피보"], ["rd", "라운드"], ["vp", "매물대"], ["ma", "이평"]];
   function analyze(s) {
     if (!s) return; var ov = document.createElement("div"); ov.id = "bxan";
@@ -197,7 +228,7 @@
     document.body.appendChild(ov); $(".x", ov).onclick = function () { ov.remove(); };
     var iv = "minute", H = null, Dd = null, pc = null;
     ov.querySelector(".iv").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; iv = b.dataset.i; ov.querySelectorAll(".iv button").forEach(function (x) { x.classList.toggle("on", x === b); }); load(); };
-    ov.querySelector(".ly").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; LAY[b.dataset.l] = LAY[b.dataset.l] ? 0 : 1; L.set("anlay", LAY); b.classList.toggle("on", !!LAY[b.dataset.l]); if (H) draw(ov, H, pc, Dd); };
+    ov.querySelector(".ly").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; LAY[b.dataset.l] = LAY[b.dataset.l] ? 0 : 1; L.set("anlay2", LAY); b.classList.toggle("on", !!LAY[b.dataset.l]); if (H) draw(ov, H, pc, Dd); };
     function load() { $(".sm", ov).textContent = "불러오는 중…";
       xrq("https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=" + iv + "&span=day&bounds=24_5", function (d) {
         var r = d && d.results && d.results[0]; H = (r && r.historicals || []).filter(function (x) { return !x.interpolated; }).map(function (x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; });
