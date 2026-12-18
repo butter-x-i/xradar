@@ -91,36 +91,23 @@ document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");i
 $("#gosr").onclick=e=>{e.preventDefault();window.bixSearch&&bixSearch()};
 
 function vTrain(){
+  /* 19:29 버터 "여기는 트레이닝 세팅으로만 · 메인 하단 노란 버튼으로" → 사기는 레이더 메인의 🎮 버튼 창에서 · 여기는 잔액·유형 규칙·진행 중·기록 */
   const T=TR(), today=kday(Date.now()/1000), tt=T.filter(t=>kday(t.te)===today), s0=stats(tt), bal=ST0()+T.reduce((a,t)=>a+(t.won||0),0);
   const S=window.bixST?bixST():{}, P=(S.pos||[]).filter(p=>p.train), C=TY[ty];
   let h=`<div class="card"><div class="r3"><div><div class="k">가상 잔액</div><div class="big">${Math.round(bal).toLocaleString()}<small style="font-size:13px">원</small></div></div>
   <div><div class="k">오늘 손익</div><div class="big ${s0.sum>=0?"u":"d"}">${won(s0.sum)}</div></div><div><div class="k">오늘 승률</div><div class="big">${s0.n?s0.wr+"%":"-"}</div><div class="m">${s0.n}건</div></div></div>
   <div class="m">시작 ${ST0().toLocaleString()}원 · 1건 = 잃어도 1,000원 (최대 3만 원) · 실제 주문 없음 <a href="#" id="setst" style="color:#6CB6FF">시작 금액 바꾸기</a></div></div>`;
-  h+=`<div class="card"><b>1. 종목</b><div class="r2" style="grid-template-columns:1fr auto"><input id="sy" placeholder="티커" autocapitalize="characters" value="${esc(L.get("tsy",""))}"><button class="btn s" id="paste" style="margin:0;width:auto;padding:9px 12px">📋 붙여넣기</button></div>
-  <div class="rc" id="rc">${(window.bixRecent?bixRecent():[]).slice(0,8).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")||'<span class="m">레이더 카드의 📋로 복사한 종목이 여기 떠요</span>'}</div><div class="m" id="kk"></div></div>`;
-  h+=`<div class="card"><b>2. 유형</b><div class="ty">${Object.keys(TY).map(k=>`<button data-t="${k}" class="${k===ty?"on":""}">${k}<small>${TY[k].d}</small></button>`).join("")}</div>${C.warn?`<div class="warn">⚠ ${C.warn}</div>`:""}</div>`;
-  h+=`<div class="card"><b>3. ${ty} 매매 순서</b> <span class="m">하나씩 눌러 확인</span><ol class="steps">${C.steps.map((x,i)=>`<li data-i="${i}" class="${done[ty+i]?"ok":""}">${esc(x)}</li>`).join("")}</ol></div>`;
-  h+=`<div class="card"><b>4. 가격</b><div class="r2"><div><label>${C.base} $</label><input id="bp" inputmode="decimal"></div><div><label>매수가 $ ${C.buy?"(자동 +"+Math.round((C.buy-1)*100)+"%)":"(매도1호가)"}</label><input id="px" inputmode="decimal"></div></div>
-  <div class="r3"><div><label>손절가 $</label><input id="sp" inputmode="decimal"></div><div><label>익절1 ×</label><input id="r1" inputmode="decimal" value="${C.r1}"></div><div><label>익절2 ×</label><input id="r2" inputmode="decimal" value="${C.r2}"></div></div>
-  <div class="calc" id="calc"></div><button class="btn" id="buy" disabled>🎮 가상으로 사기</button><div class="m" style="margin-top:6px">10분 안 매수가에 안 닿으면 자동 취소 · 체결 뒤 손절·익절은 봇이 실제 시세로 흉내 내요</div></div>`;
+  h+=`<div class="card"><b>가상으로 사는 곳</b><div class="m" style="margin-top:4px">레이더 메인 오른쪽 아래 노란 <b style="color:#F5C451">🎮 트레이닝</b> 버튼 → 보고 있는 종목으로 창이 열려요 · 유형 고르고 ${esc(C.base)}만 넣으면 매수가·손절가 자동</div><a class="btn s" href="index.html" style="text-align:center;text-decoration:none">📡 레이더로 가서 트레이닝</a></div>`;
+  h+=`<div class="card"><b>유형별 규칙</b><div class="ty" style="margin-top:6px">${Object.keys(TY).map(k=>`<button data-t="${k}" class="${k===ty?"on":""}">${k}<small>${TY[k].d}</small></button>`).join("")}</div>${C.warn?`<div class="warn">⚠ ${C.warn}</div>`:""}
+  <ol class="steps">${C.steps.map((x,i)=>`<li data-i="${i}" class="${done[ty+i]?"ok":""}">${esc(x)}</li>`).join("")}</ol>
+  <div class="m">기본값: 매수 ${C.buy?C.base+" +"+Math.round((C.buy-1)*100)+"%":"매도1호가"} · 손절 ${C.base} −${Math.round((1-C.stop)*100)}% · 익절 손절폭 ×${C.r1}에서 절반, ×${C.r2}에서 나머지</div></div>`;
   h+=`<div class="card"><b>진행 중 ${P.length}</b>${P.length?P.map(p=>`<div class="ps"><b>${esc(p.s)}</b> ${esc(p.ty||"")} · ${({buy:"매수 대기",hold:"보유",exit:"파는 중"})[p.st]||p.st} · ${p.st==="buy"?p.qty+"주 "+fmt(p.px):(p.left||0)+"주 평균 "+fmt(p.avg)} · 손절 ${fmt(p.stop)} · 목표 ${fmt(p.tp1)}/${fmt(p.tp2)}${p.last?" · 지금 "+fmt(p.last):""}<button class="sb" data-c="${p.st==="buy"?"tcancel":"tsellall"}" data-s="${esc(p.s)}">${p.st==="buy"?"취소":"지금 팔기"}</button></div>`).join(""):'<div class="m">없음</div>'}
   <div class="lg">${L.get("tev",[]).slice(-6).reverse().map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`;
   V.innerHTML=h;
   $("#setst").onclick=e=>{e.preventDefault();const v=prompt("가상 시작 금액(원)",ST0());if(v&&+v>0){L.set("tstart",Math.round(+v));vTrain()}};
-  const sy=$("#sy"); sy.oninput=()=>{sy.value=sy.value.toUpperCase().trim();L.set("tsy",sy.value);hint()};
-  $("#paste").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch(e){}const m=(t||"").toUpperCase().match(/\b[A-Z][A-Z.]{0,5}\b/);const v=m?m[0]:(window.bixRecent?bixRecent()[0]:"");if(v){sy.value=v;L.set("tsy",v);hint();toast("📋 "+v)}else toast("붙여넣을 티커가 없어요")};
-  $("#rc").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;sy.value=b.dataset.s;L.set("tsy",b.dataset.s);hint()};
   document.querySelector(".ty").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;ty=b.dataset.t;L.set("tty",ty);vTrain()};
   document.querySelector(".steps").onclick=e=>{const li=e.target.closest("li");if(!li)return;const k=ty+li.dataset.i;done[k]=!done[k];li.classList.toggle("ok",!!done[k]);};
-  const bp=$("#bp"),px=$("#px"),sp=$("#sp");
-  bp.oninput=()=>{const b=n(bp.value);if(b){if(C.buy)px.value=tick(b*C.buy,true);sp.value=tick(b*C.stop);}calc()};
-  [px,sp,$("#r1"),$("#r2")].forEach(x=>x.oninput=calc);
   V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(!confirm(b.dataset.s+(b.dataset.c==="tcancel"?" 가상 매수 취소?":" 지금 가상으로 팔까요?")))return;bixSend({cmd:b.dataset.c,s:b.dataset.s}).then(()=>toast("보냈어요")).catch(e=>alert(e.message))});
-  $("#buy").onclick=()=>{const m={cmd:"tbuy",s:sy.value.trim().toUpperCase(),px:px.value.trim(),stop:sp.value.trim(),r1:$("#r1").value.trim(),r2:$("#r2").value.trim(),risk:"1000",cap:"30000",ttl:"600",ty};
-    if(!/^[A-Z.]{1,6}$/.test(m.s))return toast("종목을 넣어 주세요");
-    if(!window.bixSend)return alert("잠시 뒤 다시");
-    $("#buy").disabled=true;bixSend(m).then(()=>{toast("가상 매수 보냄");L.set("tev",L.get("tev",[]).concat(["→ "+m.s+" "+ty+" "+fmt(+m.px)+" 손절 "+fmt(+m.sp||+m.stop)+" 보냄"]));setTimeout(vTrain,800)}).catch(e=>{alert(e.message);$("#buy").disabled=false})};
-  hint();calc();
 }
 function calc(){const px=n($("#px").value),sp=n($("#sp").value),r1=n($("#r1").value)||2,r2=n($("#r2").value)||3,o=$("#calc"),g=$("#buy"),S=window.bixST?bixST():{},fx=S.fx||1400;
   if(!(px>0&&sp>0&&sp<px)){o.innerHTML='<span class="w">기준가(또는 매수가·손절가)를 넣어 주세요</span>';g.disabled=true;return}
@@ -150,7 +137,7 @@ function vAn(){
   V.innerHTML=h;
   $("#rst").onclick=()=>{if(confirm("가상 매매 기록을 모두 지울까요? (되돌릴 수 없어요)")){L.set("trades",[]);vAn()}};
 }
-function hookLater(){if(window.bixOn){bixOn(o=>{if(o.type==="state"||o.type==="tdone"||o.type==="tev"){if(cur==="tr"&&!document.activeElement.matches("input"))vTrain();else if(cur==="an"&&o.type==="tdone")vAn()}})}else setTimeout(hookLater,300)}
+function hookLater(){if(window.bixOn){bixOn(o=>{if(o.type==="state"||o.type==="tdone"||o.type==="tev"){if(cur==="tr")vTrain();else if(cur==="an"&&o.type==="tdone")vAn()}})}else setTimeout(hookLater,300)}
 hookLater();
 
 /* ── 패턴 잠금 (웹 수준 · 이 폰에만 · 해시만 저장 · 앱 열 때 한 번) ── */
