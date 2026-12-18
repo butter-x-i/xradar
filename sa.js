@@ -41,6 +41,11 @@
     "body.bx-fs #bixtr,body.bx-fs #bixsr{display:none!important}body.bx-fs #saf{right:auto;left:8px;bottom:8px}body.bx-fs #saf .fab{width:40px;height:40px;font-size:0}body.bx-fs #saf .fab:before{content:'⚡';font-size:18px}body.bx-fs #saf .fab small{display:none}" +
     ".xlc .bx-au,.xlc .bx-in{color:#F5C451!important;border-color:#F5C451!important}.xlc .bx-au.on{background:#F5C451!important;color:#0B1628!important}" +
     "#bxan{position:fixed;inset:0;z-index:2147483300;background:#0B1628;color:#fff;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;display:flex;flex-direction:column}#bxan .hd{display:flex;align-items:center;gap:8px;padding:10px}#bxan .hd .x{margin-left:auto;background:#1A2D4A;border:0;color:#fff;border-radius:10px;padding:6px 12px}#bxan .iv button{background:#16243C;border:1px solid #24344F;color:#A9B5C9;border-radius:14px;padding:4px 10px;margin-right:4px}#bxan .iv button.on{background:#fff;color:#0B1628}#bxan canvas{width:100%;display:block}#bxan .sm{padding:8px 12px;font-size:13px}#bxan .hi{padding:0 12px 12px;color:#7F8DA6;font-size:11.5px}#bxan .ly{display:flex;gap:5px;overflow-x:auto;padding:0 10px 6px}#bxan .ly button{flex:none;background:#16243C;border:1px solid #24344F;color:#7F8DA6;border-radius:12px;padding:3px 9px;font-size:12px}#bxan .ly button.on{border-color:#F5C451;color:#F5C451}#bxan .sm{max-height:28vh;overflow:auto}" +
+    /* 14:58 버터 "줄이 너무 많아": 시간 칸·그래프 칸 좁히고 글씨 줄임 */
+    "main#main .row{grid-template-columns:40px minmax(0,1fr) auto!important;gap:6px!important;padding:8px 8px!important}main#main .row>.t{font-size:12.5px!important;line-height:1.25}main#main .row>.t small{font-size:10px!important}" +
+    "main#main .row>div:nth-child(2){font-size:12.5px!important;line-height:1.35!important}main#main .row>div:nth-child(2) *{line-height:1.35}main#main .row .nm{font-size:15.5px!important}" +
+    "main#main .row .r svg,main#main .row .r canvas{max-width:72px!important}main#main .row .r .badge{font-size:12.5px!important;padding:1px 5px!important}main#main .row .r .sub{font-size:10.5px!important}" +
+    ".bx-kk{position:absolute;right:62px;top:8px;z-index:3;background:rgba(11,22,40,.88);border:1px solid #3DDC97;color:#3DDC97;border-radius:8px;padding:1px 6px;font-size:10.5px;font-weight:800;pointer-events:none}.bx-kk i{font-style:normal;color:#A9B5C9;font-weight:400}" +
     ".xnml{flex-wrap:wrap!important;row-gap:2px}.xnml>.xsec{flex:none!important;max-width:none!important;font-size:10px!important}.row .xgrd{font-size:11px}" +
     "#bixtr.fx{position:fixed;top:6px;right:96px;z-index:2147483000}#bixtr.fx,#bixsr.fx{background:#16243C;color:#E8EEF8;border:1px solid #26385A;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:700}#bixsr.fx{position:fixed;top:6px;right:10px;z-index:2147483000}" +
     "#bxs{position:fixed;inset:0;z-index:2147483100;background:#0B1628;color:#fff;display:flex;flex-direction:column;font:15px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif}#bxs .top{display:flex;gap:8px;padding:10px;border-bottom:1px solid #24344F}#bxs input{flex:1;min-width:0;background:#1A2D4A;border:1px solid #24344F;color:#fff;border-radius:12px;padding:10px 12px;font-size:16px}#bxs .cl{background:#1A2D4A;border:0;color:#fff;border-radius:12px;padding:0 14px}#bxs .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px}#bxs .chips button{flex:none;border:1px solid #24344F;background:#102038;color:#A9B5C9;border-radius:16px;padding:5px 11px;font-size:13px}#bxs .chips button.on{background:#fff;color:#0B1628}#bxs .cnt{padding:2px 12px;color:#7F8DA6;font-size:12px}#bxs .ls{flex:1;overflow:auto;padding:0 10px 30px}#bxs .it{border-bottom:1px solid #24344F;padding:9px 2px}#bxs .it b{font-size:16px}#bxs .it .n{color:#C9D3E3;font-size:13px}#bxs .it .m{color:#7F8DA6;font-size:12px}#bxs .it .tg{display:inline-block;font-size:11px;border:1px solid #24344F;border-radius:8px;padding:0 6px;margin:2px 3px 0 0;color:#A9B5C9}#bxs .ac{display:flex;gap:6px;margin-top:6px}#bxs .ac button{background:#1A2D4A;border:1px solid #24344F;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}#bxs .ac .y{border-color:#F5C451;color:#F5C451}";
@@ -48,7 +53,9 @@
 
   /* ── 상단 훈련 버튼 (레이더 화면에서만) ── */
   /* ── 상단 버튼: 연구실 칩과 같은 모양으로, 그 옆에 (버터 13:56 "디자인 통일" · 13:55 "트레이닝으로") ── */
-  function chipOf() { var bs = document.querySelectorAll("button, a"); for (var i = 0; i < bs.length && i < 400; i++) { var b = bs[i]; if (b.id && /^bix/.test(b.id)) continue; var t = b.textContent.trim(); if (/연구실/.test(t) && t.length < 12) return b; } return null; }
+  /* 15:02 캡처: 버튼이 시간표 줄을 가림 → "항상 받기"·"시험 알림"과 같은 줄에 있는 연구실만 찾음 */
+  function chipOf() { var bs = document.querySelectorAll("button, a"); for (var i = 0; i < bs.length && i < 400; i++) { var b = bs[i]; if (b.id && /^bix/.test(b.id)) continue; var t = b.textContent.trim();
+      if (/연구실/.test(t) && t.length < 12 && b.parentNode && /항상 받기|시험 알림/.test(b.parentNode.textContent) && b.getBoundingClientRect().height > 0) return b; } return null; }
   function styleLike(el, ref) {
     var cs = getComputedStyle(ref); ["padding", "borderRadius", "fontSize", "fontWeight", "lineHeight", "background", "color", "border", "fontFamily", "margin"].forEach(function (p) { try { el.style[p] = cs[p]; } catch (e) {} });
     el.style.textDecoration = "none"; el.style.cursor = "pointer"; el.style.boxSizing = "border-box"; el.style.display = "inline-flex"; el.style.alignItems = "center"; el.style.whiteSpace = "nowrap"; el.style.flex = "none"; el.style.height = ref.offsetHeight + "px"; }
@@ -182,7 +189,19 @@
           if (k === 0) autoDraw(sy, b); else analyze(sy); });
         xb.parentNode.insertBefore(b, xb.nextSibling === null ? null : xb.nextSibling); });
     });
-    document.querySelectorAll(".xlc .bx-au,.xlc .bx-in").forEach(function (b) { var xb = b.parentNode.querySelector(".xdb:not(.bx-au):not(.bx-in)"); if (xb && xb.offsetWidth) { var k = b.classList.contains("bx-au") ? 1 : 2; b.style.top = xb.offsetTop + "px"; b.style.left = (xb.offsetLeft + (xb.offsetWidth + 6) * k - (k === 2 ? 0 : 0)) + "px"; } });
+    document.querySelectorAll(".xlc").forEach(function (n) { var xb = n.querySelector(".xdb:not(.bx-au):not(.bx-in)"), au = n.querySelector(".bx-au"), ib = n.querySelector(".bx-in"); if (!xb || !au || !ib || !xb.offsetWidth) return;
+      au.style.top = ib.style.top = xb.offsetTop + "px"; au.style.left = (xb.offsetLeft + xb.offsetWidth + 6) + "px"; ib.style.left = (xb.offsetLeft + xb.offsetWidth + 6 + au.offsetWidth + 6) + "px"; });
+  }
+  /* 15:07 버터: 데이장엔 차트 빨간 가격표 = 로빈 24시간 시장 가격 → 차트에 "한투 $x" 표를 따로 붙임 (봇 한투 소켓 가격 · radar.json kk) */
+  var KK = { t: 0, d: {} };
+  function kkFix() {
+    var C = document.querySelectorAll(".xlc"); if (!C.length) return;
+    if (!dayNow()) { C.forEach(function (n) { var b = n.querySelector(".bx-kk"); if (b) b.remove(); }); return; }
+    if (Date.now() - KK.t > 8000) { KK.t = Date.now(); fetch("__radar.json?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { KK.d = j.kk || {}; }).catch(function () {}); }
+    C.forEach(function (n) { var s = ((n.querySelector(".fsn") || {}).textContent || "").trim(); if (!s) { var rw = n.closest("[data-s]"); s = rw ? rw.dataset.s : ""; } var k = KK.d[s];
+      var b = n.querySelector(".bx-kk"); if (!k || k.mkt !== "kakao") { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement("div"); b.className = "bx-kk"; n.appendChild(b); }
+      var age = Math.max(0, Math.round(Date.now() / 1000 - k.t)), t = "한투 " + (k.px >= 1 ? "$" + (+k.px).toFixed(2) : "$" + (+k.px).toFixed(4)) + " <i>" + age + "초 전 · 빨간 표는 로빈</i>"; if (b.__t !== t) { b.innerHTML = t; b.__t = t; } });
   }
   /* 🤖 자동: 앱 그리기 저장소(xdraw:종목)에 선을 넣으면 앱 차트가 직접 그림 · 내가 그린 선은 그대로 · 다시 누르면 자동 선만 지움 */
   function autoDraw(s, btn) {
@@ -190,8 +209,7 @@
     var mine = cur.filter(function (d) { return !d.au; });
     if (cur.length !== mine.length) { localStorage.setItem(K, JSON.stringify(mine)); btn.classList.remove("on"); toast("자동 선을 지웠어요"); return; }
     toast("계산 중…");
-    xrq("https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=minute&span=day&bounds=24_5", function (d) {
-      var r = d && d.results && d.results[0], H = (r && r.historicals || []).filter(function (x) { return !x.interpolated; }).map(function (x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; });
+    getBars(s, "minute", function (H) {
       if (H.length < 20) return toast("봉이 부족해서 못 그렸어요");
       if (H.length > 300) H = H.slice(-300);
       var A = calcPro(H), n = H.length, out = [], hp = function (p) { if (p > 0 && !out.some(function (o) { return o.k === "h" && Math.abs(o.p - p) <= p * 0.004; })) out.push({ k: "h", p: p, au: 1 }); };
@@ -210,16 +228,36 @@
   var XQ = {}, XN = 0;
   function xrq(u, cb) {
     if (!(window.XRN && XRN.req)) { cb(null); return; }
-    var cur = window.__xr; if (!cur || !cur.__bx) { var prev = cur; var w = function (id, txt) { if (typeof id === "string" && id.indexOf("bx") === 0) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = txt ? JSON.parse(txt) : null; } catch (e) {} f(d); } return; } if (prev) return prev.apply(this, arguments); }; w.__bx = 1; window.__xr = w; }
+    var cur = window.__xr; if (!cur || !cur.__bx) { var prev = cur; var w = function (id, txt) { if (typeof id === "string" && id.indexOf("bx") === 0) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = typeof txt === "string" ? (txt ? JSON.parse(txt) : null) : txt; } catch (e) {} f(d); } return; } if (prev) return prev.apply(this, arguments); }; w.__bx = 1; window.__xr = w; }
     var id = "bx" + (++XN); XQ[id] = cb; try { XRN.req(id, u); } catch (e) { delete XQ[id]; cb(null); }
     setTimeout(function () { if (XQ[id]) { delete XQ[id]; cb(null); } }, 12000);
   }
+
+  /* 15:00 버터 "봉이 부족" → 앱과 같은 주소(historicals/종목/) · 데이장(10~18시) 구간은 앱처럼 한투 1분봉으로 채움 */
+  function dayNow() { var h = kHM(); return h >= 1000 && h < 1800; }
+  function exOf(s) { var e = document.querySelector('[data-u*="/info/"][data-s="' + s + '"]') || document.querySelector('[data-u*="/' + s + '/"]'); var m = e && /\/info\/(\d{3})\//.exec(e.dataset.u || ""); return m ? ({ "201": "BAQ", "200": "BAY", "202": "BAA" })[m[1]] || "BAQ" : "BAQ"; }
+  function getBars(s, iv, cb) {
+    xrq("https://api.robinhood.com/marketdata/historicals/" + s + "/?interval=" + iv + "&span=day&bounds=24_7", function (d) {
+      var r = d && (d.historicals ? d : d.results && d.results[0]), pc = r && r.previous_close_price ? +r.previous_close_price : null;
+      var H = (r && r.historicals || []).filter(function (x) { return !x.interpolated; }).map(function (x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; }).filter(function (b) { return b.c > 0; });
+      if (!(dayNow() && window.XRN && XRN.kisChart)) return cb(H, pc, false);
+      var id = "bx" + (++XN), done = false; XQ[id] = function (j) { if (done) return; done = true; var K = (j && j.b || []).map(function (x) { return { t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] || 0 }; }).filter(function (b) { return b.c > 0; });
+        if (!K.length) return cb(H, pc, false);
+        if (iv === "5minute") { var A = [], cu = null; K.forEach(function (b) { var k = Math.floor(b.t / 300000) * 300000; if (!cu || cu.t !== k) { cu = { t: k, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }; A.push(cu); } else { cu.h = Math.max(cu.h, b.h); cu.l = Math.min(cu.l, b.l); cu.c = b.c; cu.v += b.v; } }); K = A; }
+        var k0 = K[0].t, seen = {}; K.forEach(function (b) { seen[b.t] = 1; });
+        var M = H.filter(function (b) { var km = (Math.floor(b.t / 60000) + 540) % 1440; return b.t < k0 && !(km >= 600 && km < 1080) && !seen[b.t]; }).concat(K).sort(function (a, b) { return a.t - b.t; });
+        cb(M, pc, true); };
+      try { XRN.kisChart(id, exOf(s), s, 1); } catch (e) { delete XQ[id]; cb(H, pc, false); }
+      setTimeout(function () { if (!done) { done = true; delete XQ[id]; cb(H, pc, false); } }, 8000);
+    });
+  }
+
   /* 14:33 버터 "전문 트레이더들 차트 그리기 방식으로": 단타 트레이더가 실제로 긋는 순서대로
      ① 핵심 가격(오늘 고가·저가, 직전 장 고가·저가, 전날 고가·종가) ② VWAP와 ±1·2σ 밴드 ③ 라운드 넘버($0.05·$0.10·$0.50·$1)
      ④ 마지막 상승 파동의 피보나치 되돌림(38.2·50·61.8%) ⑤ 수요·공급 구역(급등·급락이 시작된 좁은 받침 구간을 상자로)
      ⑥ 추세선(종가가 한 번도 안 깬 저점끼리·고점끼리) ⑦ 매물대(POC·가치영역 70%) ⑧ 이평 5·20·60·120 · 층마다 켜고 끔 */
-  var LAY = L.get("anlay2", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 1 });
-  var LAYN = [["key", "핵심가격"], ["vw", "VWAP"], ["zone", "수요·공급"], ["tr", "추세선"], ["fib", "피보"], ["rd", "라운드"], ["vp", "매물대"], ["ma", "이평"]];
+  var LAY = L.get("anlay2", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 1 }); if (LAY.pre == null) LAY.pre = 1;
+  var LAYN = [["pre", "선매수"], ["key", "핵심가격"], ["vw", "VWAP"], ["zone", "수요·공급"], ["tr", "추세선"], ["fib", "피보"], ["rd", "라운드"], ["vp", "매물대"], ["ma", "이평"]];
   function analyze(s) {
     if (!s) return; var ov = document.createElement("div"); ov.id = "bxan";
     ov.innerHTML = '<div class="hd"><b>📐 ' + esc(s) + '</b><span class="iv"><button data-i="minute" class="on">1분</button><button data-i="5minute">5분</button></span><button class="x">닫기</button></div>' +
@@ -230,12 +268,9 @@
     ov.querySelector(".iv").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; iv = b.dataset.i; ov.querySelectorAll(".iv button").forEach(function (x) { x.classList.toggle("on", x === b); }); load(); };
     ov.querySelector(".ly").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; LAY[b.dataset.l] = LAY[b.dataset.l] ? 0 : 1; L.set("anlay2", LAY); b.classList.toggle("on", !!LAY[b.dataset.l]); if (H) draw(ov, H, pc, Dd); };
     function load() { $(".sm", ov).textContent = "불러오는 중…";
-      xrq("https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=" + iv + "&span=day&bounds=24_5", function (d) {
-        var r = d && d.results && d.results[0]; H = (r && r.historicals || []).filter(function (x) { return !x.interpolated; }).map(function (x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; });
-        if (!H.length) { $(".sm", ov).textContent = "봉을 못 받았어요"; return; }
-        if (H.length > 300) H = H.slice(-300); pc = r.previous_close_price ? +r.previous_close_price : null; draw(ov, H, pc, Dd);
-        if (!Dd) xrq("https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=day&span=month&bounds=regular", function (d2) {
-          var r2 = d2 && d2.results && d2.results[0], hh = (r2 && r2.historicals || []).filter(function (x) { return !x.interpolated; }); if (hh.length >= 2) { var y = hh[hh.length - 2]; Dd = { h: +y.high_price, l: +y.low_price, c: +y.close_price }; draw(ov, H, pc, Dd); } }); }); }
+      getBars(s, iv, function (B, p0, kis) { if (!B.length) { $(".sm", ov).textContent = "봉을 못 받았어요"; return; } H = B.length > 300 ? B.slice(-300) : B; pc = p0; ov.__kis = kis; draw(ov, H, pc, Dd);
+        if (!Dd) xrq("https://api.robinhood.com/marketdata/historicals/" + s + "/?interval=day&span=month&bounds=regular", function (d2) {
+          var r2 = d2 && (d2.historicals ? d2 : d2.results && d2.results[0]), hh = (r2 && r2.historicals || []).filter(function (x) { return !x.interpolated; }); if (hh.length >= 2) { var y = hh[hh.length - 2]; Dd = { h: +y.high_price, l: +y.low_price, c: +y.close_price }; draw(ov, H, pc, Dd); } }); }); }
     load();
   }
   function zoneOf(t) { var h = new Date(t + 9 * 3600e3), m = h.getUTCHours() * 100 + h.getUTCMinutes(); return m >= 1000 && m < 1800 ? "데이" : m >= 1800 && m < 2330 ? "프리" : m >= 600 && m < 1000 ? "애프터" : "본장"; }
@@ -277,7 +312,13 @@
     /* RSI */
     var rsi = [], g = 0, ls = 0; for (var i2 = 0; i2 < n; i2++) { if (i2 === 0) { rsi.push(null); continue; } var ch = H[i2].c - H[i2 - 1].c, u = Math.max(ch, 0), dd = Math.max(-ch, 0);
       if (i2 <= 14) { g += u; ls += dd; if (i2 === 14) { g /= 14; ls /= 14; rsi.push(ls ? 100 - 100 / (1 + g / ls) : 100); } else rsi.push(null); } else { g = (g * 13 + u) / 14; ls = (ls * 13 + dd) / 14; rsi.push(ls ? 100 - 100 / (1 + g / ls) : 100); } }
-    return { last: last, hod: hod, lod: lod, curS: curS, prevS: prevS, vw: vw, sd: b1, rd: rd, fib: fib, dz: dz, sz: sz, up: tline("l"), dn: tline("h"), poc: lo + st * (pk + 0.5), vah: lo + st * (a2 + 1), val: lo + st * a1, ma: ma, rsi: rsi };
+    /* 14:56 버터 "선매수 상황도": 조용한 바닥(30봉 가격 폭 4% 안·거래량 평소 절반 이하)에서 갑자기 큰 매수 체결(그 30봉 평균 거래량 5배↑)인데 가격은 거의 안 움직임(몸통 2% 안·양봉) = 누가 받쳐서 사 모음 */
+    var pre = [], vAll = H.map(function (b) { return b.v; }).slice().sort(function (a, b) { return a - b; }), vMed = vAll[Math.floor(vAll.length / 2)] || 0;
+    for (var p = 30; p < n; p++) { var W = H.slice(p - 30, p), wh = Math.max.apply(null, W.map(function (b) { return b.h; })), wl = Math.min.apply(null, W.map(function (b) { return b.l; })), wv = W.reduce(function (a, b) { return a + b.v; }, 0) / 30, b = H[p];
+      if (wl > 0 && wh / wl - 1 <= 0.04 && wv <= Math.max(vMed, 1) * 0.5 && b.v >= Math.max(wv * 5, 1) && b.c >= b.o && Math.abs(b.c / b.o - 1) <= 0.02 && b.v * b.c >= 300) {
+        var nx = H.slice(p + 1, p + 16), mx = nx.length ? Math.max.apply(null, nx.map(function (q) { return q.h; })) : null;
+        if (!pre.length || p - pre[pre.length - 1].i > 10) pre.push({ i: p, t: b.t, amt: b.v * b.c, px: b.c, up15: mx ? mx / b.c - 1 : null }); } }
+    return { pre: pre, last: last, hod: hod, lod: lod, curS: curS, prevS: prevS, vw: vw, sd: b1, rd: rd, fib: fib, dz: dz, sz: sz, up: tline("l"), dn: tline("h"), poc: lo + st * (pk + 0.5), vah: lo + st * (a2 + 1), val: lo + st * a1, ma: ma, rsi: rsi };
   }
   function draw(ov, H, pc, Dd) {
     var cv = $("canvas", ov), W = cv.clientWidth || 360, Ht = Math.max(320, innerHeight - 260), dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = Ht * dpr; cv.style.height = Ht + "px";
@@ -312,6 +353,10 @@
     x.strokeStyle = "#24344F"; x.strokeRect(0, rt, W - pr, rh); [30, 70].forEach(function (v) { var yy = rt + (100 - v) / 100 * rh; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(0, yy); x.lineTo(W - pr, yy); x.stroke(); x.setLineDash([]); x.fillStyle = "#7F8DA6"; x.font = "10px sans-serif"; x.fillText(v, W - pr + 3, yy + 3); });
     x.strokeStyle = "#F472B6"; x.lineWidth = 1.3; x.beginPath(); var s1 = false; A.rsi.forEach(function (v, i) { if (v == null) return; var yy = rt + (100 - v) / 100 * rh; s1 ? x.lineTo(X(i), yy) : x.moveTo(X(i), yy); s1 = true; }); x.stroke();
     x.fillStyle = "#F472B6"; x.font = "bold 11px sans-serif"; x.fillText("RSI", 4, rt + 12);
+    if (LAY.pre) { A.pre.forEach(function (q) { var px_ = X(q.i), py = Y(H[q.i].l) + 12; x.fillStyle = "#FACC15"; x.beginPath(); x.moveTo(px_, py - 7); x.lineTo(px_ + 5, py); x.lineTo(px_, py + 7); x.lineTo(px_ - 5, py); x.closePath(); x.fill(); });
+      if (A.pre.length) notes.unshift("<span style='color:#FACC15'>◆ 선매수? " + A.pre.slice(-3).map(function (q) { var d = new Date(q.t + 9 * 3600e3); return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " $" + Math.round(q.amt).toLocaleString() + "어치 " + fmt(q.px) + (q.up15 != null ? " → 15분 안 최고 " + (q.up15 >= 0 ? "+" : "") + (q.up15 * 100).toFixed(0) + "%" : ""); }).join(" · ") + "</span> (조용한 바닥에 큰 매수인데 가격은 그대로)");
+      else notes.unshift("<span style='color:#7F8DA6'>◆ 선매수 흔적 없음</span>"); }
+    if (ov.__kis) notes.push("<span style='color:#3DDC97'>데이장 구간은 한투 1분봉</span>");
     var rs = A.rsi[n - 1]; notes.push("<span style='color:#F472B6'>RSI " + (rs == null ? "-" : rs.toFixed(0)) + "</span> " + (rs == null ? "" : rs >= 70 ? "과열" : rs <= 30 ? "과매도" : "보통"));
     $(".sm", ov).innerHTML = "지금 <b>" + fmt(A.last) + "</b><br>" + notes.join("<br>");
   }
@@ -504,7 +549,8 @@
     b.style.cssText = "background:#1A2D4A;color:#fff;border:1px solid #24344F;border-radius:6px;font-size:12px;padding:1px 6px;margin-left:3px;line-height:1.4";
     b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); copySym(s); }); return b; }
   function cpFix() {
-    document.querySelectorAll(".row[data-s]").forEach(function (r) { var t = r.querySelector(":scope > .t"); if (t && !t.querySelector(".bx-cp")) { var b = cpBtn(r.dataset.s); b.style.marginTop = "4px"; b.style.display = "block"; t.appendChild(b); } });
+    document.querySelectorAll(".row[data-s]").forEach(function (r) { var old = r.querySelector(":scope > .t .bx-cp"); if (old) old.remove();   /* 14:57 버터 "티커 복사는 이름 옆" */
+      var nm = r.querySelector(".nm"); if (nm && !r.querySelector(".bx-cp")) { var b = cpBtn(r.dataset.s); b.style.fontSize = "11px"; b.style.padding = "0 5px"; var w = nm.parentNode; if (w && w.classList.contains("xnml")) w.insertBefore(b, nm.nextSibling); else nm.after(b); } });
     document.querySelectorAll(".xtp-r[data-s] .xtp-n, .xgr[data-g] .n").forEach(function (n) { if (n.querySelector(".bx-cp")) return; var c = n.closest("[data-s],[data-g]"); var s = c && (c.dataset.s || c.dataset.g); if (s) n.appendChild(cpBtn(s)); });
   }
 
@@ -603,6 +649,6 @@
     if (e.target.closest(".fab")) { if (!SYM) SYM = inView() || ""; open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); }
   });
   function boot() { lockScreen(); navFix(); ttBar(); document.body.appendChild(root); fabTxt(); topBtn(); listen();
-    new MutationObserver(function () { if (!document.body.contains(root)) document.body.appendChild(root); topBtn(); }).observe(document.body, { childList: true, subtree: false }); setInterval(function () { topBtn(); tpWatch(); cpFix(); navFix(); ttBar(); autoFix(); fsFix(); newsFix(); }, 1000); }
+    new MutationObserver(function () { if (!document.body.contains(root)) document.body.appendChild(root); topBtn(); }).observe(document.body, { childList: true, subtree: false }); setInterval(function () { topBtn(); tpWatch(); cpFix(); navFix(); ttBar(); autoFix(); fsFix(); newsFix(); kkFix(); }, 1000); }
   if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();
