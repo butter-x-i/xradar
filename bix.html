@@ -130,9 +130,9 @@ function calc(){const px=n($("#px").value),sp=n($("#sp").value),r1=n($("#r1").va
   o.innerHTML=`수량 <b>${q}주</b> · 약 <b>${Math.round(q*px*fx).toLocaleString()}원</b>${cap?' <span class="w">(3만 원 상한)</span>':""}<br>손절 −${(w*100).toFixed(1)}% · 잃는 돈 약 <b>${Math.round(q*R*fx).toLocaleString()}원</b><br>익절1 ${fmt(px+R*r1)} (+${(w*r1*100).toFixed(0)}%) 절반 · 익절2 ${fmt(px+R*r2)} (+${(w*r2*100).toFixed(0)}%) 나머지`;
   g.disabled=!(window.bixHasKey&&bixHasKey());if(g.disabled)o.innerHTML+='<br><span class="w">먼저 ⚡ 창에서 기기 코드를 등록해 주세요</span>'}
 function hint(){const s=($("#sy")||{}).value,h=$("#kk");if(!s||!h)return;h.textContent="";
-  fetch("__radar.json?_="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{const k=(j.kk||{})[s];if(!k){h.textContent="호가 정보 없음 · 가격을 직접 넣어 주세요";return}
+  fetch("__radar.json?_="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{const k=(j.kk||{})[s];if(!k){if(window.bixRhPx)bixRhPx(s,h);else h.textContent="현재가 정보 없음";return}
     const age=Math.round(Date.now()/1000-k.t);h.textContent=(k.mkt==="kakao"?"한투 데이장":"미국")+" 호가 매수 $"+k.bid+" / 매도 $"+k.ask+" · 체결 $"+k.px+" · "+age+"초 전";
-    if(TY[ty].buy==null&&!$("#px").value&&k.ask&&age<120){$("#px").value=k.ask;calc()}}).catch(()=>{h.textContent=""})}
+    h.innerHTML="<b>현재가 $"+k.px+"</b> · "+h.textContent;if(TY[ty].buy==null&&!$("#px").value&&k.ask&&age<120){$("#px").value=k.ask;calc()}}).catch(()=>{h.textContent=""})}
 
 function vAn(){
   const T=TR().slice().sort((a,b)=>b.te-a.te), all=stats(T);
