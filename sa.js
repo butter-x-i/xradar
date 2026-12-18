@@ -20,7 +20,7 @@
 
   /* ── 스타일 ── */
   var css = "#saf{position:fixed;right:12px;bottom:96px;z-index:2147483000;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;color:#fff}" +
-    "#saf .fab{width:58px;height:58px;border-radius:50%;border:0;background:#F5C451;color:#0B1628;font-weight:900;font-size:13px;box-shadow:0 3px 12px rgba(0,0,0,.5);line-height:1.1}" +
+    "#saf .fab{width:62px;height:62px;border-radius:50%;border:0;background:#F5C451;color:#0B1628;font-weight:900;font-size:12px;white-space:nowrap;padding:0;letter-spacing:-.5px;box-shadow:0 3px 12px rgba(0,0,0,.5);line-height:1.1}" +
     "#saf .fab small{display:block;font-size:10px;font-weight:700}" +
     "#saf .pn{position:fixed;left:8px;right:8px;bottom:84px;max-height:78vh;overflow:auto;background:#102038;border:1px solid #F5C451;border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.6)}" +
     "#saf .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#saf .hd b{font-size:16px}#saf .hd .x{margin-left:auto;background:#1A2D4A;border:0;color:#fff;border-radius:10px;padding:5px 11px}" +
@@ -33,7 +33,8 @@
     "#saf .ps{border-top:1px solid #24344F;padding:8px 0}#saf .ev{font-size:12px;color:#A9B5C9;border-top:1px solid #24344F;margin-top:8px;padding-top:6px;max-height:120px;overflow:auto}" +
     "#saf .hi{color:#7F8DA6;font-size:12px}#saf canvas{display:block;margin:8px auto;width:210px;height:210px;background:#0B1628;border-radius:16px;touch-action:none}" +
     "#bixtr{flex:none;border:1px solid #F5C451!important;background:#16243C;color:#F5C451!important;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;display:inline-block}" +
-    "#bixtr.fx{position:fixed;top:6px;right:10px;z-index:2147483000}";
+    "#bixtr.fx{position:fixed;top:6px;right:96px;z-index:2147483000}#bixsr{flex:none;border:1px solid #6CB6FF!important;background:#16243C;color:#6CB6FF!important;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;display:inline-block;margin-left:6px}#bixsr.fx{position:fixed;top:6px;right:10px;z-index:2147483000}" +
+    "#bxs{position:fixed;inset:0;z-index:2147483100;background:#0B1628;color:#fff;display:flex;flex-direction:column;font:15px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif}#bxs .top{display:flex;gap:8px;padding:10px;border-bottom:1px solid #24344F}#bxs input{flex:1;min-width:0;background:#1A2D4A;border:1px solid #24344F;color:#fff;border-radius:12px;padding:10px 12px;font-size:16px}#bxs .cl{background:#1A2D4A;border:0;color:#fff;border-radius:12px;padding:0 14px}#bxs .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px}#bxs .chips button{flex:none;border:1px solid #24344F;background:#102038;color:#A9B5C9;border-radius:16px;padding:5px 11px;font-size:13px}#bxs .chips button.on{background:#fff;color:#0B1628}#bxs .cnt{padding:2px 12px;color:#7F8DA6;font-size:12px}#bxs .ls{flex:1;overflow:auto;padding:0 10px 30px}#bxs .it{border-bottom:1px solid #24344F;padding:9px 2px}#bxs .it b{font-size:16px}#bxs .it .n{color:#C9D3E3;font-size:13px}#bxs .it .m{color:#7F8DA6;font-size:12px}#bxs .it .tg{display:inline-block;font-size:11px;border:1px solid #24344F;border-radius:8px;padding:0 6px;margin:2px 3px 0 0;color:#A9B5C9}#bxs .ac{display:flex;gap:6px;margin-top:6px}#bxs .ac button{background:#1A2D4A;border:1px solid #24344F;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}#bxs .ac .y{border-color:#F5C451;color:#F5C451}";
   var stl = document.createElement("style"); stl.textContent = css; document.head.appendChild(stl);
 
   /* ── 상단 훈련 버튼 (레이더 화면에서만) ── */
@@ -45,6 +46,8 @@
     for (var i = 0; i < bs.length && i < 300; i++) { if (bs[i].id !== "bixtr" && /연구실|항상 받기/.test(bs[i].textContent) && bs[i].textContent.length < 20) { row = bs[i].parentElement; break; } }
     if (!a) { a = document.createElement("a"); a.id = "bixtr"; a.href = "bix.html"; a.textContent = "🎮 훈련"; }
     if (row) { a.className = ""; row.insertBefore(a, row.firstChild); } else if (!a.parentElement) { a.className = "fx"; document.body.appendChild(a); }
+    var q = $("#bixsr"); if (!q) { q = document.createElement("a"); q.id = "bixsr"; q.href = "#"; q.textContent = "🔍 검색"; q.onclick = function (e) { e.preventDefault(); search(); }; }
+    if (a.nextSibling !== q) a.parentElement.insertBefore(q, a.nextSibling); q.className = a.className;
   }
 
   /* ── 보고 있는 종목 따라가기 ── */
@@ -122,6 +125,85 @@
     c.addEventListener("touchstart", st, { passive: false }); c.addEventListener("touchmove", mv, { passive: false }); c.addEventListener("touchend", en);
     c.addEventListener("mousedown", st); c.addEventListener("mousemove", mv); addEventListener("mouseup", en); draw();
   }
+
+
+  /* ── 검색 (버터 12/18 12:51 "티커 또는 회사명, 분야") · syms.json = 로빈후드 종목정보(이름·업종) + 엑스 한글 이름 + 설명에서 뽑은 테마 ── */
+  var DB = null;
+  function loadDB() { return DB ? Promise.resolve(DB) : fetch((/bix\.html/.test(location.pathname) ? "" : "") + "syms.json?v=20261218").then(function (r) { return r.json(); }).then(function (j) {
+      DB = j.rows.map(function (r) { return { s: r[0], n: r[1], ko: r[2], sec: r[3], ind: r[4], tg: r[5], mc: r[6], hay: (r[0] + " " + r[1] + " " + r[2] + " " + r[3] + " " + r[4] + " " + r[5]).toLowerCase() }; }); return DB; }); }
+  function mcs(m) { return !m ? "" : m >= 1000 ? "시총 $" + (m / 1000).toFixed(1) + "B" : "시총 $" + (m >= 10 ? Math.round(m) : m.toFixed(1)) + "M"; }
+  function search() {
+    if ($("#bxs")) return;
+    var ov = document.createElement("div"); ov.id = "bxs";
+    var CH = ["바이오", "AI", "코인", "반도체", "중국", "방산", "드론", "양자", "우주", "로봇", "전기차", "원자력", "태양광", "의료기기", "부동산", "해운", "게임", "스팩"];
+    ov.innerHTML = '<div class="top"><input id="bxq" placeholder="티커 · 회사명 · 한글 이름 · 분야 (예: 바이오 중국)" autocomplete="off" autocapitalize="characters"><button class="cl">닫기</button></div>' +
+      '<div class="chips">' + CH.map(function (c) { return "<button>" + c + "</button>"; }).join("") + '</div><div class="chips" id="bxso"><button data-o="m" class="on">관련도순</button><button data-o="sm">시총 작은 순</button><button data-o="lg">시총 큰 순</button></div><div class="cnt" id="bxc">불러오는 중…</div><div class="ls" id="bxl"></div>';
+    document.body.appendChild(ov);
+    var q = $("#bxq"), ord = "m"; setTimeout(function () { q.focus(); }, 50);
+    $(".cl", ov).onclick = function () { ov.remove(); };
+    ov.querySelectorAll(".chips")[0].onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var t = q.value.trim().split(/\s+/).filter(Boolean), i = t.indexOf(b.textContent);
+      if (i >= 0) t.splice(i, 1); else t.push(b.textContent); q.value = t.join(" "); run(); };
+    $("#bxso").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; ord = b.dataset.o; $("#bxso").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); run(); };
+    var tm = 0; q.oninput = function () { clearTimeout(tm); tm = setTimeout(run, 150); };
+    function run() {
+      if (!DB) return;
+      var t = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      ov.querySelectorAll(".chips")[0].querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", t.indexOf(b.textContent.toLowerCase()) >= 0); });
+      if (!t.length) { $("#bxc").textContent = DB.length.toLocaleString() + "종목 · 티커·회사명·분야를 입력하세요"; $("#bxl").innerHTML = ""; return; }
+      var R = [];
+      for (var i = 0; i < DB.length; i++) { var d = DB[i], sc = 0, ok = true;
+        for (var k = 0; k < t.length; k++) { var w = t[k], sl = d.s.toLowerCase();
+          if (sl === w) sc += 100; else if (sl.indexOf(w) === 0) sc += 40; else if (d.n.toLowerCase().indexOf(w) === 0 || d.ko.toLowerCase().indexOf(w) === 0) sc += 30; else if (d.hay.indexOf(w) >= 0) sc += 10; else { ok = false; break; } }
+        if (ok) R.push([sc, d]); }
+      R.sort(function (a, b) { return ord === "sm" ? (a[1].mc || 1e9) - (b[1].mc || 1e9) : ord === "lg" ? (b[1].mc || 0) - (a[1].mc || 0) : (b[0] - a[0]) || ((a[1].mc || 1e9) - (b[1].mc || 1e9)); });
+      $("#bxc").textContent = R.length.toLocaleString() + "종목" + (R.length > 150 ? " · 앞 150개" : "");
+      $("#bxl").innerHTML = R.slice(0, 150).map(function (x) { var d = x[1];
+        return '<div class="it"><b>' + esc(d.s) + "</b> " + (d.ko ? esc(d.ko) + " · " : "") + '<span class="n">' + esc(d.n) + '</span><div class="m">' + esc([d.sec, d.ind].filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" › ")) + (d.mc ? " · " + mcs(d.mc) : "") + "</div>" +
+          (d.tg ? "<div>" + d.tg.split(",").map(function (g) { return '<span class="tg">' + esc(g) + "</span>"; }).join("") + "</div>" : "") +
+          '<div class="ac"><button class="y" data-a="sa" data-s="' + esc(d.s) + '">⚡ 반자동</button>' + (document.querySelector('.row[data-s="' + d.s + '"]') ? '<button data-a="go" data-s="' + esc(d.s) + '">레이더에서 보기</button>' : "") + "</div></div>"; }).join("");
+    }
+    $("#bxl").onclick = function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; var s = b.dataset.s; ov.remove();
+      if (b.dataset.a === "sa") { SYM = s; open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); }
+      else { var r = document.querySelector('.row[data-s="' + s + '"]'); if (r) { r.scrollIntoView({ block: "center", behavior: "smooth" }); if (!r.querySelector(".det")) r.click(); } } };
+    loadDB().then(run).catch(function () { $("#bxc").textContent = "종목 목록을 못 받았어요"; });
+  }
+  window.bixSearch = search;
+
+
+  /* ── 타점 탭: 정렬(최신·상승·하락) + 카드마다 ⚡ (버터 12/18 13:02 "타점 다 반영 · 정렬로 솎아보게 · 하락순") ──
+     타점 화면은 앱 안 quote.js가 그림 → 그린 뒤에 순서만 바꿈 (등락률 = 카드 오른쪽 % 그대로) */
+  var TPO = L.get("tpo", "new"), tpBusy = false;
+  function pctOf(card) { var p = card.querySelector(".xtp-p"); if (!p) return null; var t = p.textContent.replace("−", "-").replace(/[^\d.+-]/g, ""); var v = parseFloat(t); return isFinite(v) ? v : null; }
+  function tpFix() {
+    var box = document.getElementById("xtp"); if (!box || tpBusy) return; tpBusy = true;
+    try {
+      var ch = box.querySelector(".xtp-c");
+      if (ch && !box.querySelector(".bx-tpo")) {
+        var bar = document.createElement("div"); bar.className = "xtp-c bx-tpo";
+        bar.innerHTML = [["new", "최신순"], ["up", "상승순"], ["down", "하락순"]].map(function (o) { return '<button data-o="' + o[0] + '" class="' + (TPO === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("");
+        bar.addEventListener("click", function (e) { var b = e.target.closest("button[data-o]"); if (!b) return; e.stopPropagation(); TPO = b.dataset.o; L.set("tpo", TPO);
+          bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); }); tpBusy = false; tpFix(); }, true);
+        ch.parentNode.insertBefore(bar, ch.nextSibling);
+      }
+      var cards = Array.prototype.slice.call(box.querySelectorAll(".xtp-r"));
+      cards.forEach(function (c, i) { if (c.dataset.bxi == null) c.dataset.bxi = i;
+        if (c.dataset.s && !c.querySelector(".bx-sa")) { var n = c.querySelector(".xtp-n"); if (n) { var b = document.createElement("button"); b.className = "bx-sa"; b.textContent = "⚡";
+          b.style.cssText = "background:#F5C451;color:#0B1628;border:0;border-radius:6px;font-weight:900;font-size:12px;padding:2px 7px;margin-left:2px";
+          b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); SYM = c.dataset.s; open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); });
+          n.appendChild(b); } } });
+      if (cards.length > 1) {
+        var par = cards[0].parentNode, sorted = cards.slice().sort(function (a, b) {
+          if (TPO === "new") return a.dataset.bxi - b.dataset.bxi;
+          var x = pctOf(a), y = pctOf(b); if (x == null && y == null) return a.dataset.bxi - b.dataset.bxi; if (x == null) return 1; if (y == null) return -1;
+          return TPO === "up" ? y - x : x - y; });
+        var same = sorted.every(function (c, i) { return c === cards[i]; });
+        if (!same) { var anchor = cards[cards.length - 1].nextSibling; sorted.forEach(function (c) { par.insertBefore(c, anchor); }); }
+      }
+    } finally { setTimeout(function () { tpBusy = false; }, 0); }
+  }
+  var tpObs = null;
+  function tpWatch() { var box = document.getElementById("xtp"); if (!box || box.__bx) return; box.__bx = 1;
+    tpObs = new MutationObserver(function () { if (!tpBusy) { clearTimeout(tpWatch.t); tpWatch.t = setTimeout(tpFix, 30); } }); tpObs.observe(box, { childList: true, subtree: true, characterData: true }); tpFix(); }
 
   /* ── 명령 보내기 ── */
   function sendCmd(m) {
@@ -210,6 +292,6 @@
     if (e.target.closest(".fab")) { if (!SYM) SYM = inView() || ""; open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); }
   });
   function boot() { lockScreen(); document.body.appendChild(root); fabTxt(); topBtn(); listen();
-    new MutationObserver(function () { if (!document.body.contains(root)) document.body.appendChild(root); topBtn(); }).observe(document.body, { childList: true, subtree: false }); setInterval(topBtn, 3000); }
+    new MutationObserver(function () { if (!document.body.contains(root)) document.body.appendChild(root); topBtn(); }).observe(document.body, { childList: true, subtree: false }); setInterval(function () { topBtn(); tpWatch(); }, 1500); }
   if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();

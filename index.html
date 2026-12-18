@@ -56,7 +56,7 @@ nav button.on{color:var(--up);font-weight:700}
 {
 const GIST = "https://api.github.com/gists/52b9acdb573d58d5baf9978db53a4f29";
 const TABS = [["all","전체"],["first","처음 오름"],["run","오르는 중"],["again","다시 오름"],["gap","괴리"]];
-const SORTS = [["new","최신순"],["hot","급상승순"],["many","많이 울린순"]];
+const SORTS = [["new","최신순"],["hot","급상승순"],["drop","하락순"],["many","많이 울린순"]];  // 하락순: 버터 12/18 13:02
 let D = null, tab = "all", sort = "new", view = "alert", open = null, seen = null, etag = "", notify = false;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -118,6 +118,7 @@ function render() {
     let L = its.filter(inTab);
     if (sort === "hot") L.sort((a, b) => (now(b) ?? -1e9) - (now(a) ?? -1e9));
     if (sort === "many") L.sort((a, b) => (b.n || 0) - (a.n || 0));
+    if (sort === "drop") L.sort((a, b) => (now(a) ?? 1e9) - (now(b) ?? 1e9));
     html = L.length ? L.map(row).join("") : "<div class='empty'>이 탭에는 아직 알림이 없어요</div>";
   } else if (view === "hold") {
     const H = its.filter(x => x.hold);
