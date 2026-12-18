@@ -179,7 +179,7 @@
     var q = e.target.closest && e.target.closest("#bxauto .q"); if (q) { popRules({ x: "🤖 엑스 매매 규칙", ai: "🤖 아이 매매 규칙", sa: "⚡ 반자동 규칙" }[q.dataset.r], RULES[q.dataset.r]); return; }
     var b = e.target.closest && e.target.closest("#bxauto button[data-c]"); if (!b) return; var c = b.dataset.c, s = b.dataset.s;
     if (!confirm(s + (c === "cancel" ? " 매수 취소할까요?" : " 지금 매수1호가로 전량 매도할까요?"))) return;
-    sendCmd({ cmd: c, s: s }).then(function () { toast("보냈어요"); }).catch(function (er) { alert("못 보냄 · " + er.message); });
+    sendCmd({ cmd: c, s: s }).then(function () { toast("텔레그램에서 전송을 눌러 주세요"); });
   });
 
   /* ── 차트 크게 볼 때: 위 버튼 숨기고 ⚡ 작게 · 📐 분석(자동 그리기·VWAP·RSI) 버튼 (버터 14:21) ── */
@@ -420,6 +420,8 @@
     if (!h) { cb(false, "먼저 훈련 화면에서 패턴을 만들어 주세요"); return; }
     var box = $("#saf .pat"); box.innerHTML = '<div class="hi" style="text-align:center">주문 확인 · 패턴을 그리세요</div><canvas width="420" height="420"></canvas><button class="sb" style="width:100%">그만</button>';
     var c = $("canvas", box), x = c.getContext("2d"), path = [], dr = false;
+    c.style.width = c.style.height = "min(56vw,230px)"; c.style.display = "block"; c.style.margin = "4px auto";   /* 23:34 버터 "패턴 잘림": 작게 + 패널 길이 풀기 */
+    var pn_ = $("#saf .pn"); if (pn_) { pn_.style.maxHeight = "96vh"; setTimeout(function () { try { box.scrollIntoView({ block: "end" }); } catch (e) {} }, 50); }
     var dots = []; for (var i = 0; i < 9; i++) dots.push({ x: 70 + (i % 3) * 140, y: 70 + Math.floor(i / 3) * 140 });
     function draw() { x.clearRect(0, 0, 420, 420); x.lineWidth = 12; x.strokeStyle = "#6CB6FF"; x.beginPath(); path.forEach(function (i, k) { var d = dots[i]; k ? x.lineTo(d.x, d.y) : x.moveTo(d.x, d.y); }); x.stroke();
       dots.forEach(function (d, i) { x.beginPath(); x.fillStyle = path.indexOf(i) >= 0 ? "#6CB6FF" : "#7F8DA6"; x.arc(d.x, d.y, path.indexOf(i) >= 0 ? 20 : 13, 0, 7); x.fill(); }); }
@@ -514,8 +516,8 @@
   var SUBS = [];
   window.bixOn = function (f) { SUBS.push(f); listen(); };
   window.bixST = function () { return ST; };
-  window.bixHasKey = function () { return !!KEY; };
-  window.bixSend = function (m, needPat) { if (!KEY) return Promise.reject(new Error("기기 등록 안 됨 · ⚡ 창에서 코드 등록")); return sendCmd(m); };
+  window.bixHasKey = function () { return true; };
+  window.bixSend = function (m, needPat) { return sendCmd(m); };
   window.bixRecent = function () { return L.get("recent", []); };
   var PRE = null;
   window.bixSAOpen = function (p) { PRE = p || null; if (p && p.s) { SYM = p.s; remember(p.s); } open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); };
@@ -682,14 +684,25 @@
   })();
 
   /* ── 명령 보내기 ── */
+  /* 23:40 버터 "ntfy 불안 · 앱 버튼 누르면 텔레그램 봇으로": 주문 문장을 텔레그램 봇 대화창에 채워서 열고, 버터가 전송 → 봇은 버터 대화방 명령만 받음 (ntfy 안 씀) */
+  var TGBOT = "MyClaudystock3_bot";
+  function cmdText(m) { var tr = m.cmd === "tbuy" || /^t(sellall|cancel)$/.test(m.cmd), hd = tr ? "트레이닝 " : "반자동 ";
+    if (m.cmd === "buy" || m.cmd === "tbuy") return hd + "사기 " + m.s + " " + m.px + " 손절 " + m.stop + (tr ? " 유형 " + (m.ty || "바닥") : "") + " 익절 " + (m.r1 || 2) + " " + (m.r2 || 3) + (tr ? " 시간 " + (m.ttl || 600) : " 위험 " + (m.risk || 1000) + " 한도 " + (m.cap || 30000) + " 시간 " + (m.ttl || 180));
+    return hd + (/sellall/.test(m.cmd) ? "팔기 " : "취소 ") + m.s; }
   function sendCmd(m) {
-    m.v = m.ty != null ? "2" : "1"; m.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); m.t = String(Math.floor(Date.now() / 1000));
-    var s = (m.v === "2" ? F.concat(["ty"]) : F).map(function (f) { return m[f] == null ? "" : String(m[f]); }).join("|");
-    return Promise.all([topics(), hmac(KEY, s)]).then(function (a) {
-      m.sig = a[1]; return fetch("https://ntfy.sh/" + a[0][0], { method: "POST", body: JSON.stringify(m) });
-    }).then(function (r) { if (!r.ok) throw new Error("통로 " + r.status); });
+    if (m.cmd === "ping") { poll(); return Promise.resolve(); }
+    var t = cmdText(m); try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {}
+    location.href = "https://t.me/" + TGBOT + "?text=" + encodeURIComponent(t);
+    return Promise.resolve(t);
   }
+  /* 봇 상태·기록은 레이더 자료(sa)로 10초마다 받음 */
+  var PT = 0;
+  function poll() { fetch("__radar.json?_=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { var a = j && j.sa; if (!a) return;
+      if (!ST.t || (a.t || 0) >= (ST.t || 0)) ST = a; EV = (a.log || []).slice(-30); L.set("saev", EV); L.set("tev", (a.tlog || []).slice(-30));
+      var TR = L.get("trades", []), nw = []; (a.tdl || []).forEach(function (o) { if (!TR.some(function (x) { return x.id === o.id; })) { TR.push(o); nw.push(o); } }); if (nw.length) L.set("trades", TR.slice(-500));
+      fabTxt(); if (open_) body(); nw.concat([a]).forEach(function (o) { SUBS.forEach(function (f) { try { f(o); } catch (er) {} }); }); }).catch(function () {}); }
   function listen() {
+    if (!PT) { PT = setInterval(poll, 10000); poll(); } return;
     if (es || !KEY || !window.EventSource) return;
     topics().then(function (t) {
       /* 12시간 치를 받되 같은 메시지는 한 번만 (앱을 다시 열 때 기록이 겹치던 것) · 트레이닝 결과(tdone)는 폰에 쌓음 */
@@ -732,12 +745,12 @@
   function opt(vals, sel) { return vals.map(function (v) { return "<option" + (String(v) === String(sel) ? " selected" : "") + ">" + v + "</option>"; }).join(""); }
   function body() {
     var pn = $("#saf .pn"); if (!pn) return; var tr = MODE === "tr", C = TY[TTY];
-    var md = tr ? '<span class="md paper">가상 · 주문 없음</span>' : ST.mode === "real" ? '<span class="md real">실전</span>' : ST.mode === "paper" ? '<span class="md paper">가상</span>' : ST.mode === "off" ? '<span class="md">꺼짐</span>' : '<span class="md">봇 응답 대기</span>';
+    var md = tr ? '<span class="md paper">가상 · 주문 없음</span>' : ST.mode === "real" ? '<span class="md real">실전</span>' : ST.mode === "paper" ? '<span class="md paper">가상</span>' : ST.mode === "off" ? '<span class="md">꺼짐</span>' : (ST.t ? '<span class="md">?</span>' : '<span class="md">불러오는 중</span>');
     var ps = (ST.pos || []).filter(function (p) { return !!p.train === tr; }).map(function (p) {
       var st = { buy: "매수 대기", hold: "보유", exit: "파는 중" }[p.st] || p.st, c = tr ? (p.st === "buy" ? "tcancel" : "tsellall") : (p.st === "buy" ? "cancel" : "sellall");
       return '<div class="ps"><b>' + esc(p.s) + "</b> " + (p.ty ? esc(p.ty) + " " : "") + st + " · " + (p.st === "buy" ? p.qty + "주 $" + p.px : (p.left || 0) + "주") + " · 손절 $" + p.stop + " · 목표 $" + p.tp1 + "/$" + p.tp2 + (p.last ? " · 지금 $" + p.last : "") +
         ' <button class="sb" data-c="' + c + '" data-s="' + esc(p.s) + '">' + (p.st === "buy" ? "취소" : "지금 팔기") + "</button></div>"; }).join("");
-    var keyBox = KEY ? "" : '<div class="calc"><b>처음 한 번 · 기기 등록</b> 텔레그램 봇에 <b>반자동 등록</b> → 받은 코드 붙여 넣기<div class="r2" style="grid-template-columns:1fr auto;margin-top:4px"><input id="sakey" placeholder="32자리 코드" autocomplete="off"><button class="sb" id="sakok">등록</button></div></div>';
+    var keyBox = 1 ? "" : '<div class="calc"><b>처음 한 번 · 기기 등록</b> 텔레그램 봇에 <b>반자동 등록</b> → 받은 코드 붙여 넣기<div class="r2" style="grid-template-columns:1fr auto;margin-top:4px"><input id="sakey" placeholder="32자리 코드" autocomplete="off"><button class="sb" id="sakok">등록</button></div></div>';
     var evs = tr ? L.get("tev", []) : EV;
     pn.className = "pn " + (tr ? "tr" : "sa");
     pn.innerHTML = '<div class="hd"><b>' + (tr ? "🎮 트레이닝" : "⚡ 반자동") + "</b>" + md + '<button class="x">닫기</button></div>' + keyBox +
@@ -758,14 +771,13 @@
     if ($("#sakok")) $("#sakok").onclick = function () { var v = ($("#sakey").value || "").trim(); if (!/^[0-9a-f]{32}$/.test(v)) { alert("코드가 32자리가 아니에요"); return; } KEY = v; L.set("sakey", v); listen(); body(); };
     pn.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { var c = b.dataset.c, s = b.dataset.s;
       if (!confirm(s + (/cancel/.test(c) ? " 매수 취소할까요?" : (tr ? " 지금 가상으로 팔까요?" : " 지금 매수1호가로 전량 매도할까요?")))) return;
-      sendCmd({ cmd: c, s: s }).then(function () { toast("보냈어요"); }).catch(function (e) { alert("못 보냄 · " + e.message); }); }; });
+      sendCmd({ cmd: c, s: s }).then(function () { toast("텔레그램에서 전송을 눌러 주세요"); }); }; });
     $("#sago").onclick = function () {
-      if (!KEY) { alert("먼저 기기 등록"); return; }
       var m = { cmd: tr ? "tbuy" : "buy", s: ($("#sasy").value || "").trim().toUpperCase(), px: $("#sapx").value.trim(), stop: $("#sast").value.trim(), r1: $("#sar1").value, r2: $("#sar2").value, risk: String(RISK), cap: String(CAP), ttl: String(tr ? 600 : TTL) };
       if (tr) m.ty = TTY;
       if (!/^[A-Z.]{1,6}$/.test(m.s)) { alert("종목을 확인해 주세요"); return; }
       var go = this; go.disabled = true;
-      var send = function () { sendCmd(m).then(function () { var line = "→ " + m.s + (tr ? " " + TTY : "") + " $" + m.px + " 손절 $" + m.stop + " 보냄"; if (tr) L.set("tev", L.get("tev", []).concat([line]).slice(-30)); else { EV = EV.concat([line]); L.set("saev", EV); } toast(tr ? "가상 매수 보냄" : "보냄 · 봇 답 기다리는 중"); body(); })
+      var send = function () { sendCmd(m).then(function () { var line = "→ " + m.s + (tr ? " " + TTY : "") + " $" + m.px + " 손절 $" + m.stop + " 보냄"; if (tr) L.set("tev", L.get("tev", []).concat([line]).slice(-30)); else { EV = EV.concat([line]); L.set("saev", EV); } toast("텔레그램에서 전송을 눌러 주세요"); go.disabled = false; body(); })
         .catch(function (e) { alert("못 보냄 · " + e.message); go.disabled = false; }); };
       if (tr) send(); else pattern(function (ok, why) { if (!ok) { go.disabled = false; if (why) alert(why); return; } send(); });
     };

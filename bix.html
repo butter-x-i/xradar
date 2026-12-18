@@ -107,7 +107,7 @@ function vTrain(){
   $("#setst").onclick=e=>{e.preventDefault();const v=prompt("가상 시작 금액(원)",ST0());if(v&&+v>0){L.set("tstart",Math.round(+v));vTrain()}};
   document.querySelector(".ty").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;ty=b.dataset.t;L.set("tty",ty);vTrain()};
   document.querySelector(".steps").onclick=e=>{const li=e.target.closest("li");if(!li)return;const k=ty+li.dataset.i;done[k]=!done[k];li.classList.toggle("ok",!!done[k]);};
-  V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(!confirm(b.dataset.s+(b.dataset.c==="tcancel"?" 가상 매수 취소?":" 지금 가상으로 팔까요?")))return;bixSend({cmd:b.dataset.c,s:b.dataset.s}).then(()=>toast("보냈어요")).catch(e=>alert(e.message))});
+  V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(!confirm(b.dataset.s+(b.dataset.c==="tcancel"?" 가상 매수 취소?":" 지금 가상으로 팔까요?")))return;bixSend({cmd:b.dataset.c,s:b.dataset.s}).then(()=>toast("텔레그램에서 전송을 눌러 주세요")).catch(e=>alert(e.message))});
 }
 function calc(){const px=n($("#px").value),sp=n($("#sp").value),r1=n($("#r1").value)||2,r2=n($("#r2").value)||3,o=$("#calc"),g=$("#buy"),S=window.bixST?bixST():{},fx=S.fx||1400;
   if(!(px>0&&sp>0&&sp<px)){o.innerHTML='<span class="w">기준가(또는 매수가·손절가)를 넣어 주세요</span>';g.disabled=true;return}
