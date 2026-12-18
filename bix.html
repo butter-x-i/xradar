@@ -50,6 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;b
 <header><h1>BiX 훈련·계획 <small id="clk"></small> <a href="index.html">← 레이더</a></h1></header>
 <main id="v"></main>
 <nav id="nv"><button data-v="home" class="on">홈</button><button data-v="plan">계획</button><button data-v="log">기록</button><button data-v="train">훈련장</button><button data-v="semi">반자동</button></nav>
+<script src="sa.js"></script>
 <div id="sh" class="sheet hide"><div class="in" id="shi"></div></div>
 <script>
 "use strict";
@@ -164,7 +165,7 @@ function vLog(){
   $("#ex").onclick=()=>{const t="BIX2:"+JSON.stringify(PL().map(p=>({d:p.day,s:p.s,ty:p.type,lo:p.lo,hi:p.hi,st:p.stop,ex:p.exit,f:p.fills,ox:p.ox,why:p.why,memo:p.memo})));const a=$("#ext");a.classList.remove("hide");a.value=t;a.select();try{navigator.clipboard.writeText(t);toast("복사했어요")}catch(e){document.execCommand("copy");toast("복사했어요")}};
 }
 function vTrain(){V.innerHTML=`<div class="card"><b>훈련장 (준비 중)</b><div class="m" style="margin-top:6px">봇이 12/18부터 매일 18:05에 데이장 ±15% 종목 1분봉을 저장해요. 데이터가 며칠 쌓이면 여기서 랜덤 날짜를 재생하고(미래 봉 가림), 계획 카드를 쓰고, 실전과 같은 매도 방식으로 모의 매매를 해요. 마쯔가 도전판(12/10·11·15·17)도 넣을 예정이에요.</div></div>`}
-function vSemi(){V.innerHTML=`<div class="card"><b>반자동 (준비 중)</b><div class="m" style="margin-top:6px">버터가 종목·가격·유형을 고르면 봇이 지정가로 사고, 체결 즉시 손절 감시와 나눠 팔기를 걸어요. 봇 쪽 명령 통로와 서명 확인을 만든 뒤 <b>가상 모드부터</b> 열어요. 한투 키는 공폰에만 있고, 이 화면은 서명된 명령만 보내요.</div></div>`}
+function vSemi(){V.innerHTML=`<div class="card"><b>⚡ 반자동</b><div class="m" style="margin-top:6px">오른쪽 아래 노란 ⚡ 버튼이 반자동 창이에요. 레이더 어느 화면에서든 따라다니고, 보고 있는 종목이 자동으로 들어가요.<br>· 잃어도 되는 돈 1,000원 ÷ 손절폭 = 매수 금액 (최대 3만원)<br>· 익절: 손절폭 ×2에서 절반, ×3에서 나머지<br>· 손절: 매수1호가 지정가, 10초 안 안 팔리면 −3%씩<br>· 주문마다 패턴 다시 그리기 · 처음엔 가상 모드<br>· 처음 한 번: 텔레그램 봇에 '반자동 등록' → 받은 코드를 ⚡ 창에 붙여 넣기</div></div>`}
 
 /* ── 공통 ── */
 const VIEWS={home:vHome,plan:vPlan,log:vLog,train:vTrain,semi:vSemi};let cur="home";
@@ -176,7 +177,7 @@ function toast(m){const d=document.createElement("div");d.textContent=m;d.style.
 setInterval(()=>{const d=kst();$("#clk").textContent=String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0");if(cur==="home"&&!document.querySelector("input:focus"))vHome()},30000);
 (()=>{const d=kst();$("#clk").textContent=String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")})();
 
-/* ── 패턴 잠금 (웹 수준 · 이 폰에만 · 해시만 저장) ── */
+/* ── 패턴 잠금 (웹 수준 · 이 폰에만 · 해시만 저장 · 앱 열 때 한 번) ── */
 const P=$("#pad"),X=P.getContext("2d");let path=[],drawing=false,setup1=null,fails=0,until=0,lastAct=Date.now();
 const dots=[...Array(9)].map((_,i)=>({x:90+(i%3)*180,y:90+Math.floor(i/3)*180}));
 async function hash(s){const salt=L.get("pins","");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -192,14 +193,13 @@ async function end(){if(!drawing)return;drawing=false;const s=path.join("");draw
     L.set("pins",String(Math.random()).slice(2)+Date.now());L.set("pinh",await hash(s));unlock();return}
   if(await hash(s)===has){fails=0;unlock()}else{fails++;$("#lm").textContent=`틀렸어요 (${fails}/5)`;if(fails>=5){until=Date.now()+30000;fails=0;$("#lx").textContent="30초 뒤 다시";setTimeout(()=>$("#lx").textContent="",30000)}later()}}
 function later(){setTimeout(()=>{path=[];drawPad()},500)}
-function unlock(){$("#lock").classList.add("hide");lastAct=Date.now();go(cur)}
+function unlock(){$("#lock").classList.add("hide");lastAct=Date.now();try{sessionStorage.setItem("bxok","1")}catch(e){}go(cur)}
 function lockNow(){$("#lock").classList.remove("hide");path=[];drawPad();const has=L.get("pinh",null);$("#lt").textContent=has?"패턴으로 열기":"패턴 만들기";$("#lm").textContent=has?"":"처음 한 번 · 점 4개 이상, 두 번 그려요"}
 P.addEventListener("touchstart",start,{passive:false});P.addEventListener("touchmove",move,{passive:false});P.addEventListener("touchend",end);
 P.addEventListener("mousedown",start);P.addEventListener("mousemove",move);window.addEventListener("mouseup",end);
 ["touchstart","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
-setInterval(()=>{if(Date.now()-lastAct>5*60e3&&$("#lock").classList.contains("hide"))lockNow()},15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastAct>5*60e3)lockNow()});
-lockNow();
+/* 버터 12/18 12:29: 앱 열 때만 잠금 · 백그라운드에선 안 잠김 → 이 앱 세션에서 한 번 열면 레이더↔훈련 오가도 안 잠김 */
+try{if(sessionStorage.getItem("bxok")==="1")unlock();else lockNow()}catch(e){lockNow()}
 </script>
 </body>
 </html>
