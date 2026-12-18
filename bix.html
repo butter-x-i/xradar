@@ -4,178 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1628">
-<title>BiX 훈련 · 계획</title>
+<title>BiX 트레이닝</title>
 <style>
-:root{--bg:#0B1628;--card:#102038;--box:#1A2D4A;--line:#24344F;--ink:#fff;--soft:#A9B5C9;--mute:#7F8DA6;--up:#3DDC97;--dn:#FF6B6B;--gold:#F5C451;--sky:#6CB6FF}
+:root{--bg:#0B1628;--card:#102038;--box:#1A2D4A;--line:#24344F;--ink:#fff;--soft:#A9B5C9;--mute:#7F8DA6;--up:#FF4D4F;--dn:#4D8DFF;--gold:#F5C451;--sky:#6CB6FF;--mint:#3DDC97}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Noto Sans KR",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 90px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px 6px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
-h1 small{font-size:12px;color:var(--soft);font-weight:400;margin-left:auto}
-h1 a{color:var(--soft);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:2px 10px}
+#bxhead{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto}
+.top h1{margin:0 6px 0 0;font-size:18px;white-space:nowrap}
+.chip{flex:none;border:1px solid #26385A;background:#16243C;color:#E8EEF8;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.tabs{display:flex;gap:6px;padding:0 12px 8px}.tabs button{flex:1;border:1px solid #26385A;background:#16243C;color:#A9B5C9;border-radius:12px;padding:8px;font-size:14px;font-weight:700}.tabs button.on{background:#fff;color:var(--bg)}
 main{padding:8px 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
-.now{border-color:var(--gold)}
-.k{color:var(--soft);font-size:13px}.m{color:var(--mute);font-size:12px}
-.big{font-size:22px;font-weight:800}
-.up{color:var(--up)}.dn{color:var(--dn)}.gold{color:var(--gold)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#08111F;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:9}
-nav button{flex:1;background:none;border:0;color:var(--mute);font-size:13px;padding:6px 0;border-radius:10px}
-nav button.on{color:var(--bg);background:var(--ink);font-weight:700}
-.sl{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.sl:last-child{border-bottom:0}.sl.on{color:var(--gold);font-weight:700}
+.k{color:var(--soft);font-size:13px}.m{color:var(--mute);font-size:12px}.big{font-size:22px;font-weight:800}
+.u{color:var(--up)}.d{color:var(--dn)}.g{color:var(--gold)}
 label{display:block;font-size:13px;color:var(--soft);margin:8px 0 3px}
-input,select,textarea{width:100%;background:var(--box);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:15px}
+input,select{width:100%;background:var(--box);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:16px}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.btn{display:inline-block;background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:15px;width:100%;margin-top:10px}
-.btn.s{background:var(--box);color:var(--ink);border:1px solid var(--line)}
-.btn.g{background:var(--up);color:#062}.btn.r{background:var(--dn);color:#fff}
-.btn:disabled{opacity:.35}
-.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}.chk input{width:auto;margin-top:4px}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin-right:4px;color:var(--soft)}
-.tag.w{border-color:var(--gold);color:var(--gold)}.tag.h{border-color:var(--up);color:var(--up)}.tag.x{border-color:var(--mute);color:var(--mute)}
-.pl{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.row{border-top:1px solid var(--line);padding:8px 0}.row:first-child{border-top:0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--soft);font-weight:400}
+.btn{display:block;background:#fff;color:var(--bg);border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:16px;width:100%;margin-top:10px}
+.btn.s{background:var(--box);color:#fff;border:1px solid var(--line)}.btn:disabled{opacity:.35}
+.ty{display:flex;gap:6px;flex-wrap:wrap}.ty button{flex:1;min-width:70px;border:1px solid #26385A;background:#16243C;color:#E8EEF8;border-radius:12px;padding:9px 6px;font-size:15px;font-weight:800}.ty button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.ty button small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.steps{counter-reset:st;margin:8px 0 0;padding:0;list-style:none}.steps li{position:relative;padding:7px 8px 7px 34px;border-top:1px solid var(--line);font-size:14px}.steps li:first-child{border-top:0}
+.steps li:before{counter-increment:st;content:counter(st);position:absolute;left:4px;top:7px;width:22px;height:22px;border-radius:50%;background:var(--box);color:var(--gold);text-align:center;font-weight:800;font-size:12px;line-height:22px}
+.steps li.ok{color:var(--mute);text-decoration:line-through}.steps li.ok:before{content:"✓";background:var(--mint);color:var(--bg)}
+.calc{background:#0B1628;border-radius:10px;padding:9px 10px;margin-top:8px;font-size:13px;color:#C9D3E3}.calc b{color:#fff}.calc .w{color:var(--gold)}
+.rc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.rc button{border:1px solid var(--line);background:var(--box);color:#fff;border-radius:14px;padding:4px 10px;font-size:13px}
+.ps{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.ps:first-of-type{border-top:0}.ps .sb{background:var(--box);border:1px solid var(--line);color:#fff;border-radius:8px;padding:4px 9px;font-size:12px;margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--soft);font-weight:400}td:first-child,th:first-child{text-align:left}
+.lg{font-size:12px;color:var(--soft)}.lg div{padding:3px 0;border-top:1px solid var(--line)}
+.warn{color:var(--gold);font-size:12px;margin-top:4px}
 #lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #lock h2{margin:0;font-size:18px}#lock p{margin:0;color:var(--soft);font-size:14px;text-align:center}
 #pad{width:270px;height:270px;touch-action:none;background:var(--card);border-radius:20px;border:1px solid var(--line)}
 .hide{display:none!important}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end}
-.sheet .in{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
-<div id="lock"><h2 id="lt">패턴으로 열기</h2><p id="lm">점 4개 이상을 이어 그리세요</p><canvas id="pad" width="540" height="540"></canvas><p class="m" id="lx"></p></div>
-<header><h1>BiX 훈련·계획 <small id="clk"></small> <a href="index.html">← 레이더</a></h1></header>
+<div id="lock"><h2 id="lt">패턴으로 열기</h2><p id="lm"></p><canvas id="pad" width="540" height="540"></canvas><p class="m" id="lx"></p></div>
+<div id="bxhead"><div class="top"><h1>🎮 트레이닝</h1><a class="chip" href="index.html">📡 레이더</a><a class="chip" href="#" id="gosr">🔍 검색</a></div>
+<div class="tabs"><button data-v="tr" class="on">트레이닝</button><button data-v="an">지난 기록 분석</button></div></div>
 <main id="v"></main>
-<nav id="nv"><button data-v="home" class="on">홈</button><button data-v="plan">계획</button><button data-v="log">기록</button><button data-v="train">훈련장</button><button data-v="semi">반자동</button></nav>
 <script src="sa.js"></script>
-<div id="sh" class="sheet hide"><div class="in" id="shi"></div></div>
 <script>
 "use strict";
-/* BiX 훈련·계획 v1 (엑스 12/18) · 버터 결정: 아이 없이 웹 수준으로 먼저 · 저장은 이 폰 localStorage(bx:*)만 · 한투 키·주문 없음 */
-const $=s=>document.querySelector(s), V=$("#v"), FEE=0.0025;
+/* BiX 트레이닝 v2 (엑스 12/18) · 버터 13:49~14:21 요청 모음
+   · 계획 카드 뺌 → 유형 고르면 맞춤 매매 순서 · 티커는 복사·붙여넣기 · 모의투자(가상 잔액) · 일·유형별 승률 · 마쯔가 닮음
+   · 가상 매매는 봇이 실제 시세로 체결을 흉내 냄(주문 안 나감 · 텔레그램 안 감) · 기록은 이 폰에만(bx:trades) */
+const $=s=>document.querySelector(s), V=$("#v");
 const L={get(k,d){try{const v=localStorage.getItem("bx:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bx:"+k,JSON.stringify(v))}catch(e){}}};
-const kst=()=>new Date(Date.now()+9*3600e3), hm=()=>{const d=kst();return d.getUTCHours()*100+d.getUTCMinutes()};
-const ymd=d=>{d=d||kst();return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0")};
-const tday=()=>{const d=kst();if(d.getUTCHours()<10)d.setUTCDate(d.getUTCDate()-1);return ymd(d)}; /* 거래일 = 10시 기준 */
-const hhmm=t=>{const d=new Date(t+9*3600e3);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const n=(v,d)=>{const x=parseFloat(v);return isFinite(x)?x:(d===undefined?null:d)};
-const fx=()=>L.get("fx",1317);
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:null};
+const won=v=>(v>=0?"+":"−")+Math.abs(Math.round(v)).toLocaleString()+"원";
+const fmt=p=>p==null?"-":(p>=1?"$"+p.toFixed(2):"$"+p.toFixed(4));
+const tick=(p,up)=>{const u=p<1?10000:100;return (up?Math.ceil(p*u-1e-9):Math.floor(p*u+1e-9))/u};
+const kday=t=>{const d=new Date(t*1000+9*3600e3);if(d.getUTCHours()<10)d.setUTCDate(d.getUTCDate()-1);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()};
+const khm=t=>{const d=new Date(t*1000+9*3600e3);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
+function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#0B1628;padding:9px 16px;border-radius:20px;z-index:60;font-weight:700";document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 
-/* ── 시간표 (실천 매뉴얼 v1, 겨울 기준) ── */
-const SL=[[700,930,"① 복기·고르기","후보 10개 · 그래프 유형 붙이기",930],[930,1000,"② 플랜","3~5개로 줄이고 계획 카드 확정",955],[1000,1100,"③ 개장 관망","지정가만 걸어 두고 쫓지 않음",null],[1100,1330,"④ 줍기","바닥·투매 두 번째 바닥만",1330],[1330,1630,"⑤ 팔기 집중","알림 오면 1~3분 안 3번 나눠",1630],[1630,1800,"⑥ 정리·훈련장","뉴스 좋은 것만 프리로 · 훈련장 1시간",1750],[1800,1820,"⑦ 프리 개장","평단 아래면 정리 · 투매는 두 번째 바닥만",null],[1820,2130,"⑧ 프리 팔기","오를 때 ⅓씩",2130],[2130,2230,"⑨ 관망·전환 준비","전환 구간 후보 2~3개",2230],[2230,2340,"⑩ 전환 구간(가설)","프리 막판 줍기 · 본장 개장 팔기 · 따로 표시",2340],[2340,2430,"⑪ 본장 첫 1시간","00:30 전부 정리하고 종료",2430]];
-function slotNow(){let h=hm();if(h<700)h+=2400;return SL.find(s=>h>=s[0]&&h<s[1])}
-const f4=v=>{v=v%2400;return String(Math.floor(v/100)).padStart(2,"0")+":"+String(v%100).padStart(2,"0")};
-function left(to){let h=hm();if(h<700)h+=2400;const a=Math.floor(h/100)*60+h%100,b=Math.floor(to/100)*60+to%100;return b-a}
-
-/* ── 계획 ── */
-const TYPES={"바닥":"일봉 최저·매물대 하단, 거래 마른 자리","투매":"급락 뒤 두 번째 바닥","돌파":"알림 순간 1분 안 (훈련 2주 뒤)","5🧡":"1주 최저 +4% 안, 저점 지킴"};
-const EXITS={"계단6":[[.08,1/6],[.11,1/6],[.14,1/6],[.17,1/6],[.20,1/6],[.23,1/6]],"50/25/25":[[.06,.5],[.10,.25],[.15,.25]],"⅓씩":[[.05,1/3],[.08,1/3],[.11,1/3]],"5🧡":[[.20,1/3],[.50,1/3]]};
-const PL=()=>L.get("plans",[]), savePL=p=>L.set("plans",p);
-function pnlOf(p){let b=0,bq=0,s=0,sq=0;(p.fills||[]).forEach(f=>{if(f.k==="b"){b+=f.px*f.q;bq+=f.q}else{s+=f.px*f.q;sq+=f.q}});if(!bq||!sq)return null;const cost=b*(sq/bq);return {usd:s-cost-(s+cost)*FEE,pct:(s/sq)/(b/bq)-1,open:bq-sq}}
-function stat(p){if(p.st==="done")return "끝";if((p.fills||[]).some(f=>f.k==="b"))return "보유";return p.st==="lock"?"대기":"초안"}
-
-function vHome(){
-  const s=slotNow(), td=tday(), ps=PL().filter(p=>p.day===td);
-  let h=`<div class="card now"><div class="k">지금 칸</div>`;
-  if(s){const dl=s[4]?left(s[4]):null;h+=`<div class="big">${s[2]}</div><div>${s[3]}</div>`+(dl!=null&&dl>=0?`<div class="gold" style="margin-top:6px">마감 ${f4(s[4])}까지 ${dl}분</div>`:"")}
-  else h+=`<div class="big">쉬는 시간</div><div class="k">00:30~07:00 · 내일 07:00 복기부터</div>`;
-  h+=`</div><div class="card"><div class="pl"><b>오늘 계획 ${ps.length}개</b><span class="m">거래일 ${td.slice(4,6)}/${td.slice(6)}</span></div>`;
-  h+=ps.length?ps.map(p=>`<div class="row pl"><span><b>${esc(p.s)}</b> <span class="tag">${esc(p.type)}</span><span class="tag ${stat(p)==="보유"?"h":stat(p)==="대기"?"w":"x"}">${stat(p)}</span></span><span class="m">${esc(p.lo)}~${esc(p.hi)} · 손절 ${esc(p.stop)}</span></div>`).join(""):`<div class="m" style="margin-top:6px">아직 없음 · 09:55까지 3~5개</div>`;
-  h+=`<button class="btn" onclick="go('plan')">계획 만들기</button></div>`;
-  h+=`<div class="card"><b>하루 시간표</b>`+SL.map(x=>`<div class="sl ${s===x?"on":""}"><span>${f4(x[0])}~${f4(x[1])}</span><span>${x[2]}<br><span class="m">${x[3]}</span></span></div>`).join("")+`</div>`;
-  h+=`<div class="card"><b>원칙 4</b><div class="m" style="margin-top:4px">① 계획 → 지정가 → 3분 확인 → 나눠 팔기 → 기록<br>② 만두·엑스 알림 뒤엔 사지 않는다, 그때 판다<br>③ 그래프 유형부터 정한다<br>④ 훈련 땐 1만 원 이하 또는 가상</div></div>`;
-  V.innerHTML=h;
-}
-
-function vPlan(){
-  const td=tday(), ps=PL().filter(p=>p.day===td||p.st!=="done");
-  let h=`<div class="card"><b>새 계획 카드</b><div class="m">확정 전에는 "샀음"을 누를 수 없어요</div>
-  <label>종목</label><input id="ps" placeholder="예: JYD" autocapitalize="characters">
-  <label>유형</label><select id="pt">${Object.keys(TYPES).map(k=>`<option>${k}</option>`).join("")}</select><div class="m" id="ptd"></div>
-  <div class="r2"><div><label>매수 구간 아래 $</label><input id="plo" inputmode="decimal"></div><div><label>위 $</label><input id="phi" inputmode="decimal"></div></div>
-  <div class="r2"><div><label>무효가(손절) $</label><input id="pst" inputmode="decimal"></div><div><label>금액(원)</label><input id="pam" inputmode="numeric" value="10000"></div></div>
-  <label>매도 방식</label><select id="pex">${Object.keys(EXITS).map(k=>`<option>${k}</option>`).join("")}</select><div class="m" id="pexd"></div>
-  <label>무효 조건 (예: 13:30까지 안 오면 취소)</label><input id="pinv" value="13:30까지 안 오면 취소">
-  <label>주문 전 4질문</label>
-  <div class="chk"><input type="checkbox" class="q"><span>왜 이 종목인가? (유형과 근거)</span></div>
-  <div class="chk"><input type="checkbox" class="q"><span>왜 지금인가? (바닥 도착·두 번째 바닥·돌파 순간)</span></div>
-  <div class="chk"><input type="checkbox" class="q"><span>틀렸다는 건 어디서 아나? (무효가·시간)</span></div>
-  <div class="chk"><input type="checkbox" class="q"><span>나올 때 받아 줄 사람이 있나? (1분 거래대금 ≥ 내 금액×10)</span></div>
-  <label>근거 한 줄</label><input id="pwhy" placeholder="예: 매물대 하단 3번 지지, 거래 마름">
-  <button class="btn" id="pok">계획 확정 (잠금)</button></div>`;
-  h+=`<div class="card"><b>진행 중 · 오늘</b>`+(ps.length?ps.map(cardRow).join(""):`<div class="m">없음</div>`)+`</div>`;
-  V.innerHTML=h;
-  const td_=()=>{$("#ptd").textContent=TYPES[$("#pt").value]};const ed=()=>{$("#pexd").textContent=EXITS[$("#pex").value].map(x=>"+"+Math.round(x[0]*100)+"% "+Math.round(x[1]*100)+"%").join(" · ")};
-  $("#pt").onchange=td_;$("#pex").onchange=ed;td_();ed();
-  $("#pt").addEventListener("change",()=>{if($("#pt").value==="5🧡")$("#pex").value="5🧡";else if($("#pt").value==="바닥")$("#pex").value="계단6";else if($("#pt").value==="투매")$("#pex").value="50/25/25";else $("#pex").value="⅓씩";ed()});
-  $("#pok").onclick=()=>{
-    const s=($("#ps").value||"").trim().toUpperCase(),lo=n($("#plo").value),hi=n($("#phi").value),st=n($("#pst").value),am=n($("#pam").value);
-    const qs=[...document.querySelectorAll(".q")].every(c=>c.checked);
-    if(!/^[A-Z.]{1,6}$/.test(s))return toast("종목을 적어 주세요");
-    if(!lo||!hi||lo>hi)return toast("매수 구간을 확인해 주세요");
-    if(!st||st>=lo)return toast("무효가는 매수 구간 아래여야 해요");
-    if(!qs)return toast("4질문에 모두 답해야 확정돼요");
-    const p={id:Date.now(),day:tday(),s,type:$("#pt").value,lo,hi,stop:st,amt:am||10000,exit:$("#pex").value,inv:$("#pinv").value,why:$("#pwhy").value,st:"lock",t0:Date.now(),fills:[],ox:{}};
-    const a=PL();a.push(p);savePL(a);toast("확정했어요");vPlan();
-  };
-}
-function cardRow(p){
-  const r=pnlOf(p),S=stat(p);
-  return `<div class="row"><div class="pl"><span><b>${esc(p.s)}</b> <span class="tag">${esc(p.type)}</span><span class="tag ${S==="보유"?"h":S==="대기"?"w":"x"}">${S}</span></span><span class="m">${hhmm(p.t0)}</span></div>
-  <div class="m">매수 ${p.lo}~${p.hi} · 손절 ${p.stop} · ${esc(p.exit)} · ${Math.round(p.amt).toLocaleString()}원${p.inv?" · "+esc(p.inv):""}</div>
-  ${r?`<div class="${r.usd>=0?"up":"dn"}">${r.usd>=0?"+":""}${Math.round(r.usd*fx()).toLocaleString()}원 (${(r.pct*100).toFixed(1)}%)${r.open>0?" · 남은 "+r.open+"주":""}</div>`:""}
-  ${p.st!=="done"?`<div class="r3"><button class="btn s" onclick="fill(${p.id},'b')">샀음</button><button class="btn s" onclick="fill(${p.id},'s')" ${(p.fills||[]).some(f=>f.k==="b")?"":"disabled"}>팔았음</button><button class="btn s" onclick="closeP(${p.id})">끝내기</button></div>`:""}</div>`;
-}
-window.fill=(id,k)=>{
-  const p=PL().find(x=>x.id===id);if(!p)return;
-  sheet(`<b>${esc(p.s)} ${k==="b"?"샀음":"팔았음"} 적기</b><div class="r2"><div><label>가격 $</label><input id="fp" inputmode="decimal" value="${k==="b"?p.hi:""}"></div><div><label>수량</label><input id="fq" inputmode="numeric"></div></div>
-  <div class="m" id="fw"></div><button class="btn" id="fok">저장</button><button class="btn s" onclick="unsheet()">닫기</button>`);
-  const w=()=>{const px=n($("#fp").value);let m="";if(k==="b"&&px){if(px>p.hi)m="⚠ 계획보다 비싸게 샀어요 (추격)";else if(px<p.lo)m="계획 구간보다 쌈";}$("#fw").textContent=m};$("#fp").oninput=w;w();
-  $("#fok").onclick=()=>{const px=n($("#fp").value),q=n($("#fq").value);if(!px||!q)return toast("가격·수량");const a=PL(),x=a.find(y=>y.id===id);x.fills=x.fills||[];x.fills.push({k,px,q,t:Date.now()});if(k==="b"&&!x.tb)x.tb=Date.now();savePL(a);unsheet();vPlan()};
+/* ── 유형별 매매 순서 (실천 매뉴얼 v1 · 마쯔가 분석 기준) ── */
+const TY={
+ "바닥":{d:"1주 최저·매물대 하단",base:"바닥가",buy:1.01,stop:0.97,r1:2,r2:3,steps:[
+  "1주 최저·매물대 하단 근처인지 · 이미 많이 오른 종목은 빼기","최근 거래가 말라 있는지 (조용한 바닥)","받아 줄 사람: 1분 거래대금 ≥ 내 금액×10",
+  "바닥가를 적으면 매수가 = 바닥 +1% 지정가 · 쫓지 않기","손절 = 바닥 −3% · 깨지면 바로 끝","익절: 손절폭 ×2에서 절반 · ×3에서 나머지 · 알림 뜨면 1~3분 안 직접 팔기"]},
+ "투매":{d:"급락 뒤 두 번째 바닥",base:"두 번째 바닥가",buy:1.01,stop:0.97,r1:1.5,r2:3,steps:[
+  "급락(−20%↑) 뒤 첫 반등이 나왔는지","다시 내려와 첫 바닥 근처에서 멈추는지 (두 번째 바닥) · 거래가 줄며","첫 바닥에서 사지 않기 · 두 번째 바닥만",
+  "매수가 = 두 번째 바닥 +1% 지정가","손절 = 두 번째 바닥 −3%","익절: ×1.5에서 절반 · ×3에서 나머지 · 3분 안 안 오르면 직접 정리"]},
+ "5🧡":{d:"1주 최저 +4% 안 · 저점 지킴",base:"1주 최저가",buy:1.02,stop:0.95,r1:3,r2:5,steps:[
+  "레이더 5🧡 최저가 알림 종목인지","지금가가 1주 최저 +4% 안인지 · 저점을 지키는지","새 저점을 깨고 내려가는 중이면 기다리기",
+  "매수가 = 1주 최저 +2% 지정가","손절 = 1주 최저 −5%","익절: ×3에서 절반 · ×5에서 나머지 · 하루 넘게 들고 갈 수 있는 유형"]},
+ "돌파":{d:"알림 순간 1분 안 (2주 뒤 권장)",base:"돌파봉 저가",buy:null,stop:0.98,r1:1.5,r2:2,warn:"마쯔가는 팔로워가 받아 줘서 되는 방식이에요. 바닥형을 먼저 익히고 2주 뒤부터 권장.",steps:[
+  "알림이 뜬 그 순간인지 (1분 넘으면 포기)","돌파봉(알림 직전 큰 양봉) 저가 확인","매수가 = 지금 매도1호가 (쫓는 매수라 작게)",
+  "손절 = 돌파봉 저가 −2%","익절: ×1.5에서 절반 · ×2에서 나머지","3분 안 안 가면 직접 정리"]}
 };
-window.closeP=id=>{
-  const p=PL().find(x=>x.id===id);if(!p)return;const bought=(p.fills||[]).some(f=>f.k==="b");
-  sheet(`<b>${esc(p.s)} 끝내기 · 스스로 채점</b>
-  ${bought?`<div class="chk"><input type="checkbox" id="o1"><span>계획 구간 안에서 샀다 (추격 안 함)</span></div>
-  <div class="chk"><input type="checkbox" id="o2"><span>무효가 닿으면 바로 팔았다 (또는 안 닿음)</span></div>
-  <div class="chk"><input type="checkbox" id="o3"><span>알림 뒤에 새로 사지 않았다</span></div>
-  <div class="chk"><input type="checkbox" id="o4"><span>정한 매도 방식대로 나눠 팔았다</span></div>`:`<div class="m">안 사고 끝냄 = 계획 준수(무효 조건)로 기록</div>`}
-  <label>메모</label><input id="om"><button class="btn" id="ook">끝내기</button><button class="btn s" onclick="unsheet()">닫기</button>`);
-  $("#ook").onclick=()=>{const a=PL(),x=a.find(y=>y.id===id);x.st="done";x.t1=Date.now();x.memo=$("#om").value;x.ox=bought?{in:$("#o1").checked,stop:$("#o2").checked,noChase:$("#o3").checked,exit:$("#o4").checked}:{skip:true};savePL(a);unsheet();go("plan")};
-};
+const ST0=()=>L.get("tstart",100000);
+const TR=()=>L.get("trades",[]);
+/* 마쯔가 닮음 4가지: 바닥에서 샀나 · 나눠 팔았나 · 짧게 끝냈나(20분 안) · 손절을 짧게 했나(잃어도 1,200원 안) */
+function mz(t){const sold=t.sold||[],hold=t.tb&&t.te?(t.te-t.tb)/60:null;const c=[
+ ["바닥에서 삼",t.ty!=="돌파"],["나눠 팖",sold.length>=2],["짧게 끝냄(20분 안)",hold!=null&&hold<=20],["손절 짧게",t.won>=0||t.won>=-1200]];
+ return {c,n:c.filter(x=>x[1]).length}}
+function stats(L_){const W=L_.filter(t=>t.won>0).length;return {n:L_.length,w:W,wr:L_.length?Math.round(W/L_.length*100):0,sum:L_.reduce((a,t)=>a+(t.won||0),0),mz:L_.length?Math.round(L_.reduce((a,t)=>a+mz(t).n,0)/L_.length/4*100):0}}
 
-/* ── 기록 채점 ── */
-function vLog(){
-  const all=PL().filter(p=>p.st==="done"), days=[...new Set(all.map(p=>p.day))].sort().reverse();
-  const tr=all.filter(p=>pnlOf(p)), win=tr.filter(p=>pnlOf(p).usd>0);
-  const okN=all.filter(p=>p.ox&&(p.ox.skip||(p.ox.in&&p.ox.stop&&p.ox.noChase&&p.ox.exit))).length;
-  const sum=tr.reduce((a,p)=>a+pnlOf(p).usd,0);
-  let h=`<div class="card"><b>전체 채점</b><div class="r3" style="margin-top:6px"><div><div class="k">계획 준수</div><div class="big">${all.length?Math.round(okN/all.length*100):0}%</div></div><div><div class="k">승률</div><div class="big">${tr.length?Math.round(win.length/tr.length*100):0}%</div></div><div><div class="k">손익</div><div class="big ${sum>=0?"up":"dn"}">${Math.round(sum*fx()).toLocaleString()}원</div></div></div>
-  <div class="m">끝낸 계획 ${all.length} · 거래 ${tr.length} · 수수료 한쪽 0.25% 포함 · 실전 금액 늘리는 조건: 준수 90%↑ · 알림 뒤 추격 0 · 수수료 뺀 플러스</div></div>`;
-  const by=(f)=>{const m={};tr.forEach(p=>{const k=f(p);(m[k]=m[k]||[]).push(p)});return Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}</td><td>${Math.round(v.filter(p=>pnlOf(p).usd>0).length/v.length*100)}%</td><td class="${v.reduce((a,p)=>a+pnlOf(p).usd,0)>=0?"up":"dn"}">${Math.round(v.reduce((a,p)=>a+pnlOf(p).usd,0)*fx()).toLocaleString()}</td></tr>`).join("")};
-  if(tr.length){h+=`<div class="card"><b>유형별</b><table><tr><th>유형</th><th>건</th><th>승률</th><th>원</th></tr>${by(p=>p.type)}</table></div>`;
-    h+=`<div class="card"><b>시간대별 (산 시각)</b><table><tr><th>칸</th><th>건</th><th>승률</th><th>원</th></tr>${by(p=>{const t=new Date((p.tb||p.t0)+9*3600e3),x=t.getUTCHours()*100+t.getUTCMinutes();const s=SL.find(z=>{let v=x<700?x+2400:x;return v>=z[0]&&v<z[1]});return s?s[2]:"그 밖"})}</table></div>`}
-  h+=days.map(d=>`<div class="card"><b>${d.slice(4,6)}/${d.slice(6)}</b>`+all.filter(p=>p.day===d).map(cardRow).join("")+`</div>`).join("");
-  h+=`<div class="card"><b>내보내기 (AI 공유용)</b><div class="m">BIX2 한 줄 · 아이·엑스·다른 AI에 그대로 붙여 넣기</div><button class="btn s" id="ex">복사</button><textarea id="ext" rows="3" class="hide"></textarea></div>`;
+let cur="tr", ty=L.get("tty","바닥"), done={};
+function go(v){cur=v;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));(v==="tr"?vTrain:vAn)();}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)};
+$("#gosr").onclick=e=>{e.preventDefault();window.bixSearch&&bixSearch()};
+
+function vTrain(){
+  const T=TR(), today=kday(Date.now()/1000), tt=T.filter(t=>kday(t.te)===today), s0=stats(tt), bal=ST0()+T.reduce((a,t)=>a+(t.won||0),0);
+  const S=window.bixST?bixST():{}, P=(S.pos||[]).filter(p=>p.train), C=TY[ty];
+  let h=`<div class="card"><div class="r3"><div><div class="k">가상 잔액</div><div class="big">${Math.round(bal).toLocaleString()}<small style="font-size:13px">원</small></div></div>
+  <div><div class="k">오늘 손익</div><div class="big ${s0.sum>=0?"u":"d"}">${won(s0.sum)}</div></div><div><div class="k">오늘 승률</div><div class="big">${s0.n?s0.wr+"%":"-"}</div><div class="m">${s0.n}건</div></div></div>
+  <div class="m">시작 ${ST0().toLocaleString()}원 · 1건 = 잃어도 1,000원 (최대 3만 원) · 실제 주문 없음 <a href="#" id="setst" style="color:#6CB6FF">시작 금액 바꾸기</a></div></div>`;
+  h+=`<div class="card"><b>1. 종목</b><div class="r2" style="grid-template-columns:1fr auto"><input id="sy" placeholder="티커" autocapitalize="characters" value="${esc(L.get("tsy",""))}"><button class="btn s" id="paste" style="margin:0;width:auto;padding:9px 12px">📋 붙여넣기</button></div>
+  <div class="rc" id="rc">${(window.bixRecent?bixRecent():[]).slice(0,8).map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join("")||'<span class="m">레이더 카드의 📋로 복사한 종목이 여기 떠요</span>'}</div><div class="m" id="kk"></div></div>`;
+  h+=`<div class="card"><b>2. 유형</b><div class="ty">${Object.keys(TY).map(k=>`<button data-t="${k}" class="${k===ty?"on":""}">${k}<small>${TY[k].d}</small></button>`).join("")}</div>${C.warn?`<div class="warn">⚠ ${C.warn}</div>`:""}</div>`;
+  h+=`<div class="card"><b>3. ${ty} 매매 순서</b> <span class="m">하나씩 눌러 확인</span><ol class="steps">${C.steps.map((x,i)=>`<li data-i="${i}" class="${done[ty+i]?"ok":""}">${esc(x)}</li>`).join("")}</ol></div>`;
+  h+=`<div class="card"><b>4. 가격</b><div class="r2"><div><label>${C.base} $</label><input id="bp" inputmode="decimal"></div><div><label>매수가 $ ${C.buy?"(자동 +"+Math.round((C.buy-1)*100)+"%)":"(매도1호가)"}</label><input id="px" inputmode="decimal"></div></div>
+  <div class="r3"><div><label>손절가 $</label><input id="sp" inputmode="decimal"></div><div><label>익절1 ×</label><input id="r1" inputmode="decimal" value="${C.r1}"></div><div><label>익절2 ×</label><input id="r2" inputmode="decimal" value="${C.r2}"></div></div>
+  <div class="calc" id="calc"></div><button class="btn" id="buy" disabled>🎮 가상으로 사기</button><div class="m" style="margin-top:6px">10분 안 매수가에 안 닿으면 자동 취소 · 체결 뒤 손절·익절은 봇이 실제 시세로 흉내 내요</div></div>`;
+  h+=`<div class="card"><b>진행 중 ${P.length}</b>${P.length?P.map(p=>`<div class="ps"><b>${esc(p.s)}</b> ${esc(p.ty||"")} · ${({buy:"매수 대기",hold:"보유",exit:"파는 중"})[p.st]||p.st} · ${p.st==="buy"?p.qty+"주 "+fmt(p.px):(p.left||0)+"주 평균 "+fmt(p.avg)} · 손절 ${fmt(p.stop)} · 목표 ${fmt(p.tp1)}/${fmt(p.tp2)}${p.last?" · 지금 "+fmt(p.last):""}<button class="sb" data-c="${p.st==="buy"?"tcancel":"tsellall"}" data-s="${esc(p.s)}">${p.st==="buy"?"취소":"지금 팔기"}</button></div>`).join(""):'<div class="m">없음</div>'}
+  <div class="lg">${L.get("tev",[]).slice(-6).reverse().map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`;
   V.innerHTML=h;
-  $("#ex").onclick=()=>{const t="BIX2:"+JSON.stringify(PL().map(p=>({d:p.day,s:p.s,ty:p.type,lo:p.lo,hi:p.hi,st:p.stop,ex:p.exit,f:p.fills,ox:p.ox,why:p.why,memo:p.memo})));const a=$("#ext");a.classList.remove("hide");a.value=t;a.select();try{navigator.clipboard.writeText(t);toast("복사했어요")}catch(e){document.execCommand("copy");toast("복사했어요")}};
+  $("#setst").onclick=e=>{e.preventDefault();const v=prompt("가상 시작 금액(원)",ST0());if(v&&+v>0){L.set("tstart",Math.round(+v));vTrain()}};
+  const sy=$("#sy"); sy.oninput=()=>{sy.value=sy.value.toUpperCase().trim();L.set("tsy",sy.value);hint()};
+  $("#paste").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch(e){}const m=(t||"").toUpperCase().match(/\b[A-Z][A-Z.]{0,5}\b/);const v=m?m[0]:(window.bixRecent?bixRecent()[0]:"");if(v){sy.value=v;L.set("tsy",v);hint();toast("📋 "+v)}else toast("붙여넣을 티커가 없어요")};
+  $("#rc").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;sy.value=b.dataset.s;L.set("tsy",b.dataset.s);hint()};
+  document.querySelector(".ty").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;ty=b.dataset.t;L.set("tty",ty);vTrain()};
+  document.querySelector(".steps").onclick=e=>{const li=e.target.closest("li");if(!li)return;const k=ty+li.dataset.i;done[k]=!done[k];li.classList.toggle("ok",!!done[k]);};
+  const bp=$("#bp"),px=$("#px"),sp=$("#sp");
+  bp.oninput=()=>{const b=n(bp.value);if(b){if(C.buy)px.value=tick(b*C.buy,true);sp.value=tick(b*C.stop);}calc()};
+  [px,sp,$("#r1"),$("#r2")].forEach(x=>x.oninput=calc);
+  V.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(!confirm(b.dataset.s+(b.dataset.c==="tcancel"?" 가상 매수 취소?":" 지금 가상으로 팔까요?")))return;bixSend({cmd:b.dataset.c,s:b.dataset.s}).then(()=>toast("보냈어요")).catch(e=>alert(e.message))});
+  $("#buy").onclick=()=>{const m={cmd:"tbuy",s:sy.value.trim().toUpperCase(),px:px.value.trim(),stop:sp.value.trim(),r1:$("#r1").value.trim(),r2:$("#r2").value.trim(),risk:"1000",cap:"30000",ttl:"600",ty};
+    if(!/^[A-Z.]{1,6}$/.test(m.s))return toast("종목을 넣어 주세요");
+    if(!window.bixSend)return alert("잠시 뒤 다시");
+    $("#buy").disabled=true;bixSend(m).then(()=>{toast("가상 매수 보냄");L.set("tev",L.get("tev",[]).concat(["→ "+m.s+" "+ty+" "+fmt(+m.px)+" 손절 "+fmt(+m.sp||+m.stop)+" 보냄"]));setTimeout(vTrain,800)}).catch(e=>{alert(e.message);$("#buy").disabled=false})};
+  hint();calc();
 }
-function vTrain(){V.innerHTML=`<div class="card"><b>훈련장 (준비 중)</b><div class="m" style="margin-top:6px">봇이 12/18부터 매일 18:05에 데이장 ±15% 종목 1분봉을 저장해요. 데이터가 며칠 쌓이면 여기서 랜덤 날짜를 재생하고(미래 봉 가림), 계획 카드를 쓰고, 실전과 같은 매도 방식으로 모의 매매를 해요. 마쯔가 도전판(12/10·11·15·17)도 넣을 예정이에요.</div></div>`}
-function vSemi(){V.innerHTML=`<div class="card"><b>⚡ 반자동</b><div class="m" style="margin-top:6px">오른쪽 아래 노란 ⚡ 버튼이 반자동 창이에요. 레이더 어느 화면에서든 따라다니고, 보고 있는 종목이 자동으로 들어가요.<br>· 잃어도 되는 돈 1,000원 ÷ 손절폭 = 매수 금액 (최대 3만원)<br>· 익절: 손절폭 ×2에서 절반, ×3에서 나머지<br>· 손절: 매수1호가 지정가, 10초 안 안 팔리면 −3%씩<br>· 주문마다 패턴 다시 그리기 · 처음엔 가상 모드<br>· 처음 한 번: 텔레그램 봇에 '반자동 등록' → 받은 코드를 ⚡ 창에 붙여 넣기</div></div>`}
+function calc(){const px=n($("#px").value),sp=n($("#sp").value),r1=n($("#r1").value)||2,r2=n($("#r2").value)||3,o=$("#calc"),g=$("#buy"),S=window.bixST?bixST():{},fx=S.fx||1400;
+  if(!(px>0&&sp>0&&sp<px)){o.innerHTML='<span class="w">기준가(또는 매수가·손절가)를 넣어 주세요</span>';g.disabled=true;return}
+  const R=px-sp,w=R/px;let q=Math.floor(1000/(R*fx));const qc=Math.floor(30000/(px*fx)),cap=q>qc;q=Math.min(q,qc);
+  if(w<0.01||w>0.5){o.innerHTML=`<span class="w">손절폭 ${(w*100).toFixed(1)}% · 1~50%만 돼요</span>`;g.disabled=true;return}
+  if(q<1){o.innerHTML='<span class="w">1주가 3만 원보다 비싸요</span>';g.disabled=true;return}
+  o.innerHTML=`수량 <b>${q}주</b> · 약 <b>${Math.round(q*px*fx).toLocaleString()}원</b>${cap?' <span class="w">(3만 원 상한)</span>':""}<br>손절 −${(w*100).toFixed(1)}% · 잃는 돈 약 <b>${Math.round(q*R*fx).toLocaleString()}원</b><br>익절1 ${fmt(px+R*r1)} (+${(w*r1*100).toFixed(0)}%) 절반 · 익절2 ${fmt(px+R*r2)} (+${(w*r2*100).toFixed(0)}%) 나머지`;
+  g.disabled=!(window.bixHasKey&&bixHasKey());if(g.disabled)o.innerHTML+='<br><span class="w">먼저 ⚡ 창에서 기기 코드를 등록해 주세요</span>'}
+function hint(){const s=($("#sy")||{}).value,h=$("#kk");if(!s||!h)return;h.textContent="";
+  fetch("__radar.json?_="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{const k=(j.kk||{})[s];if(!k){h.textContent="호가 정보 없음 · 가격을 직접 넣어 주세요";return}
+    const age=Math.round(Date.now()/1000-k.t);h.textContent=(k.mkt==="kakao"?"한투 데이장":"미국")+" 호가 매수 $"+k.bid+" / 매도 $"+k.ask+" · 체결 $"+k.px+" · "+age+"초 전";
+    if(TY[ty].buy==null&&!$("#px").value&&k.ask&&age<120){$("#px").value=k.ask;calc()}}).catch(()=>{h.textContent=""})}
 
-/* ── 공통 ── */
-const VIEWS={home:vHome,plan:vPlan,log:vLog,train:vTrain,semi:vSemi};let cur="home";
-window.go=v=>{cur=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));VIEWS[v]();window.scrollTo(0,0)};
-$("#nv").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)};
-window.sheet=h=>{$("#shi").innerHTML=h;$("#sh").classList.remove("hide")};window.unsheet=()=>$("#sh").classList.add("hide");
-$("#sh").onclick=e=>{if(e.target.id==="sh")unsheet()};
-function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#0B1628;padding:9px 16px;border-radius:20px;z-index:60;font-weight:700";document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
-setInterval(()=>{const d=kst();$("#clk").textContent=String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0");if(cur==="home"&&!document.querySelector("input:focus"))vHome()},30000);
-(()=>{const d=kst();$("#clk").textContent=String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")})();
+function vAn(){
+  const T=TR().slice().sort((a,b)=>b.te-a.te), all=stats(T);
+  let h=`<div class="card"><div class="r3"><div><div class="k">전체 승률</div><div class="big">${all.n?all.wr+"%":"-"}</div><div class="m">${all.n}건</div></div><div><div class="k">전체 손익</div><div class="big ${all.sum>=0?"u":"d"}">${won(all.sum)}</div></div><div><div class="k">마쯔가 닮음</div><div class="big g">${all.n?all.mz+"%":"-"}</div></div></div>
+  <div class="m">마쯔가 닮음 = 바닥에서 삼 · 나눠 팖 · 짧게 끝냄(20분 안) · 손절 짧게 · 4가지 중 맞은 비율</div></div>`;
+  if(!T.length){V.innerHTML=h+'<div class="card"><div class="m">아직 끝난 가상 매매가 없어요. 트레이닝 탭에서 시작해 보세요.</div></div>';return}
+  const by=(f,keys)=>{const M={};T.forEach(t=>{const k=f(t);(M[k]=M[k]||[]).push(t)});return (keys||Object.keys(M)).filter(k=>M[k]).map(k=>{const s=stats(M[k]);return `<tr><td>${esc(k)}</td><td>${s.n}</td><td>${s.wr}%</td><td class="${s.sum>=0?"u":"d"}">${won(s.sum)}</td><td>${s.mz}%</td></tr>`}).join("")};
+  const head='<tr><th></th><th>건</th><th>승률</th><th>손익</th><th>닮음</th></tr>';
+  const days=[...new Set(T.map(t=>kday(t.te)))];
+  h+=`<div class="card"><b>날짜별</b><table>${head}${by(t=>kday(t.te),days)}</table></div>`;
+  h+=`<div class="card"><b>유형별</b><table>${head}${by(t=>t.ty||"?",Object.keys(TY).concat(["?"]))}</table></div>`;
+  h+=`<div class="card"><b>최근 거래</b>${T.slice(0,30).map(t=>{const z=mz(t),hold=t.tb?Math.round((t.te-t.tb)/60):null;return `<div class="ps"><b>${esc(t.s)}</b> ${esc(t.ty||"")} · <span class="${t.won>=0?"u":"d"}">${won(t.won)}</span> · ${kday(t.te)} ${khm(t.tb||t.t)}${hold!=null?" · "+hold+"분":""} · ${esc(t.why)}
+    <div class="m">매수 ${fmt(t.avg||t.px)} · 손절 ${fmt(t.stop)} · 팔기 ${(t.sold||[]).map(x=>fmt(x[0])+"×"+x[1]).join(", ")||"-"} · 마쯔가 ${z.n}/4 (${z.c.map(c=>(c[1]?"○":"✕")+c[0]).join(" · ")})</div></div>`}).join("")}</div>`;
+  h+=`<div class="card"><button class="btn s" id="rst">기록 지우고 처음부터</button></div>`;
+  V.innerHTML=h;
+  $("#rst").onclick=()=>{if(confirm("가상 매매 기록을 모두 지울까요? (되돌릴 수 없어요)")){L.set("trades",[]);vAn()}};
+}
+function hookLater(){if(window.bixOn){bixOn(o=>{if(o.type==="state"||o.type==="tdone"||o.type==="tev"){if(cur==="tr"&&!document.activeElement.matches("input"))vTrain();else if(cur==="an"&&o.type==="tdone")vAn()}})}else setTimeout(hookLater,300)}
+hookLater();
 
 /* ── 패턴 잠금 (웹 수준 · 이 폰에만 · 해시만 저장 · 앱 열 때 한 번) ── */
 const P=$("#pad"),X=P.getContext("2d");let path=[],drawing=false,setup1=null,fails=0,until=0,lastAct=Date.now();
@@ -200,6 +176,7 @@ P.addEventListener("mousedown",start);P.addEventListener("mousemove",move);windo
 ["touchstart","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
 /* 버터 12/18 12:29: 앱 열 때만 잠금 · 백그라운드에선 안 잠김 → 이 앱 세션에서 한 번 열면 레이더↔훈련 오가도 안 잠김 */
 try{if(sessionStorage.getItem("bxok")==="1")unlock();else lockNow()}catch(e){lockNow()}
+
 </script>
 </body>
 </html>
