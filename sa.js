@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   if (window.__bixSA) return; window.__bixSA = 1;
-  var RISK = 1000, CAP = 30000, TTL = 180;
+  var RISK = L.get("risk", 1000), CAP = L.get("cap", 30000), TTL = 180;  /* 12/20 버터: 1회 투자금·손절 한도 고르기 (둘 다 지킴: 적은 쪽 수량) */
   var L = { get: function (k, d) { try { var v = localStorage.getItem("bx:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
             set: function (k, v) { try { localStorage.setItem("bx:" + k, JSON.stringify(v)); } catch (e) {} } };
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -686,7 +686,28 @@
   /* ── 명령 보내기 ── */
   /* 23:40 버터 "ntfy 불안 · 앱 버튼 누르면 텔레그램 봇으로": 주문 문장을 텔레그램 봇 대화창에 채워서 열고, 버터가 전송 → 봇은 버터 대화방 명령만 받음 (ntfy 안 씀) */
   var TGBOT = "MyClaudystock3_bot";
-  function cmdText(m) { var tr = m.cmd === "tbuy" || /^t(sellall|cancel)$/.test(m.cmd), hd = tr ? "트레이닝 " : "반자동 ";
+  /* 12/20 버터 "트레이닝은 그 시점에 사고팔아 수익률만": 앱 안에서만 · 살 땐 매도호가, 팔 땐 매수호가 (실제처럼) · 봇·텔레그램 안 씀 */
+  function qget(s, cb) { xrq("https://api.robinhood.com/marketdata/quotes/?bounds=24_5&symbols=" + s, function (d) { var q = d && d.results && d.results[0]; if (!q) return cb(null);
+      var l = +q.last_non_reg_trade_price || +q.last_extended_hours_trade_price || +q.last_trade_price; QT[s] = { b: +q.bid_price || l, a: +q.ask_price || l, l: l, t: Date.now() }; cb(QT[s]); }); }
+  function trBuy(m, go) { qget(m.s, function (q) { go.disabled = false; if (!q || !(q.a > 0)) { alert("호가를 못 받았어요 · 장이 쉬는 시간일 수 있어요"); return; }
+      var fx = ST.fx || 1400, stop = +m.stop, R = q.a - stop, n = Math.min(Math.floor(CAP / (q.a * fx)), stop > 0 && R > 0 ? Math.floor(RISK / (R * fx)) : 1e9);
+      if (n < 1) { alert("수량이 0주예요 · 투자금이나 손절 한도를 늘려 주세요"); return; }
+      var P = L.get("trpos", []), o = P.find(function (x) { return x.s === m.s; });
+      if (o) { o.buy = (o.buy * o.qty + q.a * n) / (o.qty + n); o.qty += n; o.stop = stop || o.stop; }   /* 같은 종목 또 사면 추매로 합산 */
+      else P.push({ s: m.s, ty: TTY, buy: q.a, qty: n, stop: stop, tp1: +m.px + (+m.px - stop) * (+m.r1 || 2), t0: Date.now(), last: q.b });
+      L.set("trpos", P); L.set("tev", L.get("tev", []).concat([new Date().toTimeString().slice(0, 5) + " 🎮 " + m.s + " " + n + "주 $" + q.a + "(매도호가)" + (o ? " 추매" : "")]).slice(-30));
+      toast("가상 매수 " + m.s + " " + n + "주 $" + q.a); body(); }); }
+  function trSell(s) { qget(s, function (q) { var P = L.get("trpos", []), o = P.find(function (x) { return x.s === s; }); if (!o) return; if (!q || !(q.b > 0)) { alert("호가를 못 받았어요"); return; }
+      var fx = ST.fx || 1400, won = Math.round((q.b - o.buy) * o.qty * fx), pct = (q.b / o.buy - 1) * 100, TR = L.get("trades", []);
+      TR.push({ type: "tdone", id: "app" + Date.now(), s: s, ty: o.ty, buy: o.buy, sell: q.b, qty: o.qty, won: won, pct: Math.round(pct * 10) / 10, ts: Math.round(o.t0 / 1000), te: Math.round(Date.now() / 1000), why: "직접 팖", cost: Math.round(o.buy * o.qty * fx) });
+      L.set("trades", TR.slice(-500)); L.set("trpos", P.filter(function (x) { return x.s !== s; }));
+      L.set("tev", L.get("tev", []).concat([new Date().toTimeString().slice(0, 5) + " 🎮 " + s + " 팖 $" + q.b + "(매수호가) " + (won >= 0 ? "+" : "") + won.toLocaleString() + "원 " + pct.toFixed(1) + "%"]).slice(-30));
+      toast(s + " 가상 매도 " + (won >= 0 ? "+" : "") + won.toLocaleString() + "원"); SUBS.forEach(function (f) { try { f(TR[TR.length - 1]); } catch (e) {} }); body(); }); }
+  function trList() { return L.get("trpos", []).map(function (o) { var q = QT[o.s], b = q ? q.b : o.last, fx = ST.fx || 1400, pct = b ? (b / o.buy - 1) * 100 : 0, won = b ? Math.round((b - o.buy) * o.qty * fx) : 0, hit = o.stop && b && b <= o.stop;
+      return '<div class="ps"><b>' + esc(o.s) + "</b> " + esc(o.ty || "") + " · " + o.qty + "주 평단 $" + (+o.buy).toPrecision(4) + " · 지금 $" + (b || "-") + ' <b style="color:' + (won >= 0 ? "#FF6B6B" : "#4D8DFF") + '">' + (won >= 0 ? "+" : "") + won.toLocaleString() + "원 " + pct.toFixed(1) + "%</b>" + (hit ? ' <b style="color:#F5C451">손절가 닿음</b>' : "") +
+        ' <button class="sb" data-tsell="' + esc(o.s) + '">팔기</button></div>'; }).join(""); }
+  setInterval(function () { if (!open_ || MODE !== "tr") return; var P = L.get("trpos", []); if (!P.length) return; var n = 0; P.forEach(function (o) { qget(o.s, function () { if (++n < P.length) return; var box = document.querySelector("#saf .pn .pss"); if (!box) return; box.innerHTML = "<b>진행 중</b>" + trList(); box.querySelectorAll("[data-tsell]").forEach(function (b) { b.onclick = function () { trSell(b.dataset.tsell); }; }); }); }); }, 8000);
+  function cmdText(m) { var tr = m.cmd === "tbuy" || /^t(sellall|cancel)$/.test(m.cmd), hd = tr ? "트레이닝 " : "";  /* 23:43 버터 "반자동이라고 쓸 필요 없잖아" */
     if (m.cmd === "buy" || m.cmd === "tbuy") return hd + "사기 " + m.s + " " + m.px + " 손절 " + m.stop + (tr ? " 유형 " + (m.ty || "바닥") : "") + " 익절 " + (m.r1 || 2) + " " + (m.r2 || 3) + (tr ? " 시간 " + (m.ttl || 600) : " 위험 " + (m.risk || 1000) + " 한도 " + (m.cap || 30000) + " 시간 " + (m.ttl || 180));
     return hd + (/sellall/.test(m.cmd) ? "팔기 " : "취소 ") + m.s; }
   function sendCmd(m) {
@@ -731,8 +752,8 @@
     if (!(px > 0 && sp > 0 && sp < px)) { o.innerHTML = '<span class="w">매수가와 손절가(매수가보다 낮게)를 넣어 주세요</span>'; g.disabled = true; return; }
     var R = px - sp, w = R / px, q = Math.floor(RISK / (R * fx)), qc = Math.floor(CAP / (px * fx)), cap = q > qc; q = Math.min(q, qc);
     if (w < 0.01 || w > 0.5) { o.innerHTML = '<span class="w">손절폭 ' + (w * 100).toFixed(1) + "% · 1~50%만 돼요</span>"; g.disabled = true; return; }
-    if (q < 1) { o.innerHTML = '<span class="w">1주가 상한 3만원보다 비싸요</span>'; g.disabled = true; return; }
-    o.innerHTML = "<b>" + q + "주</b> · 약 <b>" + Math.round(q * px * fx).toLocaleString() + "원</b>" + (cap ? '<span class="w">(3만 상한)</span>' : "") + " · 손절 −" + (w * 100).toFixed(1) + "% (<b>−" + Math.round(q * R * fx).toLocaleString() + "원</b>)" +
+    if (q < 1) { o.innerHTML = '<span class="w">1주가 투자금보다 비싸거나 손절 한도가 너무 작아요</span>'; g.disabled = true; return; }
+    o.innerHTML = "<b>" + q + "주</b> · 약 <b>" + Math.round(q * px * fx).toLocaleString() + "원</b>" + (cap ? '<span class="w">(투자금 ' + CAP / 10000 + '만까지)</span>' : '<span class="w">(손절 한도 ' + RISK.toLocaleString() + '원에 맞춤)</span>') + " · 손절 −" + (w * 100).toFixed(1) + "% (<b>−" + Math.round(q * R * fx).toLocaleString() + "원</b>)" +
       "<br>익절 $" + f4(px + R * r1) + " (+" + (w * r1 * 100).toFixed(0) + "%) 절반 · $" + f4(px + R * r2) + " (+" + (w * r2 * 100).toFixed(0) + "%) 나머지 · " + (MODE === "tr" ? "10분" : "3분") + " 안 미체결 취소";
     g.disabled = false;
   }
@@ -751,6 +772,7 @@
       return '<div class="ps"><b>' + esc(p.s) + "</b> " + (p.ty ? esc(p.ty) + " " : "") + st + " · " + (p.st === "buy" ? p.qty + "주 $" + p.px : (p.left || 0) + "주") + " · 손절 $" + p.stop + " · 목표 $" + p.tp1 + "/$" + p.tp2 + (p.last ? " · 지금 $" + p.last : "") +
         ' <button class="sb" data-c="' + c + '" data-s="' + esc(p.s) + '">' + (p.st === "buy" ? "취소" : "지금 팔기") + "</button></div>"; }).join("");
     var keyBox = 1 ? "" : '<div class="calc"><b>처음 한 번 · 기기 등록</b> 텔레그램 봇에 <b>반자동 등록</b> → 받은 코드 붙여 넣기<div class="r2" style="grid-template-columns:1fr auto;margin-top:4px"><input id="sakey" placeholder="32자리 코드" autocomplete="off"><button class="sb" id="sakok">등록</button></div></div>';
+    if (tr) ps = trList();
     var evs = tr ? L.get("tev", []) : EV;
     pn.className = "pn " + (tr ? "tr" : "sa");
     pn.innerHTML = '<div class="hd"><b>' + (tr ? "🎮 트레이닝" : "⚡ 반자동") + "</b>" + md + '<button class="x">닫기</button></div>' + keyBox +
@@ -758,17 +780,21 @@
       '<div class="r3"><div><label>종목</label><input id="sasy" value="' + esc(SYM) + '" autocapitalize="characters"></div>' +
       (tr ? '<div><label>' + esc(C.base) + ' $</label><input id="sabp" inputmode="decimal"></div>' : "") +
       '<div><label>매수가 $</label><input id="sapx" inputmode="decimal"></div>' + (tr ? "" : '<div><label>손절가 $</label><input id="sast" inputmode="decimal"></div>') + "</div>" +
-      (tr ? '<div class="r3"><div><label>손절가 $</label><input id="sast" inputmode="decimal"></div>' : '<div class="r3"><div><label>잃는 돈</label><input value="1,000원" disabled></div>') +
+      (tr ? '<div class="r3"><div><label>손절가 $</label><input id="sast" inputmode="decimal"></div>' : '<div class="r3">') +
+      '<div><label>투자금</label><select id="sacap">' + [30000, 50000, 70000, 100000].map(function (v) { return '<option value="' + v + '"' + (v === CAP ? " selected" : "") + ">" + v / 10000 + "만</option>"; }).join("") + '</select></div>' +
+      '<div><label>손절 한도</label><select id="sarisk">' + [1000, 2000, 3000, 5000].map(function (v) { return '<option value="' + v + '"' + (v === RISK ? " selected" : "") + ">" + v.toLocaleString() + "원</option>"; }).join("") + '</select></div>' +
       '<div><label>익절 ×</label><select id="sarr">' + [[1.5, 3], [2, 3], [2, 4], [3, 5], [1.5, 2]].map(function (p) { var sel = tr ? (p[0] === C.r1 && p[1] === C.r2) : (p[0] === 2 && p[1] === 3); return '<option value="' + p[0] + "," + p[1] + '"' + (sel ? " selected" : "") + ">×" + p[0] + "·×" + p[1] + "</option>"; }).join("") + '</select><input type="hidden" id="sar1"><input type="hidden" id="sar2"></div>' + (tr ? "" : "<div></div>") + "</div>" +
       '<div class="hi" id="sakk"></div><div class="calc" id="saca"></div><button class="go" id="sago" disabled>' + (tr ? "🎮 가상으로 사기" : "⚡ 사기 (패턴 확인)") + '</button><div class="pat"></div>' +
       (ps ? '<div class="pss"><b>진행 중</b>' + ps + "</div>" : "") + (evs.length ? '<div class="ev">' + evs.slice(-4).reverse().map(esc).join("<br>") + "</div>" : "");
     $(".x", pn).onclick = function () { open_ = false; fabTxt(); };
+    $("#sacap").onchange = function () { CAP = +this.value; L.set("cap", CAP); calc(); }; $("#sarisk").onchange = function () { RISK = +this.value; L.set("risk", RISK); calc(); };
     var rr = function () { var v = $("#sarr").value.split(","); $("#sar1").value = v[0]; $("#sar2").value = v[1]; calc(); }; $("#sarr").onchange = rr; rr();
     ["#sapx", "#sast"].forEach(function (k) { $(k).oninput = calc; $(k).onchange = calc; });
     if (tr) { $("#sabp").oninput = function () { var b = parseFloat(this.value); if (b > 0) { if (C.buy) $("#sapx").value = tk(b * C.buy, true); $("#sast").value = tk(b * C.stop); } calc(); };
       pn.querySelector(".tys").onclick = function (e) { var b = e.target.closest("button[data-t]"); if (!b) return; TTY = b.dataset.t; L.set("tty", TTY); var sy = $("#sasy").value; body(); $("#sasy").value = sy; var c2 = TY[TTY]; toast(TTY + " · " + c2.d + (c2.buy ? " · 매수 +" + Math.round((c2.buy - 1) * 100) + "% · 손절 −" + Math.round((1 - c2.stop) * 100) + "%" : " · 매수 = 매도1호가")); }; }
     $("#sasy").onchange = function () { SYM = this.value.trim().toUpperCase(); this.value = SYM; hint(); };
     if ($("#sakok")) $("#sakok").onclick = function () { var v = ($("#sakey").value || "").trim(); if (!/^[0-9a-f]{32}$/.test(v)) { alert("코드가 32자리가 아니에요"); return; } KEY = v; L.set("sakey", v); listen(); body(); };
+    pn.querySelectorAll("[data-tsell]").forEach(function (b) { b.onclick = function () { trSell(b.dataset.tsell); }; });
     pn.querySelectorAll("[data-c]").forEach(function (b) { b.onclick = function () { var c = b.dataset.c, s = b.dataset.s;
       if (!confirm(s + (/cancel/.test(c) ? " 매수 취소할까요?" : (tr ? " 지금 가상으로 팔까요?" : " 지금 매수1호가로 전량 매도할까요?")))) return;
       sendCmd({ cmd: c, s: s }).then(function () { toast("텔레그램에서 전송을 눌러 주세요"); }); }; });
@@ -779,7 +805,7 @@
       var go = this; go.disabled = true;
       var send = function () { sendCmd(m).then(function () { var line = "→ " + m.s + (tr ? " " + TTY : "") + " $" + m.px + " 손절 $" + m.stop + " 보냄"; if (tr) L.set("tev", L.get("tev", []).concat([line]).slice(-30)); else { EV = EV.concat([line]); L.set("saev", EV); } toast("텔레그램에서 전송을 눌러 주세요"); go.disabled = false; body(); })
         .catch(function (e) { alert("못 보냄 · " + e.message); go.disabled = false; }); };
-      if (tr) send(); else pattern(function (ok, why) { if (!ok) { go.disabled = false; if (why) alert(why); return; } send(); });
+      if (tr) { trBuy(m, go); return; } pattern(function (ok, why) { if (!ok) { go.disabled = false; if (why) alert(why); return; } send(); });
     };
     if (PRE) { $("#sapx").value = PRE.px || ""; $("#sast").value = PRE.stop || ""; if (PRE.r1) $("#sar1").value = String(PRE.r1); if (PRE.r2) $("#sar2").value = String(PRE.r2); PRE = null; }
     hint(); calc();
@@ -791,9 +817,14 @@
       var l = +q.last_non_reg_trade_price || +q.last_extended_hours_trade_price || +q.last_trade_price;
       if (q.venue_last_non_reg_trade_time && q.venue_last_trade_time && Date.parse(q.venue_last_trade_time) > Date.parse(q.venue_last_non_reg_trade_time)) l = +q.last_trade_price || l;
       if (!l) { h.textContent = "현재가를 못 받았어요 · 직접 넣어 주세요"; return; }
-      h.innerHTML = "로빈 현재가 $" + l + " · 매수 $" + (+q.bid_price || "-") + " / 매도 $" + (+q.ask_price || "-") + (dayNow() ? " <b style='color:#F5C451'>· 데이장이라 한투 가격과 다를 수 있어요</b>" : "");
-      var ip = $("#sapx"); if (ip && !ip.value) { ip.value = l; calc(); } });
+      var bd = +q.bid_price, ak = +q.ask_price, spr = bd > 0 && ak > 0 ? (ak - bd) / ak : 0; QT[s] = { b: bd, a: ak, l: l, t: Date.now() };
+      h.innerHTML = "로빈 현재가 $" + l + " · 매수 $" + (bd || "-") + " / 매도 $" + (ak || "-") + (dayNow() ? " <b style='color:#F5C451'>· 데이장이라 한투 가격과 다를 수 있어요</b>" : "") +
+        (spr > 0.05 ? "<br><b style='color:#FF6B6B'>⚠️ 호가 차이 " + (spr * 100).toFixed(1) + "% · 사자마자 그만큼 손해로 시작</b>" : "");   /* 12/18 버터 EJH */
+      var ip = $("#sapx"); if (ip && !ip.value) { ip.value = MODE === "tr" && ak ? ak : l; }
+      var sp = $("#sast"); if (sp && !sp.value && +ip.value > 0) { sp.value = tk(+ip.value * (MODE === "tr" && TY[TTY] && TY[TTY].stop && !TY[TTY].buy ? TY[TTY].stop : 0.85)); sp.title = "자동 · 고쳐도 돼요"; }  /* 12/18 버터 "손절가 자동": 기본 −15% · 유형 규칙이 있으면 그 값 */
+      calc(); });
   }
+  var QT = {};
   window.bixRhPx = function (s, el, set) { rhPx(s, el || document.createElement('div')); };
   function hint() {
     var s = ($("#sasy") || {}).value, h = $("#sakk"); if (!s || !h) return;

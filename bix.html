@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;b
 "use strict";
 /* BiX 트레이닝 v2 (엑스 12/18) · 버터 13:49~14:21 요청 모음
    · 계획 카드 뺌 → 유형 고르면 맞춤 매매 순서 · 티커는 복사·붙여넣기 · 모의투자(가상 잔액) · 일·유형별 승률 · 마쯔가 닮음
-   · 가상 매매는 봇이 실제 시세로 체결을 흉내 냄(주문 안 나감 · 텔레그램 안 감) · 기록은 이 폰에만(bx:trades) */
+   · 가상 매매는 앱 안에서만(12/20): 살 땐 매도호가·팔 땐 매수호가 · 기록은 이 기기에만(bx:trades) */
 const $=s=>document.querySelector(s), V=$("#v");
 const L={get(k,d){try{const v=localStorage.getItem("bx:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bx:"+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
