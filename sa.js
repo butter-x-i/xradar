@@ -5,9 +5,9 @@
 (function () {
   "use strict";
   if (window.__bixSA) return; window.__bixSA = 1;
-  var RISK = L.get("risk", 1000), CAP = L.get("cap", 30000), TTL = 180;  /* 12/20 버터: 1회 투자금·손절 한도 고르기 (둘 다 지킴: 적은 쪽 수량) */
   var L = { get: function (k, d) { try { var v = localStorage.getItem("bx:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
             set: function (k, v) { try { localStorage.setItem("bx:" + k, JSON.stringify(v)); } catch (e) {} } };
+  var RISK = L.get("risk", 1000), CAP = L.get("cap", 30000), TTL = 180;  /* 12/20 버터: 1회 투자금·손절 한도 고르기 (둘 다 지킴: 적은 쪽 수량) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var enc = new TextEncoder();
