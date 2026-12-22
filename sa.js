@@ -95,7 +95,7 @@
   function ttBar() {
     var host = document.querySelector("#bxhead") || document.querySelector("header"); if (!host) return;
     var b = $("#bxtt"); if (!b) { b = document.createElement("div"); b.id = "bxtt"; b.innerHTML = '<span class="tx"></span><span class="q">?</span>'; host.insertBefore(b, host.firstChild);
-      b.addEventListener("click", function (e) { if (e.target.closest(".q")) ttHelp(); }); }
+      b.addEventListener("click", function (e) { if (!e.target.closest("a,button")) ttHelp(); }); }
     else if (b.parentNode !== host || host.firstChild !== b) host.insertBefore(b, host.firstChild);
     var s = slotNow(), m = s && s[4] ? minsTo(s[4]) : null;
     var h = s ? '<b>' + s[2] + '</b> · ' + s[3] + (m != null && m >= 0 ? ' · <span class="d">' + hm4(s[4]) + "까지 " + m + "분</span>" : "") : "<b>쉬는 시간</b> · 07:00 복기부터";
@@ -103,10 +103,13 @@
     ttZ();
   }
   function ttHelp() {
-    var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop";
-    ov.innerHTML = '<div class="in"><b>' + (s ? s[2] + " · " + hm4(s[0]) + "~" + hm4(s[1]) : "쉬는 시간") + '</b><ul>' + (s ? s[5] : "00:30~07:00 · 매매 안 함 · 잠").split(" · ").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-      '</ul><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><button class="sb">닫기</button></div>';
+    /* 버터 12/22 19:33 "물음표 누르면 풀시간표 다 나오게": 지금 칸 하나 → 하루 전체. 지금 칸은 노랗게, 열면 그 자리가 보임 */
+    var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop"; var st = "padding:9px 10px;margin:0 -10px;border-bottom:1px solid #24344F;border-left:4px solid ";
+    ov.innerHTML = '<div class="in bxtt-all" style="max-height:84%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:12px"><b style="font-size:16px">하루 시간표</b><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><div class="ls" style="overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding:0 10px;position:relative">' +
+      SL.concat([[2430, 3100, "쉬는 시간", "매매 안 함", null, "잠"]]).map(function (r) { var on = s ? r === s : r[0] === 2430; return '<div class="sl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div></div>"; }).join("") +
+      '</div><button class="sb" style="flex:none">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov);
+    var ls = ov.querySelector(".ls"), on_ = ov.querySelector(".sl.on"); if (on_) ls.scrollTop = Math.max(0, on_.offsetTop - 60);
   }
   function popRules(title, lines) { var ov = document.createElement("div"); ov.className = "bxpop"; ov.innerHTML = '<div class="in"><b>' + esc(title) + '</b><ul>' + lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><button class="sb">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov); }

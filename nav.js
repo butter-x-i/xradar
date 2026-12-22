@@ -24,7 +24,7 @@
       if (want) { var b = find(want); if (b) { want = null; b.click(); } else if (++n > 20) want = null; }
     }, 400); high(nav); return;
   }
-  css.textContent = "#bxnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;gap:3px;background:#0B1628;padding:6px 4px env(safe-area-inset-bottom) 4px;box-shadow:inset 0 2px 0 #26385A}#bxnav button{flex:1 1 auto;min-width:0;font:inherit;font-size:min(13px,3.35vw);line-height:1.3;white-space:nowrap;background:#16243C;border:1px solid #26385A;border-top:0;border-radius:0 0 10px 10px;padding:9px 0 10px;margin-top:-6px;color:#8A9AB3}#bxnav button.on{background:#1E3050;color:#34D399;border-color:#34D399;font-weight:700}" +
+  css.textContent = ".bxpop{bottom:var(--bxnav,44px)!important}#bxnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;gap:3px;background:#0B1628;padding:6px 4px env(safe-area-inset-bottom) 4px;box-shadow:inset 0 2px 0 #26385A}#bxnav button{flex:1 1 auto;min-width:0;font:inherit;font-size:min(13px,3.35vw);line-height:1.3;white-space:nowrap;background:#16243C;border:1px solid #26385A;border-top:0;border-radius:0 0 10px 10px;padding:9px 0 10px;margin-top:-6px;color:#8A9AB3}#bxnav button.on{background:#1E3050;color:#34D399;border-color:#34D399;font-weight:700}" +
     (page === "lab" ? "#nav{bottom:var(--bxnav,44px)!important;padding-bottom:0!important}#viewer,#editor{bottom:var(--bxnav,44px)!important}#toast{bottom:calc(90px + var(--bxnav,44px))!important}body{padding-bottom:calc(76px + var(--bxnav,44px))!important}" : "");
   var box = document.createElement("div"), L = get(); box.id = "bxnav"; box.setAttribute("role", "navigation"); box.setAttribute("aria-label", "하단 메뉴");
   /* 주소 뒤에 #이나 ?를 붙이면 앱이 앞 화면을 못 알아보므로(MainActivity가 글자 그대로 견줌) 갈 곳은 sessionStorage로 넘김 */
