@@ -105,20 +105,25 @@
       var x = A[j]; if (x[0] - A[i][0] > 3 + (P.delay || 0) || x[1] > g.lim) continue;
       var e = x[1] * (1 + C.in); if (e < P.pmin || e > P.pmax) continue;
       var p = plan(e, g.L, P); if (!p.ok) continue;
-      out = { sig: g.m, m: x[0], e: e, stop: p.stop, R: p.w, L: g.L, H: g.H, legs: [], why: "", m2: 0, i: j, i2: 0 };
-      if (x[3] <= p.stop) end(out, "sl", Math.min(e, p.stop) * (1 - C.stop), x[0], j);
-      for (var k = j + 1; k < n && !out.why; k++) {
-        var y = A[k];
-        if (y[3] <= p.stop) { end(out, "sl", Math.min(y[1], p.stop) * (1 - C.stop), y[0], k); break; }
-        if (!out.legs.length && y[2] >= p.tp1 * 1.001) out.legs.push([p.tp1, y[0], "tp1"]);
-        if (out.legs.length && y[2] >= p.tp2 * 1.001) { end(out, "tp", p.tp2, y[0], k); break; }
-        if (y[0] >= h.mOut || k === n - 1) end(out, "time", y[4] * (1 - C.out), y[0], k);
-      }
-      if (!out.why) end(out, "time", A[n - 1][4] * (1 - C.out), A[n - 1][0], n - 1);
-      out.open = out.why === "time" && out.i2 === n - 1 && A[n - 1][0] < h.mOut;   // 봉이 여기까지뿐이고 아직 정리 시간 전이면 '들고 있는 중'
+      out = { sig: g.m, lim: g.lim, m: x[0], e: e, stop: p.stop, R: p.w, L: g.L, H: g.H, legs: [], why: "", m2: 0, i: j, i2: 0 };
+      if (x[3] <= p.stop) end(out, "sl", Math.min(e, p.stop) * (1 - C.stop), x[0], j); else follow(out, p, A, j + 1, h, P);
       out.tp1 = p.tp1; out.tp2 = p.tp2; out.ret = pay(out, 2, 1, P) / (2 * e);
     }
     return out;
+  }
+  /* 산 뒤: 손절 → 1차 절반 → 2차 나머지 → 정리 시간. 앱의 가상 장부와 손으로 산 가상 매매가 같이 씀 */
+  function follow(o, p, A, i, h, P) {
+    var C = P.cost, n = A.length, k;
+    for (k = i; k < n && !o.why; k++) {
+      var y = A[k];
+      if (y[3] <= p.stop) { end(o, "sl", Math.min(y[1], p.stop) * (1 - C.stop), y[0], k); break; }
+      if (!o.legs.length && y[2] >= p.tp1 * 1.001) o.legs.push([p.tp1, y[0], "tp1"]);
+      if (o.legs.length && y[2] >= p.tp2 * 1.001) { end(o, "tp", p.tp2, y[0], k); break; }
+      if (y[0] >= h.mOut || k === n - 1) end(o, "time", y[4] * (1 - C.out), y[0], k);
+    }
+    if (!o.why && n) end(o, "time", A[n - 1][4] * (1 - C.out), A[n - 1][0], n - 1);
+    o.open = o.why === "time" && o.i2 === n - 1 && A[n - 1][0] < h.mOut;          // 봉이 여기까지뿐이고 아직 정리 시간 전이면 '들고 있는 중'
+    return o;
   }
   function end(o, why, px, m, k) { o.legs.push([px, m, why]); o.why = why; o.m2 = m; o.i2 = k; }
   /* q주를 샀을 때 손익(원): 1차에서 절반, 나머지는 마지막 값 */
@@ -145,7 +150,7 @@
   var LEAD = { from: 540, top: 3, firm: 615, gap: 0.30 };
   function board(list, m, P) {
     P = P || RULE; var R = list.map(function (x) { return { s: x.s, x: x, i: -1, amt: 0, H: 0, px: 0, g: -1, led: null, best: 99 }; }), one = null, since = 0, T = [];
-    for (var k = LEAD.from; k <= m; k++) {
+    for (var k = Math.min(LEAD.from, m); k <= m; k++) {
       R.forEach(function (r) { var A = r.x.A; while (r.i + 1 < A.length && A[r.i + 1][0] <= k) { var b = A[++r.i]; r.px = b[4]; if (b[6]) r.amt += b[4] * b[5]; if (b[2] > r.H) r.H = b[2]; } r.g = r.x.pc > 0 && r.px > 0 ? r.px / r.x.pc - 1 : -1; });
       T = R.filter(function (r) { return r.px >= 0.1 && (k < 575 || r.amt >= P.amt); }).sort(function (a, b) { return b.g - a.g; });
       T.forEach(function (r, i) { if (i < LEAD.top && r.g >= P.run) { if (r.led === null) r.led = k; } if (r.g >= P.run) r.best = Math.min(r.best, i); });
@@ -171,7 +176,7 @@
       { id: "n", t: "가상 매매 100건", need: EXAM.n, got: s.n, ok: s.n >= EXAM.n, u: "건" },
       { id: "nights", t: "서로 다른 밤 20일", need: EXAM.nights, got: s.nights, ok: s.nights >= EXAM.nights, u: "밤" },
       { id: "luck", t: "운만으로는 어려운 성적", need: 0, got: s.lo, ok: s.n >= 30 && s.lo > 0, u: "R" },
-      { id: "worst", t: "하룻밤 한도를 넘긴 밤 없음", need: lim, got: s.worst, ok: s.nights > 0 && s.worst >= lim, u: "원" }
+      { id: "worst", t: "가장 나쁜 밤도 −" + (-lim).toLocaleString("ko-KR") + "원 안", need: lim, got: s.worst, ok: s.nights > 0 && s.worst >= lim, u: "원" }
     ];
     return { s: s, g: g, pass: g.every(function (x) { return x.ok; }), pct: Math.min(1, s.n / EXAM.n) };
   }
@@ -184,5 +189,5 @@
     });
     return o.sort(function (a, b) { return a[0] - b[0]; });
   }
-  return { RULE: RULE, RH: RH, EXAM: EXAM, LEAD: LEAD, board: board, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, prevOpen: prevOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, pay: pay, night: night, score: score, exam: exam, bars: bars };
+  return { RULE: RULE, RH: RH, EXAM: EXAM, LEAD: LEAD, board: board, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, prevOpen: prevOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, follow: follow, pay: pay, night: night, score: score, exam: exam, bars: bars };
 });
