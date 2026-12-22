@@ -87,7 +87,15 @@
     [1820, 2130, "⑧ 프리 팔기", "오를 때 ⅓씩", 2130, "오를 때 나눠 팔기 · 프리장은 오래 들수록 떨어지는 경향 · 새로 사면 작게"],
     [2130, 2230, "⑨ 관망", "전환 후보 2~3개만", 2230, "본장 넘어갈 후보만 고르기 · 새로 사지 않기"],
     [2230, 2340, "⑩ 전환 구간", "프리 막판 줍기 · 본장 개장 팔기 (가설)", 2340, "아직 검증 안 된 방법 · 금액 작게 · 본장 개장 10분 안에 팔기"],
-    [2340, 2430, "⑪ 본장 첫 1시간", "00:30 전부 정리", 2430, "본장 개장 급등은 팔 때 · 00:30에 전부 정리하고 끝"]];
+    /* 버터 12/22 19:42 "늦게 자는건 상관없어" → 00:30에 끝내던 것을 타점 시간(00:00~04:30, 정리 05:50)에 맞춤 */
+    [2340, 2400, "⑪ 본장 초반", "전부터 든 것 팔기", 2400, "오를 때 나눠 팔기 · 00:00에 전부터 든 것은 모두 정리 · 새로 사지 않기"],
+    [2400, 2830, "⑫ 타점만", "사기가 뜬 종목만 · 가상 먼저", 2830, "지표의 타점에 사기가 뜰 때만 사기 · 안 뜨면 안 사기 · 손절가 먼저 정하기"],
+    [2830, 2950, "⑬ 팔기만", "새로 사지 않기", 2950, "들고 있는 것만 타점대로 팔기 · 05:50에 남은 것 모두 정리"]];
+  /* 버터 12/22 19:43 "장별 특성도 간략히" · 숫자는 지난 27밤 1분봉(butter-team 연구/장별_특성.mjs). 크게 움직인 종목만 모은 자료라 방향(오른다·내린다)은 안 적음 */
+  var ZT = { 700: ["애프터 06:00~10:00", "복기만 해요. 06시 뒤 주문은 증권사에 연장 신청을 해야 돼요."],
+    1000: ["데이장 10:00~18:00", "로빈후드와 한투 가격이 달라요. 한투 가격만 보고 지정가로만 주문해요. 어느 시간이 좋은지는 아직 자료를 모으는 중이에요."],
+    1800: ["프리장 18:00~23:30", "거래가 뜸해요. 18:20~21:30에는 5분에 한 번꼴이었어요. 급히 팔기 어려우니 오를 때 나눠 팔아요. 되돌려 본 프리장 매수는 어느 방식이든 손해였어요."],
+    2340: ["본장 23:30~06:00", "거래가 가장 많아요. 첫 10분은 1분에 2.2%씩 출렁여서(프리장의 8배쯤) 사지 않고 팔기만 해요. 00시엔 1.1%, 00:30 뒤엔 0.6%로 가라앉아서 그때부터 타점을 봐요. 04:30 뒤엔 거래가 줄어 새로 안 사요. 다음 장으로 넘기면 거래가 말라 크게 잃을 수 있어서 05:50에 꼭 정리해요."] };
   function kHM() { var d = new Date(Date.now() + 9 * 3600e3); return d.getUTCHours() * 100 + d.getUTCMinutes(); }
   function slotNow() { var h = kHM(); if (h < 700) h += 2400; for (var i = 0; i < SL.length; i++) if (h >= SL[i][0] && h < SL[i][1]) return SL[i]; return null; }
   function minsTo(to) { var h = kHM(); if (h < 700) h += 2400; return (Math.floor(to / 100) * 60 + to % 100) - (Math.floor(h / 100) * 60 + h % 100); }
@@ -106,7 +114,7 @@
     /* 버터 12/22 19:33 "물음표 누르면 풀시간표 다 나오게": 지금 칸 하나 → 하루 전체. 지금 칸은 노랗게, 열면 그 자리가 보임 */
     var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop"; var st = "padding:9px 10px;margin:0 -10px;border-bottom:1px solid #24344F;border-left:4px solid ";
     ov.innerHTML = '<div class="in bxtt-all" style="max-height:84%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:12px"><b style="font-size:16px">하루 시간표</b><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><div class="bxls" style="overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding:0 10px;position:relative">' +
-      SL.concat([[2430, 3100, "쉬는 시간", "매매 안 함", null, "잠"]]).map(function (r) { var on = s ? r === s : r[0] === 2430; return '<div class="bxsl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div></div>"; }).join("") +
+      SL.concat([[2950, 3100, "쉬는 시간", "매매 안 함", null, "07:00 복기부터 다시"]]).map(function (r) { var on = s ? r === s : r[0] === 2950, z = ZT[r[0]]; return (z ? '<div class="bxzt" style="margin:12px 0 4px;padding:9px 11px;border-radius:10px;background:#16243C;font-size:13px;color:#C9D3E3"><b style="display:block;font-size:14px;color:#6CB6FF">' + z[0] + "</b>" + esc(z[1]) + "</div>" : "") + '<div class="bxsl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div></div>"; }).join("") +
       '</div><button class="sb" style="flex:none">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov);
     var ls = ov.querySelector(".bxls"), on_ = ov.querySelector(".bxsl.on"); if (on_) ls.scrollTop = Math.max(0, on_.offsetTop - 60);
