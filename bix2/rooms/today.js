@@ -5,14 +5,14 @@
 
   /* 지금 할 일은 늘 하나만. 위에 있는 것이 먼저 */
   function todo() {
-    var n = X.now(), z = T.z, h = T.next, b = X.bot(), g = T.sig.filter(function (s) { return !s.why; })[0], d;
+    var n = X.now(), z = T.z, h = T.next, b = X.bot(), g = T.sig.filter(function (s) { return !s.why; })[0];
     if (S.live && !X.demo.on && b[0] === "bad") return { h: "봇 폰을 봐 주세요", p: "봇이 보내는 자료가 끊겼어요. 마지막 자료는 " + (S.upd ? X.ago(n - S.upd) : "없음") + "이에요.", b: ["연결 상태 보기", "link"] };
     if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 사는 시간은 " + X.day(h.from) + " " + E.hm(h.from) + "부터예요." };
+    if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤은 끝났어요", p: "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
     if (g) return { h: g.s + ", 지금 살 자리예요", p: "크게 오른 뒤 눌렸다가 바닥을 지키고 돌아섰어요. " + (g.r.play ? "가상 자동매매는 방금 스스로 샀어요. " : "") + g.left + "분 안이 아니면 쫓지 않아요.", b: ["주문 계획 보기", "trade", "sig"], hot: 1 };
-    if (z.k !== "aft" && n < h.from) { d = E.hours(z.day, X.P); return { h: "사는 시간까지 " + X.left(h.from - n), p: E.hm(h.from) + "부터 " + E.hm(h.to) + "까지만 사요. " + (z.k === "reg" ? "지금은 대장이 누구인지 지켜보는 때예요." : "그 전에는 할 일이 없어요. 쉬어도 돼요."), b: z.k === "day" ? null : ["대장판 보기", "trade", "all"] }; }
-    if (z.k === "reg" && n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "살 자리를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
-    if (z.k === "reg" && n < T.h.out) return { h: T.on.length ? "이제 팔 때만 기다려요" : "오늘 밤 사는 시간은 끝났어요", p: T.on.length ? "새로 사지 않아요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
-    return { h: "오늘 밤은 끝났어요", p: "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. 기록 방에 모아 둘게요.", b: ["기록 보기", "book"] };
+    if (n < h.from) return { h: "사는 시간까지 " + X.left(h.from - n), p: E.hm(h.from) + "부터 " + E.hm(h.to) + "까지만 사요. " + (z.k === "reg" ? "지금은 대장이 누구인지 지켜보는 때예요." : "그 전에는 할 일이 없어요. 쉬어도 돼요."), b: z.k === "day" ? null : ["대장판 보기", "trade", "all"] };
+    if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "살 자리를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
+    return { h: T.on.length ? "이제 팔 때만 기다려요" : "오늘 밤 사는 시간은 끝났어요", p: T.on.length ? "새로 사지 않아요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
   }
 
   /* 하루 띠: 데이장부터 애프터까지. 금색 = 사는 시간 */

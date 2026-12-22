@@ -10,7 +10,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var BX = window.BX = {
     E: E, P: E.RH, $: $, $$: $$, rooms: [], act: {}, at: "today", open: null,
-    S: { live: false, upd: 0, items: [], rank: [], rankAt: 0, rankErr: "", raw: {}, ver: 0, q: {}, sa: null, ats: null, ai: null, kk: {}, fx: 1470, err: "", rhAt: 0, tick: 0, lastPull: 0, lastRank: 0 },
+    S: { live: false, upd: 0, items: [], rank: [], rankAt: 0, rankErr: "", raw: {}, ver: 0, q: {}, sa: null, ats: null, ai: null, kk: {}, fx: 1470, err: "", rhAt: 0, tick: 0, lastPull: 0 },
     T: { d: "", rows: [], sig: [], book: [], on: [], by: {}, board: null, real: 0, run: 0, m: 0 }
   };
   var S = BX.S, T = BX.T;
@@ -296,8 +296,9 @@
   function loop() {
     if (document.hidden || demo() || !S.live) return; var n = Date.now(), z = E.zone(n), act = z.k === "reg" || z.k === "pre" && z.end - n < 54e5; S.tick++;
     if (S.tick % 3 === 0) BX.radar().then(again);
-    if (act && n - S.lastRank > 6e4) { S.lastRank = n; BX.rank(); }
-    if (!busy && n - S.lastPull > (act ? 55e3 : 6e5)) { busy = true; S.lastPull = n; BX.pull().then(function () { busy = false; again(); }, function () { busy = false; }); }
+    if (!busy && n - S.lastPull > (act ? 55e3 : 6e5)) {                                                                    // 순위를 먼저 받아야 레이더에 없는 급등주도 같은 바퀴에 시세를 받음
+      busy = true; S.lastPull = n; (act || !S.rankAt ? BX.rank() : Promise.resolve()).then(BX.pull).then(function () { busy = false; again(); }, function () { busy = false; });
+    }
     if (act) BX.quote(T.sig.map(function (s) { return s.s; }).concat(BX.open || [], T.on.map(function (t) { return t.s; }), BX.get("mine", []).filter(function (o) { return !o.done; }).map(function (o) { return o.s; }), T.rows.slice(0, 5).map(function (r) { return r.s; }))).then(again);
   }
   window.__xRefresh = function () { if (demo()) return BX.draw(); S.lastPull = 0; BX.radar().then(function () { BX.think(); BX.draw(); loop(); }); };
@@ -306,9 +307,8 @@
     var h = location.hash.slice(1); BX.at = has(h) ? h : has(raw("bx2:room", "")) ? raw("bx2:room", "") : "today";
     return BX.radar().then(function (ok) {
       S.live = ok; if (!ok) BX.demo.start(); BX.think(); BX.draw(); var need = false; try { need = ok && BX.old("pinh", null) && sessionStorage.getItem("bxok") !== "1"; } catch (e) {} if (need) gate();
-      setInterval(loop, 1e4); setInterval(function () { if (!demo()) again(); }, 3e4); loop(); if (ok && !act()) BX.rank(); document.addEventListener("visibilitychange", function () { if (!document.hidden) { S.lastPull = 0; loop(); } }); addEventListener("resize", function () { $$("svg[data-ch]").forEach(BX.chart); }); return ok;
+      setInterval(loop, 1e4); setInterval(function () { if (!demo()) again(); }, 3e4); loop(); document.addEventListener("visibilitychange", function () { if (!document.hidden) { S.lastPull = 0; loop(); } }); addEventListener("resize", function () { $$("svg[data-ch]").forEach(BX.chart); }); return ok;
     });
   };
-  function act() { var z = E.zone(Date.now()); return z.k === "reg" || z.k === "pre"; }
   function gate() { document.body.classList.add("locked"); BX.pattern(null).then(function (ok) { if (!ok) return gate(); document.body.classList.remove("locked"); try { sessionStorage.setItem("bxok", "1"); } catch (e) {} }); }
 })();
