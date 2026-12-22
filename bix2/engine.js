@@ -59,7 +59,7 @@
       if (b[3] < S.L) { S.L = b[3]; S.Li = i; S.Lm = m; }
       if (b[6]) { S.rH = Math.max(S.rH, b[2]); S.rL = Math.min(S.rL, b[3]); }
     }
-    var k = look(S, h), go = P.pick ? k.step >= 2 && P.pick(S) : k.step === 4;   // pick은 시험에서만 (아무 때나 샀을 때와 견주기)
+    var k = S.k = look(S, h), go = P.pick ? k.step >= 2 && P.pick(S) : k.step === 4;   // pick은 시험에서만 (아무 때나 샀을 때와 견주기)
     if (a && go && !k.block.length) S.sig = { m: m, c: b[4], lim: b[4] * (1 + P.chase), L: S.L, H: S.H, up: k.up, dep: k.dep };
     return S.sig;
   }
