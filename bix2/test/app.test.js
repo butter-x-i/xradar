@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, "../.."), E = require("../engine.js"), KST = s
 /* 연습 자료의 봉을 그대로 빌려 '진짜처럼' 씀 (이름만 다섯 글자 아래로) */
 function night() {
   const w = { addEventListener() {}, document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null, setItem() {} }, setInterval, clearInterval, setTimeout, clearTimeout, console, location: {} }; w.window = w.self = w; vm.createContext(w);
-  for (const f of ["engine.js", "core.js", "demo.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "bix2", f), "utf8"), w); w.BX.demo.start(); const o = {}; for (const x of w.BX.demo.list) o[x.s.slice(0, 4)] = { pc: x.pc, b: Object.values(w.BX.S.raw[x.s].m).map(b => [b.t, +b.o.toFixed(4), +b.h.toFixed(4), +b.l.toFixed(4), +b.c.toFixed(4), b.v]) }; return o;
+  for (const f of ["engine.js", "tutor.js", "core.js", "demo.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "bix2", f), "utf8"), w); w.BX.demo.start(); const o = {}; for (const x of w.BX.demo.list) o[x.s.slice(0, 4)] = { pc: x.pc, b: Object.values(w.BX.S.raw[x.s].m).map(b => [b.t, +b.o.toFixed(4), +b.h.toFixed(4), +b.l.toFixed(4), +b.c.toFixed(4), b.v]) }; return o;
 }
 const BARS = night(), PIN = [0, 3, 6, 7, 8], SALT = "ab12", HASH = crypto.createHash("sha256").update(SALT + ":" + PIN.join("")).digest("hex");
 function radar(now, o = {}) {

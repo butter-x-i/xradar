@@ -5,13 +5,13 @@
    읽는 순서: 저장·글자 → 앱 통로 → 자료 받기 → 규칙 돌리기 → 가상 매매 → 주문 문장 → 패턴 → 방 → 차트 → 켜기 */
 (function () {
   "use strict";
-  var E = window.BXE, TG = "MyClaudystock3_bot";
+  var E = window.BXE, U = window.BXT, D = window.BXLD, TG = "MyClaudystock3_bot";
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var BX = window.BX = {
     E: E, P: E.RH, $: $, $$: $$, rooms: [], act: {}, at: "today", open: null,
     S: { live: false, upd: 0, items: [], rank: [], rankAt: 0, rankErr: "", raw: {}, ver: 0, q: {}, sa: null, ats: null, ai: null, hb: null, kk: {}, fx: 1470, err: "", rhAt: 0, tick: 0, lastPull: 0 },
-    T: { d: "", rows: [], sig: [], book: [], on: [], by: {}, board: null, real: 0, run: 0, m: 0 }
+    T: { d: "", rows: [], sig: [], book: [], on: [], by: {}, board: null, real: 0, run: 0, m: 0, say: [], calls: [], lead: [] }
   };
   var S = BX.S, T = BX.T;
   function demo() { return !!(BX.demo && BX.demo.on); }
@@ -142,9 +142,8 @@
   BX.run = function (s, d, upto) {                                                                                    // 한 종목, 한 밤
     var it = S.items.filter(function (x) { return x.s === s; })[0], P = BX.P, h = E.hours(d, P), pc = (BX.get("pc", {})[d] || {})[s] || (it && it.pc) || (S.raw[s] || {}).pc, A = E.bars(list(s, upto), d);
     if (!(pc > 0) || A.length < 5) return null;
-    var st = E.start(pc, P), sig = null, i, g, p; for (i = 0; i < A.length; i++) { g = E.push(st, A[i], h); if (g) sig = g; }
-    p = E.play(A, pc, P, d); if (p) { p.s = s; p.d = d; }
-    return { s: s, d: d, it: it, pc: pc, A: A, st: st, k: E.look(st, h), sig: sig, play: p, last: A[A.length - 1][4], lastM: A[A.length - 1][0] };
+    var w = U.walk(A, pc, P, d), p = E.play(A, pc, P, d); if (p) { p.s = s; p.d = d; }
+    return { s: s, d: d, it: it, pc: pc, A: A, st: w.st, k: E.look(w.st, h), sig: w.sig, ready: w.ready, play: p, calls: U.calls(w.ready, p), last: A[A.length - 1][4], lastM: A[A.length - 1][0] };
   };
   var memo = { k: "" };
   function night(d, upto, m) {                                                                                         // 그 밤 전체. 같은 분, 같은 자료면 다시 세지 않음
