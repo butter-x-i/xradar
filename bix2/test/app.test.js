@@ -1,4 +1,4 @@
-/* BiX 2 화면 시험: 앱과 같은 조건(가짜 XRN 통로 + 가짜 레이더 자료 + 정해 둔 시각)에서 눌러 보며 확인
+/* BiX 베타 화면 시험: 앱과 같은 조건(가짜 XRN 통로 + 가짜 레이더 자료 + 정해 둔 시각)에서 눌러 보며 확인
    돌리기: node bix2/test/app.test.js   (playwright가 있는 곳에서) · 종목과 값은 모두 지어낸 것 */
 "use strict";
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");

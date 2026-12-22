@@ -1,4 +1,4 @@
-/* BiX 2 · 튜터 (엑스 12/22, 버터 "옆에서 빠르게 읽어 주고 매도와 매수 제안… 타점이 다 찍혀야")
+/* BiX 베타 · 튜터 (엑스 12/22, 버터 "옆에서 빠르게 읽어 주고 매도와 매수 제안… 타점이 다 찍혀야")
    AI가 아니라 조건표예요. 조건이 맞는 순간 정해 둔 말을 해요. 그래서 기다림이 없고, 같은 장면이면 늘 같은 말을 해요.
    앱, 27밤 시험, 봇 조각 시험이 이 파일 하나를 같이 써요. */
 (function (g, f) { if (typeof module === "object" && module.exports) module.exports = f(require("./engine.js")); else g.BXT = f(g.BXE); })(typeof self !== "undefined" ? self : this, function (E) {

@@ -1,4 +1,4 @@
-/* BiX 2 · 규칙 엔진 (엑스 12/22)
+/* BiX 베타 · 규칙 엔진 (엑스 12/22)
    화면과 되돌려 보기 시험이 이 파일 하나를 같이 써요. 시험한 코드와 도는 코드가 다르면 시험이 소용없어요.
    봉 = [미국 동부 분(0~1439), 시가, 고가, 저가, 종가, 거래량, 본장이면 1] · 주문은 여기서 내지 않아요. */
 (function (g, f) { if (typeof module === "object" && module.exports) module.exports = f(); else g.BXE = f(); })(typeof self !== "undefined" ? self : this, function () {

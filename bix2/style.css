@@ -1,4 +1,4 @@
-/* BiX 2 · 화면 모양. 색: 오르면 빨강, 내리면 파랑. 금색은 '살 자리·할 일', 초록은 '연결됨·BiX' */
+/* BiX 베타 · 화면 모양. 색: 오르면 빨강, 내리면 파랑. 금색은 '살 자리·할 일', 초록은 '연결됨·BiX' */
 :root{color-scheme:dark;--bg:#0B1628;--card:#102038;--box:#19304F;--line:#24344F;--ink:#fff;--soft:#B7C3D6;--mute:#8C9BB4;--up:#FF5F61;--dn:#66A0FF;--gold:#F5C451;--em:#34D399;--warn:#FF9F5A}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -8,7 +8,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 b{font-weight:700}small{font-size:13px;color:var(--mute)}p{margin:0}h1,h2,h3{margin:0;line-height:1.25}
 .u{color:var(--up)}.d{color:var(--dn)}.g{color:var(--gold)}.e{color:var(--em)}.w{color:var(--warn)}.s{color:var(--soft)}.m{color:var(--mute)}
 header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;max-width:720px;margin:auto}
-header .logo{font-weight:800;font-size:20px;letter-spacing:-.3px}header .logo i{font-style:normal;color:var(--em)}
+header .logo{font-weight:800;font-size:20px;letter-spacing:-.3px;white-space:nowrap}header .logo i{font-style:normal;color:var(--em)}header .logo small{font-size:13px;font-weight:700;color:#0B1628;background:var(--gold);border-radius:7px;padding:1px 7px;margin-left:3px;vertical-align:2px;letter-spacing:0}
 header .st{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--soft);min-height:44px}
 .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.ok{background:var(--em)}.dot.wait{background:var(--gold)}.dot.bad{background:var(--warn)}
 #demo{background:var(--gold);color:#0B1628;font-size:14px;font-weight:700}#demo>div{max-width:720px;margin:auto;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#demo span{flex:1 1 190px}#demo button{background:#0B1628;color:#fff;border-radius:18px;min-height:40px;padding:0 14px;font-weight:700;flex:none}

@@ -175,6 +175,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 }
 </script>
 <script src="sa.js"></script>
-<script>/* 새 BiX 여는 단추 (엑스 12/22) · 앱 안에서만 제목 줄 빈 곳에 하나 · 위 줄은 그대로 */(function () { var h = document.querySelector("header h1"), u = document.getElementById("upd"); if (!window.XRN || !h || !u || document.getElementById("bx2go")) return; var b = document.createElement("button"); b.id = "bx2go"; b.type = "button"; b.textContent = "새 BiX"; b.style.cssText = "margin-left:8px;padding:3px 11px;border:1px solid #F5C451;border-radius:14px;background:none;color:#F5C451;font-size:12.5px;font-weight:700;line-height:1.5;vertical-align:middle;white-space:nowrap;flex:none"; b.addEventListener("click", function (e) { e.stopPropagation(); location.href = "bix2/index.html"; }); h.insertBefore(b, u); })();</script>
+<script src="lead.js"></script>
+<script>/* BiX 베타 여는 단추 (엑스 12/22, 이름은 버터 12/22 17:53) · 앱 안에서만 제목 줄 빈 곳에 하나 · 위 줄은 그대로 */(function () { var h = document.querySelector("header h1"), u = document.getElementById("upd"); if (!window.XRN || !h || !u || document.getElementById("bx2go")) return; var b = document.createElement("button"); b.id = "bx2go"; b.type = "button"; b.textContent = "BiX 베타"; b.style.cssText = "margin-left:8px;padding:3px 11px;border:1px solid #F5C451;border-radius:14px;background:none;color:#F5C451;font-size:12.5px;font-weight:700;line-height:1.5;vertical-align:middle;white-space:nowrap;flex:none"; b.addEventListener("click", function (e) { e.stopPropagation(); location.href = "bix2/index.html"; }); h.insertBefore(b, u); })();</script>
 </body>
 </html>
