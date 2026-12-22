@@ -7,7 +7,7 @@
 (function (g, f) { var c = f(); if (typeof module === "object" && module.exports) module.exports = c; else g.BXLD = c; })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var W = [-3.932, 2.085, 1.108, 0.710, 1.207, 1.267, 0.331];                    // 기본 · 다음 순위와 벌어진 정도 · 3등 안 · 오른 폭 · +50%를 지킨 시간 · 본장 · 01시 뒤
-  var STEP = [[.3, "조짐"], [.5, "유력"], [.8, "대장"]], HOLD = 2, LAST = 870;      // 단계마다 확률 문턱 · 몇 분 이어져야 켜지나 · 새로 찾는 마지막 시각(동부 분, 겨울 04:30)
+  var STEP = [[.3, "조짐"], [.5, "유력"], [.8, "대장"]], HOLD = 2, LAST = 870, SEAT = 18e4;      // 단계마다 확률 문턱 · 몇 분 이어져야 켜지나 · 새로 찾는 마지막 시각(동부 분, 겨울 04:30)
   var FULL = { rank: 1e6, min: 3e5, pre: 0, a5: 1e6 }, RH = { rank: 5e5, min: 1.5e5, pre: 2e5, a5: 5e5 };   // 거래대금 기준(달러). 로빈후드 거래량은 전체의 절반쯤이라 반으로
 
   /* ── 시계 (미국 서머타임·휴장·일찍 닫는 날) ── */
@@ -60,7 +60,9 @@
   }
   /* 네 가지 조짐: 3등 안 · +80% 넘음 · 다음 순위(4등)보다 1.5배 높음 · +50% 위에서 30분 버팀 */
   function signs(r) { return [r.rank > 0 && r.rank <= 3, r.g >= .8, (1 + r.g) / (1 + r.next) >= 1.5, r.held >= 30]; }
-  return { W: W, STEP: STEP, LAST: LAST, FULL: FULL, RH: RH, et: et, hm: hm, night: night, table: table, scan: scan, live: live, signs: signs };
+  /* 1위가 바뀌었는지. Z = {top, c, at}, s = 지금 1위(없으면 ""), t = 지금(ms). 새 1위가 3분 이어지면 그 이름을 한 번 돌려줌 (1분만 보면 하룻밤 20번, 3분이면 8번) */
+  function seat(Z, s, t) { if (!s || s === Z.top) { Z.c = ""; return ""; } if (!Z.top) { Z.top = s; return ""; } if (s !== Z.c) { Z.c = s; Z.at = t; return ""; } if (t - Z.at < SEAT) return ""; Z.top = s; Z.c = ""; return s; }
+  return { seat: seat, W: W, STEP: STEP, LAST: LAST, FULL: FULL, RH: RH, et: et, hm: hm, night: night, table: table, scan: scan, live: live, signs: signs };
 });
 
 /* ═══ 화면 ═══ 앱 안(XRN)에서만. 안에서 무슨 오류가 나도 이 카드만 사라지고 나머지 화면은 그대로 */
@@ -91,7 +93,7 @@
   function req(u) { return ask("req", [U + u]); }
 
   /* ── 자료 ── */
-  var N = null, RAW = {}, Q = {}, PC = {}, MYRK = null, rkAsk = 0, qAt = 0, barMin = -1, barAt = 0, busy = 0, okAt = 0, barOk = 0, extra = 0, loadAt = {}, dead = {}, S = [], R = [], upto = 0, doneAt = 0, startAt = Date.now(), told = {}, first = true;
+  var N = null, RAW = {}, Q = {}, PC = {}, MYRK = null, rkAsk = 0, qAt = 0, barMin = -1, barAt = 0, busy = 0, okAt = 0, barOk = 0, extra = 0, loadAt = {}, dead = {}, S = [], R = [], upto = 0, doneAt = 0, startAt = Date.now(), told = {}, first = true, Z = { top: "", c: "", at: 0 }, topAt = 0;
   function rank() { var a = null; try { a = window.__rankList && window.__rankList(); } catch (e) {} if (a && a.r && (!MYRK || a.t >= MYRK.t)) return a; return MYRK; }
   function items() { return (window.__xD && window.__xD.items) || []; }
   function kis() { try { return !!(XRN.kisOn && XRN.kisOn()); } catch (e) { return false; } }
@@ -149,36 +151,43 @@
       S = D.scan(L, m - 1, D.RH, N.last); upto = m - 1;
     }
     Object.keys(Q).forEach(function (s) { if (n - Q[s].t < 3e4) cq[s] = Q[s].p; }); R = D.live(S, m, cq, D.RH, N.last); if (S.length) doneAt = n;
-    R.forEach(function (r) { [1, 2].forEach(function (k) { var id = N.d + r.s + k; if (!r.on[k] || told[id]) return; told[id] = n; if (!first && m - r.on[k] <= 3) ring(r, k); }); }); if (S.length) first = false;
+    R.forEach(function (r) { var hit = -1; [0, 1, 2].forEach(function (k) { var id = N.d + r.s + k; if (!r.on[k] || told[id]) return; told[id] = n; if (!first && m - r.on[k] <= 3) hit = k; }); if (hit >= 0) ring(r, hit); });   // 한꺼번에 두 단계를 오르면 높은 단계 소리만
+    if (S.length && m <= N.last && D.seat(Z, R[0].p >= .3 ? R[0].s : "", n)) { topAt = n; if (!first) ring(R[0], 3); } if (S.length) first = false;
     if (S.length && all) set("ldlast", { d: N.d, m: m, L: R.filter(function (r) { return r.on[2]; }).slice(0, 3).map(function (r) { return { s: r.s, on: r.on, hi: r.hi / r.x.pc - 1 }; }) });
     paint();
   });
 
-  /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만. 두 음을 되풀이해 유력 3초, 대장 6초 (버터 12/22 18:38 "더 긴 걸로"). 종목 이름은 소리가 끝난 뒤에 */
-  var AC = null, OS = [], endAt = 0;
-  function beep(n) {                                                             // 딩동 n번. 끝날 때까지 몇 ms인지 돌려줌. 앞 소리가 남아 있으면 그 뒤에 이어서
+  /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만. 울리는 동안 카드를 누르면 멈춰요
+     버터 12/22 18:43 "더 긴 소리로" · 18:47 "단계별로 소리 울려줘. 오를 때랑 자리 바뀔 때"
+     조짐 낮은 한 음 3초 · 유력 두 음 8초 · 대장 세 음 15초 · 1위 바뀜 내려가는 두 음 4초. 종목 이름은 소리가 끝난 뒤에 */
+  var SND = [[[660], .95, 3], [[880, 1175], .36, 11], [[880, 1109, 1319], .3, 17], [[1175, 784], .42, 5]], RANK = [0, 2, 3, 1], SAY = ["Early. ", "Watch. ", "Leader. ", "New top. "], BUZZ = [[250], [250, 120, 250], [250, 120, 250, 120, 250], [120, 80, 120]];
+  var AC = null, OS = [], VT = [], endAt = 0, cur = -1;
+  function ringing() { return !!AC && endAt > AC.currentTime; }
+  function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); VT.forEach(clearTimeout); OS = []; VT = []; endAt = 0; cur = -1; }
+  function beep(k, few) {                                                        // 끝날 때까지 몇 ms인지 돌려줌. 앞 소리가 남아 있으면 그 뒤에 이어서. few = 미리 듣기로 몇 번만
     try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); var c = AC.currentTime, t = endAt > c && endAt - c < 7 ? endAt + .3 : c; OS = OS.slice(-20);
-      for (var i = 0; i < n * 2; i++) { var o = AC.createOscillator(), g = AC.createGain(), s = t + i * .36; o.frequency.value = i % 2 ? 1175 : 880; g.gain.setValueAtTime(.15, s); g.gain.setValueAtTime(.15, s + .28); g.gain.linearRampToValueAtTime(0, s + .32); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(s + .33); OS.push(o); }
-      endAt = t + n * .72; return (endAt - c) * 1000;
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); var P = SND[k], c = AC.currentTime, t = ringing() ? endAt + .3 : c, n = P[0].length * (few || P[2]), on = Math.min(.6, P[1] * .88);
+      OS = OS.filter(function (o) { return o.__end > c; }); if (t - c > 40) return 0;
+      for (var i = 0; i < n; i++) { var o = AC.createOscillator(), g = AC.createGain(), s = t + i * P[1]; o.frequency.value = P[0][i % P[0].length]; g.gain.setValueAtTime(.15, s); g.gain.setValueAtTime(.15, s + on * .85); g.gain.linearRampToValueAtTime(0, s + on); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(o.__end = s + on + .01); OS.push(o); }
+      endAt = t + n * P[1]; return (endAt - c) * 1000;
     } catch (e) { return 0; }
   }
-  function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); OS = []; endAt = 0; }
-  function ring(r, k) {
-    if (!get("ldsnd", 0)) return; try { navigator.vibrate && navigator.vibrate(k === 2 ? [250, 120, 250, 120, 250] : [250, 120, 250]); } catch (e) {}
-    setTimeout(function () { try { if (get("ldsnd", 0) && XRN.speak) XRN.speak((k === 2 ? "Leader. " : "Watch. ") + r.s.split("").join(" ")); } catch (e) {} }, beep(k === 2 ? 8 : 4) + 200);
+  function ring(r, k) {                                                          // k: 0 조짐 · 1 유력 · 2 대장 · 3 1위 바뀜. 더 중요한 소리가 오면 울리던 것을 끊고 바로
+    if (!get("ldsnd", 0)) return; try { navigator.vibrate && navigator.vibrate(BUZZ[k]); } catch (e) {}
+    if (ringing() && cur >= 0 && RANK[k] > RANK[cur]) hush(); if (cur < 0 || !ringing() || RANK[k] > RANK[cur]) cur = k;
+    VT.push(setTimeout(function () { try { if (get("ldsnd", 0) && XRN.speak) XRN.speak(SAY[k] + r.s.split("").join(" ")); } catch (e) {} }, beep(k) + 200));
   }
 
   /* ── 카드 ── 앞 화면(메인)에서만, '지속 급등' 칸 바로 위 */
   var box = null, open = "", NAME = ["👀 조짐", "🔥 유력", "👑 대장"];
   function shown() { var v = document.querySelector("nav button.on"), x = document.getElementById("xtp"), mn = document.getElementById("main"); return !!(mn && v && v.dataset.v === "alert" && mn.style.display !== "none" && !(x && x.style.display !== "none")); }
   function when(r) { var a = [], top = -1; [0, 1, 2].forEach(function (k) { if (!r.on[k]) return; top = k; if (k === 2 || r.on[k] !== r.on[k + 1]) a.push(D.hm(N.d, r.on[k]) + " " + D.STEP[k][1]); }); if (a.length && r.step < top) a.push("지금 " + (r.step < 0 ? "식음" : D.STEP[r.step][1])); return a.join(" → "); }
-  /* 유력·대장은 크게, 조짐과 식은 것은 한 줄로 작게 (앞 화면 자리를 아끼려고). 누르면 조짐 네 가지가 펼쳐져요 */
+  /* 유력·대장은 크게, 조짐과 식은 것은 한 줄로 작게 (앞 화면 자리를 아끼려고). 누르면 그 종목으로 가고 (버터 12/22 18:50), ▾나 점을 누르면 조짐 네 가지가 펼쳐져요 */
   function row(r) {
-    var st = r.step, off = r.hi > 0 ? 1 - r.px / r.hi : 0, fresh = Math.max(r.on[1], r.on[2]), nw = fresh && N.m - fresh <= 5, q = Q[r.s], sg = r.sign, kr = rank(), big = st > 0 || open === r.s, L, w = when(r);
-    var tag = '<b class="ld-s">' + esc(r.s) + '</b><span class="ld-t t' + st + '">' + (st < 0 ? "식음" : NAME[st]) + "</span>" + (nw ? '<span class="ld-n">방금</span>' : "") + (q && q.halt ? '<span class="ld-n">멈춤</span>' : ""), num = '<span class="ld-p">' + Math.round(r.p * 100) + "<i>%</i></span>", up = '<b class="' + (r.g >= 0 ? "u" : "d") + '">' + pct(r.g) + "</b> · " + px(r.px);
-    var h = '<div class="ld-r' + (st === 2 ? " k" : "") + (big ? "" : " s") + '" data-ld="' + esc(r.s) + '"><div class="ld-a">' + tag + (big ? '<em>대장 확률</em>' : '<span class="ld-m">' + up + "</span>") + num + "</div>";
-    if (big) h += '<div class="ld-b"><span>' + up + " · 고점에서 " + (off < .005 ? "0%" : "−" + Math.round(off * 100) + "%") + '</span><span class="ld-l" aria-label="조짐 ' + r.lit + '개">' + sg.map(function (v) { return "<i" + (v ? ' class="on"' : "") + "></i>"; }).join("") + "</span></div>" + (w ? '<div class="ld-c">' + w + "</div>" : "");
+    var st = r.step, off = r.hi > 0 ? 1 - r.px / r.hi : 0, fresh = Math.max(r.on[0], r.on[1], r.on[2]), seat = r.s === Z.top && topAt && Date.now() - topAt < 3e5, nw = fresh && N.m - fresh <= 5, q = Q[r.s], sg = r.sign, kr = rank(), big = st > 0 || open === r.s, L, w = when(r);
+    var tag = '<b class="ld-s">' + esc(r.s) + '</b><span class="ld-t t' + st + '">' + (st < 0 ? "식음" : NAME[st]) + "</span>" + (seat ? '<span class="ld-n">1위로</span>' : nw ? '<span class="ld-n">방금</span>' : "") + (q && q.halt ? '<span class="ld-n">멈춤</span>' : ""), num = '<span class="ld-p">' + Math.round(r.p * 100) + "<i>%</i></span>", up = '<b class="' + (r.g >= 0 ? "u" : "d") + '">' + pct(r.g) + "</b> · " + px(r.px);
+    var h = '<div class="ld-r' + (st === 2 ? " k" : "") + (big ? "" : " s") + '" data-ld="' + esc(r.s) + '"><div class="ld-a">' + tag + (big ? '<em>대장 확률</em>' : '<span class="ld-m">' + up + "</span>") + num + '<button type="button" class="ld-x" data-ldm="' + esc(r.s) + '" aria-expanded="' + (open === r.s) + '" aria-label="' + esc(r.s) + ' 조짐 네 가지">' + (open === r.s ? "▴" : "▾") + "</button></div>";
+    if (big) h += '<div class="ld-b"><span>' + up + " · 고점에서 " + (off < .005 ? "0%" : "−" + Math.round(off * 100) + "%") + '</span><span class="ld-l" data-ldm="' + esc(r.s) + '" aria-label="조짐 ' + r.lit + '개">' + sg.map(function (v) { return "<i" + (v ? ' class="on"' : "") + "></i>"; }).join("") + "</span></div>" + (w ? '<div class="ld-c">' + w + "</div>" : "");
     if (open === r.s) {
       L = [[sg[0], "오른 순위 3등 안", r.rank ? "지금 " + r.rank + "등" : "거래가 아직 적어요"], [sg[1], "+80% 넘게 오름", "지금 " + pct(r.g)], [sg[2], (r.rank && r.rank <= 3 ? "4등" : "3등") + "보다 1.5배 높음", "지금 " + ((1 + r.g) / (1 + r.next)).toFixed(1) + "배"], [sg[3], "+50% 위에서 30분 버팀", r.held ? r.held + "분째" : "아직 +50% 아래"]];
       h += '<div class="ld-d">' + L.map(function (x) { return '<div class="' + (x[0] ? "on" : "") + '"><i></i><span>' + x[1] + "</span><em>" + x[2] + "</em></div>"; }).join("") + '<div class="x"><span>10분 사이 ' + pct(r.jump) + " · 5분 거래대금 " + usd(r.a5) + (kr && !kr.r.some(function (x) { return x.s === r.s; }) ? " · 한투 순위엔 없음" : "") + '</span></div><button type="button" class="ld-go" data-ldgo="' + esc(r.s) + '">' + esc(r.s) + " 차트 보기</button></div>";
@@ -191,8 +200,8 @@
     sub = !doneAt ? "순위와 1분봉 받는 중" : N.m >= 570 && N.m < 575 ? D.hm(N.d, 575) + "에 다시 셈" : d + (N.m > N.last ? " · 새로 찾기 끝" : " · " + S.length + "종목 비교");
     if (!kis()) sub += " · 레이더 목록만"; if (doneAt && Date.now() - doneAt > 9e4) sub = "⚠ " + d + "부터 새 값이 안 와요"; else if (S.length && Date.now() - barOk > 18e4) sub = "⚠ " + new Date(barOk + 9 * 36e5).toISOString().slice(11, 16) + "부터 1분봉이 안 와요";
     h = '<div class="ld-h"><b>👑 대장 감지</b><small>' + esc(sub) + '</small><button type="button" data-ldx="snd" aria-label="소리">' + (snd ? "🔔 켬" : "🔕 끔") + '</button><button type="button" data-ldx="fold">' + (fold ? "펼치기" : "접기") + "</button></div>";
-    if (fold) return h + (L.length ? '<div class="ld-f">' + L.map(function (r) { return "<span><b>" + esc(r.s) + "</b> " + Math.round(r.p * 100) + "%</span>"; }).join("") + "</div>" : "");
-    if (L.length) body = L.map(row).join(""); else if (doneAt) body = '<div class="ld-e">아직 대장 후보가 없어요.' + (one && one.g > 0 ? " 지금 가장 가까운 종목은 " + esc(one.s) + " " + pct(one.g) + " (" + Math.round(one.p * 100) + "%)" : "") + "</div>";
+    if (fold) return h + (L.length ? '<div class="ld-f">' + L.map(function (r) { return '<span data-ld="' + esc(r.s) + '"><b>' + esc(r.s) + "</b> " + Math.round(r.p * 100) + "%</span>"; }).join("") + "</div>" : "");
+    if (L.length) body = L.map(row).join(""); else if (doneAt) body = '<div class="ld-e"' + (one && one.g > 0 ? ' data-ld="' + esc(one.s) + '"' : "") + ">아직 대장 후보가 없어요." + (one && one.g > 0 ? " 지금 가장 가까운 종목은 <u>" + esc(one.s) + "</u> " + pct(one.g) + " (" + Math.round(one.p * 100) + "%)" : "") + "</div>";
     else body = '<div class="ld-e">' + (Date.now() - startAt < 4e4 ? "잠시만요. 처음엔 10초쯤 걸려요." : "시세를 못 받고 있어요. 계속 다시 해 볼게요.") + "</div>";
     return h + body + '<div class="ld-w" data-ldx="why">켜지자마자 사면 손해였어요. 눌린 뒤 바닥을 기다려요. <u>왜요?</u></div>';
   }
@@ -201,27 +210,28 @@
     if (!box) { box = document.createElement("div"); box.id = "bxld"; box.addEventListener("click", tap); } if (box.nextSibling !== ref) main.parentNode.insertBefore(box, ref); box.style.display = "";
     h = html(); if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
   }
+  function jump(s) { if (window.bixGoMain) window.bixGoMain(s); }                   // 앞 화면 목록의 그 종목을 펼침. 목록에 없으면 앱이 분석 창을 엶
   function tap(e) {
-    var b = e.target.closest("[data-ldx]"), g = e.target.closest("[data-ldgo]"), r = e.target.closest("[data-ld]"); e.stopPropagation();
-    if (g) { if (window.bixGoMain) window.bixGoMain(g.dataset.ldgo); return; }
-    if (b && b.dataset.ldx === "fold") set("ldfold", get("ldfold", 0) ? 0 : 1); else if (b && b.dataset.ldx === "snd") { var on = get("ldsnd", 0) ? 0 : 1; set("ldsnd", on); if (on) { beep(8); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} } else hush(); } else if (b && b.dataset.ldx === "why") return why(); else if (r) open = open === r.dataset.ld ? "" : r.dataset.ld;
+    var b = e.target.closest("[data-ldx]"), g = e.target.closest("[data-ldgo]"), x4 = e.target.closest("[data-ldm]"), r = e.target.closest("[data-ld]"); e.stopPropagation(); if (ringing()) { hush(); if (b && b.dataset.ldx === "snd") return; }   // 울리는 중에 종을 누르면 소리만 멈추고 종은 켜진 채
+    if (g) return jump(g.dataset.ldgo);
+    if (b && b.dataset.ldx === "fold") set("ldfold", get("ldfold", 0) ? 0 : 1); else if (b && b.dataset.ldx === "snd") { var on = get("ldsnd", 0) ? 0 : 1; set("ldsnd", on); if (on) { [0, 1, 2, 3].forEach(function (k) { beep(k, 2); }); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} } else hush(); } else if (b && b.dataset.ldx === "why") return why(); else if (x4) open = open === x4.dataset.ldm ? "" : x4.dataset.ldm; else if (r && !e.target.closest(".ld-d")) return jump(r.dataset.ld);
     paint();
   }
   function why() {
     if (!window.bixRules) return;
     window.bixRules("대장 감지는 이렇게 봐요", ["확률은 오늘 밤 남은 시간의 절반 넘게 오른 폭 3등 안에 있을 가능성이에요", "노란 점은 조짐이에요. 3등 안, +80% 넘음, 4등보다 1.5배 높음, +50% 위에서 30분 버팀", "본장에서 점이 4개면 100번 중 97번, 3개면 84번, 2개면 58번 맞았어요. 프리장은 79번, 58번, 35번이에요", "막 켜진 순간만 보면 조짐 38%, 유력 49%, 대장 74%가 맞았어요",
-      "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
+      "소리는 네 가지예요. 조짐은 낮은 한 음 3초, 유력은 두 음 8초, 대장은 세 음 15초, 1위가 3분 넘게 바뀌면 내려가는 두 음 4초. 울리는 동안 이 칸을 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
   }
 
   /* ── 켜기 ── */
   var css = document.createElement("style"); css.textContent = "#bxld{background:#111D33;border:1px solid #1E2E4C;border-radius:16px;padding:10px;margin:8px 0 10px}#bxld .ld-h{display:flex;align-items:center;gap:6px;margin:0 2px}#bxld .ld-h b{font-size:16px;color:#E8EEF8;white-space:nowrap}#bxld .ld-h small{font-size:11.5px;color:#8A9AB3;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bxld .ld-h span{font-size:12px;color:#8A9AB3;white-space:nowrap}" +
     "#bxld button{font:inherit;font-size:12px;font-weight:700;color:#DDE5F2;background:#16243C;border:1px solid #26385A;border-radius:12px;padding:4px 10px;white-space:nowrap}#bxld .ld-r{background:#0E1930;border:1px solid #1E2E4C;border-radius:12px;padding:8px 10px;margin-top:8px;cursor:pointer}#bxld .ld-r.k{border-color:#F5C451}#bxld .ld-r.s{padding:5px 10px}#bxld .ld-r.s .ld-s{font-size:15px}#bxld .ld-r.s .ld-p{font-size:15px}#bxld .ld-m{font-size:13px;color:#C9D3E3;margin-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-variant-numeric:tabular-nums}#bxld .u{color:#FF4D4F}#bxld .d{color:#4D8DFF}#bxld .ld-a{display:flex;align-items:center;gap:6px}#bxld .ld-a em{font-style:normal;font-size:11.5px;color:#8A9AB3;margin-left:auto;white-space:nowrap;overflow:hidden;min-width:0}#bxld .ld-a em+.ld-p{margin-left:0}#bxld .ld-s{font-size:19px;font-weight:900;color:#fff;letter-spacing:.2px}" +
-    "#bxld .ld-t{font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;color:#C9D3E3;background:#1E2E4C;white-space:nowrap}#bxld .ld-t.t1{color:#0B1628;background:#FB923C}#bxld .ld-t.t2{color:#0B1628;background:#F5C451}#bxld .ld-n{font-size:11px;font-weight:800;color:#F5C451;border:1px solid #F5C451;border-radius:8px;padding:0 6px;white-space:nowrap}#bxld .ld-p{margin-left:auto;font-size:21px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}#bxld .ld-p i{font-style:normal;font-size:12px;color:#8A9AB3;margin-left:1px}" +
+    "#bxld .ld-t{font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;color:#C9D3E3;background:#1E2E4C;white-space:nowrap}#bxld .ld-t.t1{color:#0B1628;background:#FB923C}#bxld .ld-t.t2{color:#0B1628;background:#F5C451}#bxld .ld-n{font-size:11px;font-weight:800;color:#F5C451;border:1px solid #F5C451;border-radius:8px;padding:0 6px;white-space:nowrap}#bxld .ld-p{margin-left:auto;font-size:21px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}#bxld .ld-x{padding:0!important;width:34px;height:30px;margin:-4px 0;border-color:transparent!important;background:none!important;color:#8A9AB3!important;font-size:15px!important;flex:none}#bxld .ld-l{padding:6px 2px;margin-top:-6px;margin-bottom:-6px}#bxld .ld-e u{color:#6CB6FF;text-decoration:none;font-weight:800}#bxld .ld-f span{padding:5px 0}#bxld .ld-p i{font-style:normal;font-size:12px;color:#8A9AB3;margin-left:1px}" +
     "#bxld .ld-b{display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D3E3;margin-top:2px;font-variant-numeric:tabular-nums}#bxld .ld-l{margin-left:auto;display:flex;gap:4px;flex:none}#bxld .ld-l i,#bxld .ld-d i{width:9px;height:9px;border-radius:50%;background:#26385A;display:block;flex:none}#bxld .ld-l i.on,#bxld .ld-d .on i{background:#F5C451}#bxld .ld-c{font-size:12px;color:#8A9AB3;margin-top:2px}" +
     "#bxld .ld-d{border-top:1px solid #1E2E4C;margin-top:8px;padding-top:6px}#bxld .ld-d>div{display:flex;align-items:center;gap:8px;font-size:13px;color:#8A9AB3;padding:3px 0}#bxld .ld-d>div.on{color:#E8EEF8}#bxld .ld-d em{font-style:normal;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}#bxld .ld-d .x{font-size:12px}#bxld .ld-go{width:100%;margin-top:6px;padding:9px!important;font-size:13.5px!important}#bxld .ld-e{font-size:13px;color:#A9B5C9;padding:8px 2px 2px}#bxld .ld-w{font-size:11.5px;color:#8A9AB3;line-height:1.5;margin:8px 2px 0}#bxld .ld-w u{color:#6CB6FF;text-decoration:none;font-weight:700}#bxld .ld-f{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#C9D3E3;margin:6px 2px 0}#bxld .ld-f b{color:#fff}";
   document.head.appendChild(css);
   var tick = safe(function () {
-    var t = Date.now(), z = D.night(t), K = rank(); if (N && N.d !== z.d) { RAW = {}; Q = {}; PC = {}; loadAt = {}; dead = {}; S = []; R = []; told = {}; doneAt = barOk = 0; first = true; barMin = -1; open = ""; } N = z;
+    var t = Date.now(), z = D.night(t), K = rank(); if (N && N.d !== z.d) { RAW = {}; Q = {}; PC = {}; loadAt = {}; dead = {}; S = []; R = []; told = {}; doneAt = barOk = 0; first = true; barMin = -1; open = ""; Z = { top: "", c: "", at: 0 }; topAt = 0; } N = z;
     if (document.hidden) return; if (!z.k || !(shown() || get("ldsnd", 0))) return paint();   // 카드가 안 보이고 소리도 꺼져 있으면 아무것도 안 받아요
     if (!shown() && kis() && XRN.kisRank && t - Math.max(rkAsk, K ? K.t : 0) > 45e3) { rkAsk = t; ask("kisRank", [], 25000).then(function (j) { if (j && j.r && j.r.length) MYRK = j; }); }   // 앞 화면에선 앱이 30초마다 받으므로 안 부름. 소리를 켜고 다른 탭을 볼 때만 45초에 한 번
     var L = want(), nw = L.some(function (s) { return !loadAt[s]; }); if (!L.length && !S.length && (K || window.__xD)) doneAt = t;                    // 크게 오른 종목이 하나도 없음
