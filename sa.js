@@ -92,10 +92,19 @@
     [2400, 2830, "⑫ 타점만", "사기가 뜬 종목만 · 가상 먼저", 2830, "지표의 타점에 사기가 뜰 때만 사기 · 안 뜨면 안 사기 · 손절가 먼저 정하기"],
     [2830, 2950, "⑬ 팔기만", "새로 사지 않기", 2950, "들고 있는 것만 타점대로 팔기 · 05:50에 남은 것 모두 정리"]];
   /* 버터 12/22 19:43 "장별 특성도 간략히" · 숫자는 지난 27밤 1분봉(butter-team 연구/장별_특성.mjs). 크게 움직인 종목만 모은 자료라 방향(오른다·내린다)은 안 적음 */
-  var ZT = { 700: ["애프터 06:00~10:00", "복기만 해요. 06시 뒤 주문은 증권사에 연장 신청을 해야 돼요."],
-    1000: ["데이장 10:00~18:00", "로빈후드와 한투 가격이 달라요. 한투 가격만 보고 지정가로만 주문해요. 어느 시간이 좋은지는 아직 자료를 모으는 중이에요."],
-    1800: ["프리장 18:00~23:30", "거래가 뜸해요. 18:20~21:30에는 5분에 한 번꼴이었어요. 급히 팔기 어려우니 오를 때 나눠 팔아요. 이미 20% 넘게 오른 걸 따라 사면 손해가 컸어요. 눌렸을 때 산 것도 뚜렷한 이득은 없었어요."],
-    2340: ["본장 23:30~06:00", "거래가 가장 많아요. 23:30~23:40은 1분에 2.2%씩 출렁여서(18:20~21:30의 8배) 사지 않고 팔기만 해요. 00:00~00:30은 1.1%, 00:30~04:30은 0.6%로 가라앉아서 00:00부터 타점을 봐요. 04:30~05:50은 거래가 줄어 새로 안 사요. 다음 장으로 넘기면 거래가 말라 크게 잃을 수 있어서 05:50에 꼭 정리해요."] };
+  /* 버터 12/23 01:26 "이 내용들 시간표에 요약해서 넣어줘. 물음표에는 각 장 특성을 분석하고 팁을 넣어" · 꽂음 숫자: butter-team 연구/시간표칸_급락.py, 본장_급락_시간대.mjs, 데이장_급락_시간대.py */
+  var ZT = { 700: ["애프터 06:00~10:00", "장이 끝난 뒤라 뒤로 갈수록 조용해져요. 급하게 꽂는 건 하루 약 26번이고, 그중 11번이 06:00~07:00에 나와요.",
+      ["06시 뒤 주문은 증권사에 연장 신청을 해야 돼요", "꽂은 자리에서 사면 본전이거나 손해였어요. 사기보다 복기에 써요"]],
+    1000: ["데이장 10:00~18:00", "거래가 아주 얇고, 로빈후드와 한투 가격이 달라요. 급하게 꽂는 건 하루 약 20번으로 본장의 4분의 1이에요. 10:00~13:00에 절반이 나오고, 13:00~15:00에 조용했다가 15:00부터 다시 늘어요.",
+      ["한투 가격만 보고 지정가로만 주문해요", "10:00~12:00와 15:00~16:00에 꽂은 건 대부분 못 올라왔어요. 63번 중 14번만 18:00에 올라 있었어요", "몇 주만 팔려도 값이 뚝 떨어져요. 바닥으로 보여도 못 살 수 있으니 거래대금을 먼저 봐요"]],
+    1800: ["프리장 18:00~23:30", "거래가 뜸해요. 18:20~21:30에는 5분에 한 번꼴이었어요. 급하게 꽂는 건 하루 약 52번이고, 18:00~18:20에는 20분 만에 7번 나와요.",
+      ["18:00~21:30에 꽂은 걸 사면 셋 중 하나만 23:30에 올라 있었어요. 21:30 뒤에는 반반이었어요", "이미 20% 넘게 오른 걸 따라 사면 손해가 컸어요", "급히 팔기 어려우니 오를 때 나눠 팔아요"]],
+    2340: ["본장 23:30~06:00", "거래가 가장 많아요. 23:30~23:40은 1분에 2.2%씩 출렁이고(18:20~21:30의 8배), 00:00~00:30은 1.1%, 00:30~04:30은 0.6%로 가라앉아요. 급하게 꽂는 건 하룻밤 약 82번이고, 절반이 23:30~01:00에 나와요.",
+      ["23:30~00:00에 꽂은 건 30분 안에 보통 9% 더 빠졌어요. 사지 않고 팔기만 해요", "그 뒤에도 보통 5~9% 더 빠졌어요. 꽂았다고 바로 사지 말고 00:00부터 타점에 사기가 뜰 때만 봐요", "04:30부터는 거래가 줄어 새로 안 사요", "다음 장으로 넘기면 거래가 말라 크게 잃을 수 있어요. 05:50에 꼭 정리해요"]] };
+  /* 칸마다 한 줄: 꽂은 횟수와, 꽂은 자리에서 샀을 때 그 장이 끝날 때(본장은 05:50) 올라 있던 횟수 */
+  var PLG = { 700: "1시간에 5~7번, 09:00에 가까울수록 줄어요", 930: "09:00~10:00에 하루 2번쯤이에요", 1000: "하루 4번 · 28번 중 5번만 올랐어요", 1100: "하루 6번 · 44번 중 18번 올랐어요", 1330: "하루 5번 · 34번 중 9번만 올랐어요", 1630: "하루 4번 · 31번 중 18번 올랐어요",
+    1800: "20분에 7번 · 46번 중 14번만 올랐어요", 1820: "하루 25번 · 셋 중 하나만 올랐어요", 2130: "하루 11번 · 반쯤 올랐어요", 2230: "23:30 전 10번은 반쯤 올랐고, 23:30부터 10분에 9번은 열에 넷만 올랐어요", 2340: "20분에 9번 · 반쯤 올랐어요",
+    2400: "하룻밤 53번 · 반쯤 올랐어요 · 00:00~00:30이 14번으로 가장 잦아요", 2830: "하룻밤 8번 · 열에 여섯 올랐지만 05:50까지 시간이 짧아요" };
   function kHM() { var d = new Date(Date.now() + 9 * 3600e3); return d.getUTCHours() * 100 + d.getUTCMinutes(); }
   function slotNow() { var h = kHM(); if (h < 700) h += 2400; for (var i = 0; i < SL.length; i++) if (h >= SL[i][0] && h < SL[i][1]) return SL[i]; return null; }
   function minsTo(to) { var h = kHM(); if (h < 700) h += 2400; return (Math.floor(to / 100) * 60 + to % 100) - (Math.floor(h / 100) * 60 + h % 100); }
@@ -114,7 +123,7 @@
     /* 버터 12/22 19:33 "물음표 누르면 풀시간표 다 나오게": 지금 칸 하나 → 하루 전체. 지금 칸은 노랗게, 열면 그 자리가 보임 */
     var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop"; var st = "padding:9px 10px;margin:0 -10px;border-bottom:1px solid #24344F;border-left:4px solid ";
     ov.innerHTML = '<div class="in bxtt-all" style="max-height:84%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:12px"><b style="font-size:16px">하루 시간표</b><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><div class="bxls" style="overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding:0 10px;position:relative">' +
-      SL.concat([[2950, 3100, "쉬는 시간", "매매 안 함", null, "07:00 복기부터 다시"]]).map(function (r) { var on = s ? r === s : r[0] === 2950, z = ZT[r[0]]; return (z ? '<div class="bxzt" style="margin:12px 0 4px;padding:9px 11px;border-radius:10px;background:#16243C;font-size:13px;color:#C9D3E3"><b style="display:block;font-size:14px;color:#6CB6FF">' + z[0] + "</b>" + esc(z[1]) + "</div>" : "") + '<div class="bxsl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div></div>"; }).join("") +
+      SL.concat([[2950, 3100, "쉬는 시간", "매매 안 함", null, "07:00 복기부터 다시"]]).map(function (r) { var on = s ? r === s : r[0] === 2950, z = ZT[r[0]]; return (z ? '<div class="bxzt" style="margin:12px 0 4px;padding:9px 11px;border-radius:10px;background:#16243C;font-size:13px;color:#C9D3E3"><b style="display:block;font-size:14px;color:#6CB6FF">' + z[0] + "</b>" + esc(z[1]) + '<div class="bxtip" style="margin-top:7px;padding-top:7px;border-top:1px solid #26385A"><b style="color:#F5C451">팁</b><ul style="margin:3px 0 0;padding-left:17px">' + z[2].map(function (t) { return '<li style="margin:3px 0">' + esc(t) + "</li>"; }).join("") + "</ul></div></div>" : "") + '<div class="bxsl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div>" + (PLG[r[0]] ? '<div class="bxpt" style="color:#8FB8F0;font-size:13px;margin-top:3px">📉 꽂음 ' + esc(PLG[r[0]]) + "</div>" : "") + "</div>"; }).join("") + '<div class="bxpn" style="color:#8A9AB3;font-size:12px;margin:12px 0 6px">📉 꽂음 = 30분 안에 고점에서 15% 넘게 빠지고 $2,000 넘게 거래된 것. "올랐어요"는 그 자리에서 사서 장 끝(본장은 05:50)까지 들었을 때예요. 본장은 27밤(야후), 나머지는 7일(로빈후드) 기록이라 한투 값과 다를 수 있고, 앞으로도 그렇다는 뜻은 아니에요. 수수료는 안 뺐어요.</div>' +
       '</div><button class="sb" style="flex:none">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov);
     var ls = ov.querySelector(".bxls"), on_ = ov.querySelector(".bxsl.on"); if (on_) ls.scrollTop = Math.max(0, on_.offsetTop - 60);
