@@ -31,6 +31,7 @@
   function isOpen(d) { var w = new Date(d + "T00:00:00Z").getUTCDay(); return w > 0 && w < 6 && OFF.indexOf(d) < 0; }
   function close(d) { return HALF.indexOf(d) >= 0 ? 780 : 960; }
   function nextOpen(d) { var i = 0; do { d = addDay(d, 1); } while (!isOpen(d) && ++i < 15); return d; }
+  function prevOpen(d) { var i = 0; do { d = addDay(d, -1); } while (!isOpen(d) && ++i < 15); return d; }
   var ZN = { day: "데이장", pre: "프리장", reg: "본장", aft: "애프터", off: "쉬는 시간" };
   /* 지금이 어느 장인지. day = 이 거래의 날짜(동부), end = 이 장이 끝나는 시각 */
   function zone(t) {
@@ -114,6 +115,7 @@
         if (y[0] >= h.mOut || k === n - 1) end(out, "time", y[4] * (1 - C.out), y[0], k);
       }
       if (!out.why) end(out, "time", A[n - 1][4] * (1 - C.out), A[n - 1][0], n - 1);
+      out.open = out.why === "time" && out.i2 === n - 1 && A[n - 1][0] < h.mOut;   // 봉이 여기까지뿐이고 아직 정리 시간 전이면 '들고 있는 중'
       out.tp1 = p.tp1; out.tp2 = p.tp2; out.ret = pay(out, 2, 1, P) / (2 * e);
     }
     return out;
@@ -138,6 +140,21 @@
     return out;
   }
   function mix(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+
+  /* ── 대장판 ── list: [{s, pc, A(엔진 봉)}], m: 지금(동부 분) · 23시부터 1분씩 다시 세므로 앱을 늦게 열어도 같은 답이 나옴 */
+  var LEAD = { from: 540, top: 3, firm: 615, gap: 0.30 };
+  function board(list, m, P) {
+    P = P || RULE; var R = list.map(function (x) { return { s: x.s, x: x, i: -1, amt: 0, H: 0, px: 0, g: -1, led: null, best: 99 }; }), one = null, since = 0, T = [];
+    for (var k = LEAD.from; k <= m; k++) {
+      R.forEach(function (r) { var A = r.x.A; while (r.i + 1 < A.length && A[r.i + 1][0] <= k) { var b = A[++r.i]; r.px = b[4]; if (b[6]) r.amt += b[4] * b[5]; if (b[2] > r.H) r.H = b[2]; } r.g = r.x.pc > 0 && r.px > 0 ? r.px / r.x.pc - 1 : -1; });
+      T = R.filter(function (r) { return r.px >= 0.1 && (k < 575 || r.amt >= P.amt); }).sort(function (a, b) { return b.g - a.g; });
+      T.forEach(function (r, i) { if (i < LEAD.top && r.g >= P.run) { if (r.led === null) r.led = k; } if (r.g >= P.run) r.best = Math.min(r.best, i); });
+      if (T[0] && T[0].s !== one) { one = T[0].s; since = k; }
+    }
+    T.forEach(function (r, i) { r.rank = i + 1; r.off = r.H > 0 ? 1 - r.px / r.H : 0; });
+    var gap = T.length > 1 ? T[0].g - T[1].g : 0;
+    return { rows: T, one: one, held: one ? m - since : 0, gap: gap, firm: !T.length || T[0].g < P.run ? 0 : m >= LEAD.firm && gap >= LEAD.gap ? 3 : m >= LEAD.firm ? 2 : 1, led: R.filter(function (r) { return r.led !== null; }) };
+  }
 
   /* ── 성적과 졸업 시험 ── trades: [{d, won, risk}] */
   function score(T, risk) {
@@ -167,5 +184,5 @@
     });
     return o.sort(function (a, b) { return a[0] - b[0]; });
   }
-  return { RULE: RULE, RH: RH, EXAM: EXAM, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, pay: pay, night: night, score: score, exam: exam, bars: bars };
+  return { RULE: RULE, RH: RH, EXAM: EXAM, LEAD: LEAD, board: board, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, prevOpen: prevOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, pay: pay, night: night, score: score, exam: exam, bars: bars };
 });
