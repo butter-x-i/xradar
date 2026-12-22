@@ -62,6 +62,10 @@ const TEST = {
     p.o.sa = { mode: "paper", fx: 1470, pos: [{ s: "KIMC", st: "buy", px: 1.51, stop: 1.29, qty: 3, t: (p.now + 20e3) / 1e3 }], log: ["01:20:20 🧪가상 사기 KIMC"], tlog: [], tdl: [] }; ok("봇이 받은 것을 확인해 줌", await until(p, () => BX.get("orders", [])[0].st === "ok"), await p.evaluate(() => BX.get("orders", [])));
     ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
   },
+  async "대장판의 초록선"() {
+    const p = await open("2026-12-22 00:56", { hash: "#trade" }), L = await p.evaluate(() => BX.T.rows.map(r => { const e = document.querySelector('.row[data-s="' + r.s + '"] .rule'); return e && { s: r.s, dep: r.k.dep, lo: e.querySelector(".lo") ? parseFloat(e.querySelector(".lo").style.left) : 0, mk: parseFloat(e.querySelector(".mk").style.left) }; }).filter(Boolean));
+    ok("초록선은 30% 넘게 내려온 종목에만, 늘 금색 오른쪽", L.some(x => x.lo) && L.some(x => !x.lo && x.dep >= .1) && L.every(x => !!x.lo === x.dep >= .3 && (!x.lo || x.lo >= x.mk)), L); if (process.env.PIC) await p.screenshot({ path: process.env.PIC + "/beta_rule.png", fullPage: true }); await p.context().close();
+  },
   async "본 앱의 하단 메뉴"() {
     const p = await open("2026-12-22 00:56"), box = s => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), h: innerHeight }; }, s), pic = async n => process.env.PIC && p.screenshot({ path: process.env.PIC + "/" + n + ".png" });
     await p.clock.runFor(500); const m = await box("#bxnav"), r = await box("#nav"), names = await p.evaluate(() => [...document.querySelectorAll("#bxnav button")].map(b => b.innerText)); ok("하단 메뉴가 맨 아래, 베타의 방 단추는 그 위", m && m.b === m.h && r.b === m.t && names.length === 7, [m, r, names]); ok("메뉴 글자가 안 잘림", await p.evaluate(() => [...document.querySelectorAll("#bxnav button")].every(b => b.scrollWidth <= b.clientWidth + 1))); await pic("beta_today");

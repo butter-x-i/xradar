@@ -8,10 +8,10 @@
   function kakao(s) { var it = item(s), k = S.rank.filter(function (x) { return x.s === s; })[0]; return it && /^https:/.test(it.url || "") ? it.url : k && KX[k.ex] ? "https://stock.kakaopaysec.com/stock/info/" + KX[k.ex] + "/" + s + "/X?public=true" : ""; }
   var FIRM = ["아직 대장이 없어요", "아직 이른 1등이에요", "1등이 자리를 잡는 중이에요", "굳은 1등이에요"];
 
-  /* 고점에서 얼마나 내려왔는지 자. 왼쪽 끝 = 고점, 금색 = −30%, 초록 = 바닥, 흰 점 = 지금 */
+  /* 고점에서 얼마나 내려왔는지 자. 왼쪽 끝 = 고점, 금색 = −30%, 초록 = 바닥(−30%를 넘게 내려온 뒤에만 그림. 버터 12/22 23:24 "초록선이 앞에 있는데 금색을 지나고 나서래?"), 흰 점 = 지금 */
   function ruler(r, lab) {
     var top = r.st.H, off = Math.max(0, 1 - r.last / top), f = function (v) { return Math.min(100, v / .6 * 100).toFixed(1) + "%"; };
-    return '<div class="rule' + (lab ? " l" : "") + '"><i class="tr"></i><i class="fi" style="width:' + f(off) + '"></i><i class="mk" style="left:' + f(X.P.drop) + '"></i>' + (r.k.dep >= .1 ? '<i class="lo" style="left:' + f(r.k.dep) + '"></i>' : "") + '<i class="cu" style="left:' + f(off) + '"></i>' + (lab ? '<em class="a">고점</em><em class="b" style="left:' + f(X.P.drop) + '">−30%</em>' : "") + "</div>";
+    return '<div class="rule' + (lab ? " l" : "") + '"><i class="tr"></i><i class="fi" style="width:' + f(off) + '"></i><i class="mk" style="left:' + f(X.P.drop) + '"></i>' + (r.k.dep >= X.P.drop ? '<i class="lo" style="left:' + f(r.k.dep) + '"></i>' : "") + '<i class="cu" style="left:' + f(off) + '"></i>' + (lab ? '<em class="a">고점</em><em class="b" style="left:' + f(X.P.drop) + '">−30%</em>' : "") + "</div>";
   }
   function plan(g) {
     var p = g.p, z = g.z, real = X.real(), own = X.mine().some(function (o) { return !o.done && o.s === g.s; });
@@ -38,7 +38,7 @@
     h += '<section class="card"><small>' + (T.live ? "지금 1등" : X.nite(T.d) + " 마지막 1등") + '</small><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big">' + (firm ? X.esc(B.one) : "없음") + "</span>" + (firm ? '<span class="s">' + X.left(Math.max(1, B.held) * 6e4) + "째 · 2등과 " + Math.round(B.gap * 100) + "%p 차이</span>" : "") + '</div><div style="display:flex;gap:4px;margin:12px 0 8px" aria-hidden="true">';
     for (i = 1; i < 4; i++) h += '<i style="flex:1;height:8px;border-radius:4px;background:' + (firm >= i ? "var(--gold)" : "var(--box)") + '"></i>';
     h += "</div><b>" + FIRM[firm] + '</b><p class="sub" style="margin-top:2px">' + ["+30%를 넘긴 종목이 아직 없어요.", E.hm(E.at(T.d, E.LEAD.firm)) + "이 지나야 등수가 잘 안 바뀌어요.", "2등과 " + Math.round(E.LEAD.gap * 100) + "%p 넘게 벌어지면 굳은 1등이에요.", "등수는 이어져도 값은 자주 내려와요. 바로 사지 말고 30% 눌림을 기다려요."][firm] + "</p></section>";
-    h += "<section><h2>대장판 <small>" + (X.kis() ? "한투 순위 + 레이더" : "레이더에 뜬 종목 안에서") + "</small></h2>" + (rows.length ? '<p class="sub" style="margin-bottom:10px">흰 점이 고점에서 내려온 만큼이에요. <b class="g">금색</b>을 지나 <b class="e">바닥</b>을 지키면 살 자리를 봐요.</p>' + rows.map(row).join("") : '<div class="card s">' + (T.z.k === "day" || T.z.k === "off" ? "본장이 열리면 여기에 순위가 떠요." : S.rhAt || X.demo.on ? "아직 크게 오른 종목이 없어요." : "1분 시세를 받는 중이에요.") + "</div>") + "</section>";
+    h += "<section><h2>대장판 <small>" + (X.kis() ? "한투 순위 + 레이더" : "레이더에 뜬 종목 안에서") + "</small></h2>" + (rows.length ? '<p class="sub" style="margin-bottom:10px">흰 점은 지금 값이에요. 고점에서 내려올수록 오른쪽으로 가요. <b class="g">금색(−30%)</b>을 넘으면 가장 낮았던 곳에 <b class="e">초록선</b>이 생겨요. 거기서 버티고 다시 오르면 살 자리를 봐요.</p>' + rows.map(row).join("") : '<div class="card s">' + (T.z.k === "day" || T.z.k === "off" ? "본장이 열리면 여기에 순위가 떠요." : S.rhAt || X.demo.on ? "아직 크게 오른 종목이 없어요." : "1분 시세를 받는 중이에요.") + "</div>") + "</section>";
     if (rest.length) h += "<section><h2>레이더에 뜬 다른 종목</h2>" + rest.map(plain).join("") + "</section>"; return h;
   }
   function vSig() {
