@@ -121,7 +121,9 @@
     var ov = $("#bxs"); if (ov) ov.remove();
     var nb = document.querySelector('nav button[data-v="alert"]'); if (nb) nb.click();
     var sel = document.getElementById("xsortSel"); if (sel && !/^o:/.test(sel.value) && sel.value !== "t:all") { sel.value = "t:all"; sel.dispatchEvent(new Event("change")); }
-    (function go(n) { var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r) { if (n < 20) return setTimeout(function () { go(n + 1); }, 200); analyze(s); return; }
+    (function go(n) { var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r) { var D = window.__xD, no = D && D.items && !D.items.some(function (x) { return x.s === s; });   /* 버터 12/22 19:10: 알림이 없던 종목은 메인에 칸을 만들어 감 (index.html의 __xGuest). 그것도 안 되면 전처럼 지표 */
+        if (window.__xGuest && (no && n > 0 || n >= 20) && window.__xGuest(s)) return setTimeout(function () { go(20); }, 50);
+        if (n < 20) return setTimeout(function () { go(n + 1); }, 200); analyze(s); return; }
       if (!r.querySelector(".det")) r.click();
       setTimeout(function () { var r2 = document.querySelector('.row[data-s="' + s + '"]'), h = document.querySelector("header"); if (r2) window.scrollTo({ top: r2.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8, behavior: "smooth" }); }, 350); })(0);
   }
@@ -239,7 +241,10 @@
   /* 17:31 "봉을 못 받았어요": 앱 안 코드 여러 개가 window.__xr 을 덮어써서 내 응답이 버려졌을 수 있음
      → __xr 자리를 붙잡아 두고(누가 새로 넣어도 감쌈) bx로 시작하는 응답만 내가 받음 · 실패하면 이유를 화면에 */
   (function () { var inner = window.__xr;
-    function wrap(id, txt) { if (typeof id === "string" && XQ[id]) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = typeof txt === "string" ? (txt ? JSON.parse(txt) : null) : txt; } catch (e) { XERR = "응답 형식 다름: " + String(txt).slice(0, 60); } if (!d && !XERR) XERR = "빈 응답"; f(d); } return; } if (typeof inner === "function") return inner.apply(this, arguments); }
+    function wrap(id, txt) { if (typeof id === "string" && XQ[id]) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = typeof txt === "string" ? (txt ? JSON.parse(txt) : null) : txt; } catch (e) { XERR = "응답 형식 다름: " + String(txt).slice(0, 60); } if (!d && !XERR) XERR = "빈 응답"; f(d); } return; }
+      /* 로빈후드에 없는 종목을 메인에 펼치면 답에 빈 칸(null)이 섞이고, 앱 안 코드가 거기서 멈춰 다른 종목 값까지 안 바뀜 → 빈 칸만 빼고 넘김 (펼친 동안만) */
+      if (window.__xGuestOn && window.__xGuestOn() && typeof txt === "string" && /"results":\s*\[/.test(txt) && /[\[,]\s*null\s*[,\]]/.test(txt)) try { var o = JSON.parse(txt); o.results = o.results.filter(Boolean); txt = JSON.stringify(o); return inner && inner.call(this, id, txt); } catch (e) { if (o) throw e; }
+      if (typeof inner === "function") return inner.apply(this, arguments); }
     try { Object.defineProperty(window, "__xr", { configurable: true, get: function () { return wrap; }, set: function (v) { if (v !== wrap) inner = v; } }); } catch (e) { window.__xr = wrap; } })();
   function xrq(u, cb) {
     XERR = ""; if (!(window.XRN && XRN.req)) { XERR = "앱 통로(XRN.req) 없음"; cb(null); return; }
