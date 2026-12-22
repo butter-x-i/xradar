@@ -5,14 +5,23 @@
 
   /* 지금 할 일은 늘 하나만. 위에 있는 것이 먼저 */
   function todo() {
-    var n = X.now(), z = T.z, h = T.next, b = X.bot(), g = T.sig.filter(function (s) { return !s.why; })[0];
+    var n = X.now(), z = T.z, h = T.next, b = X.bot(), c = T.top[0], hot = c && c.own && c.u >= 80;
+    if (hot) return tell(c);                                                                                             // 내 것을 팔 때는 무엇보다 먼저. 사는 말은 봇이 살아 있을 때만
     if (S.live && !X.demo.on && b[0] === "bad") return { h: "봇 폰을 봐 주세요", p: "봇이 보내는 자료가 끊겼어요. 마지막 자료는 " + (S.upd ? X.ago(n - S.upd) : "없음") + "이에요.", b: ["연결 상태 보기", "link"] };
     if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 사는 시간은 " + X.day(h.from) + " " + E.hm(h.from) + "부터예요." };
     if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤은 끝났어요", p: "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
-    if (g) return { h: g.s + ", 지금 살 자리예요", p: "크게 오른 뒤 눌렸다가 바닥을 지키고 돌아섰어요. " + (g.r.play ? "가상 자동매매는 방금 스스로 샀어요. " : "") + g.left + "분 안이 아니면 쫓지 않아요.", b: ["주문 계획 보기", "trade", "sig"], hot: 1 };
+    if (c) return tell(c);
     if (n < h.from) return { h: "사는 시간까지 " + X.left(h.from - n), p: E.hm(h.from) + "부터 " + E.hm(h.to) + "까지만 사요. " + (z.k === "reg" ? "지금은 대장이 누구인지 지켜보는 때예요." : "그 전에는 할 일이 없어요. 쉬어도 돼요."), b: z.k === "day" ? null : ["대장판 보기", "trade", "all"] };
     if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "살 자리를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
     return { h: T.on.length ? "이제 팔 때만 기다려요" : "오늘 밤 사는 시간은 끝났어요", p: T.on.length ? "새로 사지 않아요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
+  }
+
+  /* 튜터의 말 → 첫 칸 */
+  function tell(c) { return { h: c.s + ", " + c.a, p: c.b, c: c, b: c.k === "buy" ? ["주문 계획 보기", "trade", "sig"] : ["차트와 타점 보기", "trade", "all"], hot: c.u >= 80 }; }
+  function more(c) {
+    var L = T.top.filter(function (x) { return x !== c; }).slice(0, 4);
+    return (c.nx ? '<p class="nx"><b>다음</b> ' + X.esc(c.nx) + "</p>" : "") + (c.why.length ? '<details id="why"><summary>왜요?</summary><ul>' + c.why.map(function (w) { return "<li>" + X.esc(w) + "</li>"; }).join("") + "</ul></details>" : "") +
+      (L.length ? '<div class="says">' + L.map(function (x) { return '<button data-a="say" data-s="' + X.esc(x.s) + '"><b>' + X.esc(x.s + ", " + x.a) + "</b><span>" + X.esc(X.whose(x) + " · " + x.b) + "</span></button>"; }).join("") + "</div>" : "");
   }
 
   /* 하루 띠: 데이장부터 애프터까지. 금색 = 사는 시간 */
@@ -39,14 +48,14 @@
     return '<ol class="lad">' + st.map(function (s, i) { return '<li class="' + s[2] + '"><i>' + (s[2] === "ok" ? "✓" : i + 1) + "</i><div><b>" + s[0] + "</b><span class='sub'>" + s[1] + "</span></div></li>"; }).join("") + "</ol>";
   }
 
-  X.act.todo = function (a) { if (a.dataset.f) X.tab = a.dataset.f; X.go(a.dataset.to); };
+  X.act.todo = function (a) { if (a.dataset.s) X.open = a.dataset.s; if (a.dataset.f) X.tab = a.dataset.f; X.go(a.dataset.to); };
   X.act.msell = function (a) { X.sell(a.dataset.id); };
 
   X.room({
     id: "today", name: "오늘", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     draw: function () {
       var t = todo(), lost = Math.max(0, -(T.real + Math.min(0, T.run))), lim = X.P.night, sk = T.book.filter(function (x) { return x.skip; }), mine = X.mine().filter(function (o) { return !o.done; }), h = "";
-      h += '<section class="hero"><h1>' + X.esc(t.h) + "</h1><p>" + X.esc(t.p) + "</p>" + (t.b ? '<button class="go' + (t.hot ? "" : " b") + '" data-a="todo" data-to="' + t.b[1] + '"' + (t.b[2] ? ' data-f="' + t.b[2] + '"' : "") + ">" + t.b[0] + "</button>" : "") + strip() + "</section>";
+      h += '<section class="hero">' + (t.c ? '<small class="who">' + X.whose(t.c) + "</small>" : "") + "<h1>" + X.esc(t.h) + "</h1><p>" + X.esc(t.p) + "</p>" + (t.c ? more(t.c) : "") + (t.b ? '<button class="go' + (t.hot ? "" : " b") + '" data-a="todo" data-to="' + t.b[1] + '"' + (t.b[2] ? ' data-f="' + t.b[2] + '"' : "") + (t.c ? ' data-s="' + X.esc(t.c.s) + '"' : "") + ">" + t.b[0] + "</button>" : "") + strip() + "</section>";
       h += "<section><h2>" + (T.live ? "오늘 밤" : "지난밤") + " 가상 자동매매 <small>" + X.nite(T.d) + '</small></h2><div class="card"><div class="two"><div><small>끝난 것 ' + T.end.length + '건</small><div class="big ' + X.cls(T.real) + '">' + X.won(T.real) + "</div></div><div><small>들고 있는 것 " + T.on.length + '종목</small><div class="big ' + X.cls(T.run) + '">' + X.won(T.run) + "</div></div></div>" +
         '<div class="gauge"><i style="width:' + Math.min(100, lost / lim * 100).toFixed(0) + '%"></i></div><p class="sub">하룻밤에 ' + X.num(lim) + "원까지만 잃어요. 지금 " + X.num(lost) + "원 썼어요." + (sk.length ? " 한도 때문에 " + sk.map(function (x) { return X.esc(x.s); }).join(", ") + "는 건너뛰었어요." : "") + "</p>" + (T.live ? '<p class="sub m" style="margin-top:4px">' + (T.bot ? "봇이 밤새 지켜보며 적은 장부예요. 앱을 꺼도 이어져요." : "앱이 1분 시세로 계산한 장부예요. 앱을 켤 때마다 처음부터 다시 맞춰요.") + "</p>" : "") + "</div>";
       h += T.on.map(function (x) { return X.pos(x); }).join("") + T.end.map(function (x) { return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b>' + X.esc(x.s) + '</b><span class="sub">' + X.mt(x.m) + " → " + X.mt(x.m2) + " " + { sl: "손절", tp: "2차까지 익절", time: "시간 끝" }[x.why] + '</span><b class="' + X.cls(x.won) + '" style="margin-left:auto">' + X.won(x.won) + "</b></div></div>"; }).join("") + "</section>";

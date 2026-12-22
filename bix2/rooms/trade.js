@@ -21,7 +21,7 @@
   function steps(k) { return '<ol class="steps">' + ["+30% 찍음", "30% 눌림", "바닥 지킴", "돌아섬"].map(function (t, i) { return '<li class="' + (k.step > i ? "ok" : "") + '">' + t + "</li>"; }).join("") + "</ol>"; }
   function detail(r) {
     var g = T.sig.filter(function (x) { return x.s === r.s; })[0], u = kakao(r.s), t = r.play, b = r.k.block.filter(function (x) { return X.WHY[x]; });
-    return '<div class="det">' + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트"></svg>' + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 살 때가 아니에요." : b.length ? b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 살 자리예요.") + "</p>") + (u ? '<a class="go b" style="margin-top:8px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + "</div>";
+    return '<div class="det">' + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트와 타점"></svg>' + X.callist(r) + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 살 때가 아니에요." : b.length ? b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 살 자리예요.") + "</p>") + (u ? '<a class="go b" style="margin-top:8px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + "</div>";
   }
   function row(r, i) {
     var w = X.word(r), hot = T.sig.some(function (g) { return g.s === r.s && !g.why; }), on = X.open === r.s, it = r.it || item(r.s);
@@ -42,7 +42,7 @@
     if (rest.length) h += "<section><h2>레이더에 뜬 다른 종목</h2>" + rest.map(plain).join("") + "</section>"; return h;
   }
   function vSig() {
-    var h = T.sig.map(function (g) { return '<section class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(g.s) + "</b>" + (g.r.led ? '<span class="tag">대장</span>' : "") + '<span class="tag ' + (g.why ? "w" : "g") + '" style="margin-left:auto">' + (g.why ? "사지 않아요" : g.left + "분 남음") + '</span></div><svg class="ch" data-ch="' + X.esc(g.s) + '" role="img" aria-label="' + X.esc(g.s) + ' 차트"></svg>' + plan(g) + "</section>"; }).join("");
+    var h = T.sig.map(function (g) { return '<section class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(g.s) + "</b>" + (g.r.led ? '<span class="tag">대장</span>' : "") + '<span class="tag ' + (g.why ? "w" : "g") + '" style="margin-left:auto">' + (g.why ? "사지 않아요" : g.left + "분 남음") + '</span></div><svg class="ch" data-ch="' + X.esc(g.s) + '" role="img" aria-label="' + X.esc(g.s) + ' 차트와 타점"></svg>' + X.callist(g.r) + plan(g) + "</section>"; }).join("");
     var near = T.rows.filter(function (r) { return r.k.step >= 1 && !r.play && !r.k.block.some(function (b) { return b !== "early"; }); }).sort(function (a, b) { return b.k.step - a.k.step || b.k.dep - a.k.dep; }).slice(0, 5);
     if (!h) h = '<section class="card"><h3>지금은 살 자리가 없어요</h3><p class="s" style="margin-top:6px">사는 시간은 ' + E.hm(T.next.from) + "~" + E.hm(T.next.to) + "이에요. 하룻밤에 한두 번이면 충분해요.</p></section>";
     return h + "<section><h2>가까운 후보</h2>" + (near.length ? near.map(row).join("") : '<div class="card s">조건에 가까운 종목이 없어요.</div>') + "</section>";

@@ -29,7 +29,8 @@
      k: ready 준비 · buy 사기 · half 절반 팔기 · all 다 팔기 · stop 손절 · time 정리 · me 직접 팔기 · skip 건너뜀 */
   function calls(R, t, own) {
     var o = [], half = false, one = t && t.q === 1;
-    function add(c) { c.name = c.k === "all" && c.half ? "나머지 팔기" : NAME[c.k]; if (own) c.own = 1; o.push(c); }
+    function add(c) { c.at = c.k === "buy" ? t.m : c.k === "ready" || c.k === "skip" ? c.m + 1 : c.m;          // at = 화면에 적을 시각. 준비와 건너뜀은 봉이 끝나야 알 수 있어 1분 뒤
+      c.name = c.k === "all" && c.half ? "나머지 팔기" : NAME[c.k]; if (own) c.own = 1; o.push(c); }
     R.forEach(function (r) { if (!t || r.m <= t.sig) add({ k: "ready", m: r.m, px: r.px, H: r.H, off: 1 - r.L / r.H }); });
     if (!t) return o;
     if (t.skip) { add({ k: "skip", m: t.sig, px: t.e, why: t.skip }); return o; }
@@ -62,8 +63,8 @@
 
   function buy(x) {
     var g = x.g, r = x.r, H = g.r && g.r.play ? g.r.play.H : r.sig ? r.sig.H : r.st.H, L = g.r.now.L, m0 = g.r.now.m, lm = m0, i, lim = g.r.now.lim;
-    for (i = 0; i < r.A.length && r.A[i][0] <= m0; i++) if (r.A[i][3] === L) lm = r.A[i][0];
-    return mk(x, 85, "buy", "지금 사요", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), px(lim) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요", [
+    /* 1.01: core.js의 ready()가 실제로 막는 값과 같게 */ for (i = 0; i < r.A.length && r.A[i][0] <= m0; i++) if (r.A[i][3] === L) lm = r.A[i][0];
+    return mk(x, 85, "buy", "지금 사요", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), px(lim * 1.01) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요", [
       "오늘 " + pct(H / r.pc - 1) + "까지 올랐던 종목이에요", "고점 " + px(H) + "에서 " + pc(1 - L / H) + " 내려왔어요", "바닥 " + px(L) + "를 " + Math.max(1, m0 - lm) + "분 지켰어요", "방금 오르는 1분봉이 앞 봉의 꼭대기를 넘었어요",
       "사면 " + px(g.p.tp1) + "에서 절반, " + px(g.p.tp2) + "에서 나머지를 팔아요. 틀리면 약 " + num(g.z.risk) + "원 잃어요"], m0);
   }

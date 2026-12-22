@@ -43,7 +43,7 @@ const pins = { "bx:pinh": JSON.stringify(HASH), "bx:pins": JSON.stringify(SALT) 
 
 const TEST = {
   async "살 자리와 알림 눌러 열기"() {
-    const p = await open("2026-12-22 00:56"), h = await txt(p, "h1"); ok("연습 자료가 아님", await p.locator("#demo").isHidden()); ok("오늘 방 첫 줄이 살 자리", /KIMC, 지금 살 자리예요/.test(h), h);
+    const p = await open("2026-12-22 00:56"), h = await txt(p, "h1"); ok("연습 자료가 아님", await p.locator("#demo").isHidden()); ok("오늘 방 첫 줄이 살 자리", /KIMC, 지금 사요/.test(h), h);
     const t = await T(p); ok("레이더에 없는 종목도 한투 순위로 대장판에 있음", (await p.evaluate(() => BX.T.rows.map(r => r.s))).includes("MAND")); ok("1등과 굳기", t.one === "KIMC" && t.firm === 3, t);
     /* MainActivity.jump()가 넣는 스크립트와 같은 순서 */
     await p.evaluate(() => { var s = "GIMB", nav = document.querySelector('nav button[data-v="alert"]'); if (nav && !nav.classList.contains("on")) nav.click(); var t = document.querySelector('button[data-t="all"]'); if (t && !t.classList.contains("on")) t.click(); var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r.querySelector(".det")) r.click(); setTimeout(function () { var r2 = document.querySelector('.row[data-s="' + s + '"]'), a = r2.querySelector(".det a"), u = a && a.getAttribute("href"); if (u && /^https:/.test(u)) XRN.kakao2(s, u); }, 400); });
@@ -100,6 +100,23 @@ const TEST = {
     const own = await open("2026-12-22 01:20"), a = await T(own); await own.context().close(); for (const [n, o] of [["봇 기록이 20분 넘게 안 오면", { t: 1 }], ["밤 중간에 켰으면", { since: 640 }], ["꺼져 있으면", { mode: "off" }], ["모양이 망가졌으면", { on: [tr(x, 1), null, { s: "AAA" }], end: [tr("KIMC", 655, { e: "1" })], d: "2026-12-20" }]]) { const q = await open("2026-12-22 01:20", { hb: hb(o) }), b = await T(q); ok(n + " 앱이 계산한 장부로", JSON.stringify(b.book) === JSON.stringify(a.book) && a.book.length > 0 && !q.errs.length && !(await q.evaluate(() => window.HACK)), [a.book, b.book, q.errs]); await q.context().close(); }
     const w = await open("2026-12-22 06:10", { hb: hb({ d: "", on: [], end: [], nights: { "2026-12-21": Object.assign({}, old, { trades: [tr("GIMB", 620, { why: "sl", won: -950 })] }) } }) }); ok("아침 채점도 봇 기록이 먼저", (await w.evaluate(() => BX.get("nights", {})["2026-12-21"])).trades[0].won === -950); await w.context().close();
   },
+  async "튜터 첫 칸과 한 줄"() {
+    const p = await open("2026-12-22 00:56"), h = await txt(p, ".hero"); ok("튜터: 얼마에 몇 주, 손절까지 말함", /\$1\.\d+에 \d+주 · 손절 \$1\./.test(h) && /다음/.test(h), h); ok("오늘 방에서는 머리 아래 줄이 없음", await p.locator("#say").isHidden());
+    await p.click("#why summary"); ok("왜요?를 누르면 까닭이 나옴", /내려왔어요/.test(await txt(p, "#why"))); await p.clock.runFor(35e3); ok("다시 그려도 까닭이 열려 있음", await p.evaluate(() => document.getElementById("why").open));
+    await p.click("nav button[data-room=book]"); ok("다른 방에서는 한 줄", /KIMC, 지금 사요/.test(await txt(p, "#say")), await txt(p, "#say")); await p.click("#say"); ok("한 줄을 누르면 그 종목 차트로", await p.locator('nav button[data-room=trade].on').count() === 1 && await p.locator('.row[data-s="KIMC"] svg.ch').count() === 1);
+    await p.click("nav button[data-room=today]"); await p.click('[data-a="todo"]'); await p.click('[data-a="paper"]'); await p.click("nav button[data-room=today]"); ok("사고 나면 내 것을 들고 있다고 말함", /내 가상 매매/.test(await txt(p, ".hero")) && /KIMC, 들고 있어요/.test(await txt(p, "h1")), await txt(p, ".hero"));
+    ok("소리나 주문은 저절로 안 나감", !p.tg.length && !(await p.evaluate(() => CALLS)).some(c => !/^(req|kisRank)$/.test(c[0])), await p.evaluate(() => CALLS.map(c => c[0]))); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
+  },
+  async "타점과 캔들"() {
+    const p = await open("2026-12-22 05:58", { hash: "#trade" }), C = await p.evaluate(() => { const o = {}; Object.keys(BX.T.by).forEach(s => o[s] = BX.T.by[s].calls.map(c => c.k)); return o; }); ok("밤 전체에서 사고 판 말이 다 있음", Object.values(C).flat().includes("buy") && Object.values(C).flat().includes("half") && Object.values(C).flat().includes("stop"), C);
+    for (const s of Object.keys(C).filter(s => C[s].length)) { await p.evaluate(s => { BX.open = s; BX.draw(); }, s); const n = await p.locator(`.row[data-s="${s}"] svg .mk`).count(), l = await p.locator(`.row[data-s="${s}"] .calls li`).count(), box = await p.evaluate(s => { const v = document.querySelector(`.row[data-s="${s}"] svg`), w = v.clientWidth, h = v.clientHeight, o = []; v.querySelectorAll("text").forEach(t => { const b = t.getBBox(); if (b.x < -1 || b.x + b.width > w + 1 || b.y < -3 || b.y + b.height > h + 3) o.push(t.textContent); }); return [v.querySelectorAll("rect").length, o]; }, s); ok(s + ": 말한 수만큼 차트와 목록에 찍힘", n === C[s].length && l === n && box[0] > 20 && !box[1].length, [n, l, C[s], box]); }
+    const g = await p.evaluate(() => BX.group([[600, 1, 3, 1, 2], [601, 2, 5, 2, 4], [602, 4, 4, .5, 1], [605, 1, 2, 1, 2]], 3)); ok("여러 분을 묶은 봉", JSON.stringify(g) === "[[600,1,5,0.5,1],[603,1,2,1,2]]", g); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
+  },
+  async "새 분이 되면 3초 뒤에 받기"() {
+    const p = await open("2026-12-22 00:50"); await p.clock.runFor(65e3); await p.waitForTimeout(150); const hist = () => p.evaluate(() => CALLS.filter(c => c[0] === "req" && /historicals/.test(c[1])).length); await p.clock.runFor((60 - (await p.evaluate(() => new Date().getSeconds())) + 1) * 1e3); await p.waitForTimeout(100); const a = await hist(); await p.clock.runFor(3e3); await p.waitForTimeout(100); const b = await hist(); ok("1초에는 안 받고 4초 안에 받음", b > a, [a, b]);
+    const m = await p.evaluate(() => [BX.T.by.KIMC.lastM, BX.T.m]); ok("방금 끝난 봉까지 읽음", m[0] === m[1] - 1, m); await p.clock.runFor(5e4); await p.waitForTimeout(100); const c = await hist(); ok("같은 분에 되풀이해 받지 않음", c === b, [b, c]);
+    ok("만들다 만 봉은 안 담음", await p.evaluate(() => Object.values(BX.S.raw).every(o => Object.values(o.m).every(b => b.t + 6e4 <= Date.now())))); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
+  },
   async "앱 밖에서는 연습 자료"() {
     const p = await open("2026-12-22 15:00", { off: 1 }); ok("연습 자료라고 크게 씀", await p.locator("#demo").isVisible() && /지어낸 종목/.test(await txt(p, "#demo"))); await p.click("[data-a=play]"); for (let i = 0; i < 12; i++) { await p.clock.runFor(5000); } const h = await txt(p, "h1"); ok("밤을 끝까지 돌림", /오늘 밤은 끝났어요/.test(h), h); await p.click("nav button[data-room=trade]"); await p.click("button[data-t=form]"); await p.fill("#fs", "KIMCHI"); await p.fill("#fp", "1.5"); await p.fill("#ft", "1.3"); await p.click("#fg"); await p.waitForTimeout(60); ok("연습에서는 텔레그램을 안 엶", !p.tg.length && /연습이라 보내지 않았어요/.test(await txt(p, "#dlg")));
     const k = await p.evaluate(() => Object.keys(localStorage)); ok("폰에 기록을 안 남김", k.every(x => x === "bx2:room"), k); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
@@ -107,6 +124,6 @@ const TEST = {
 };
 http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css" }[path.extname(f)] || "text/plain" }); r.end(b); }); }).listen(0, async function () {
   port = this.address().port; br = await chromium.launch(); const only = process.argv[2], L = Object.keys(TEST).filter(k => !only || k.includes(only)), W = [];
-  for (let i = 0; i < 4; i++) W.push((async () => { while (L.length) { const k = L.shift(); try { const n = out.length; await TEST[k](); } catch (e) { ok(k + " · 시험이 멈춤", false, String(e.message).split("\n").slice(0, 3).join(" ")); } out.push("— " + k); } })()); await Promise.all(W);
+  for (let i = 0; i < 8; i++) W.push((async () => { while (L.length) { const k = L.shift(); try { const n = out.length; await TEST[k](); } catch (e) { ok(k + " · 시험이 멈춤", false, String(e.message).split("\n").slice(0, 3).join(" ")); } out.push("— " + k); } })()); await Promise.all(W);
   console.log(out.filter(x => !x.startsWith("—")).sort().join("\n")); console.log(bad ? `틀린 것 ${bad}개` : `모두 좋음 (${out.filter(x => !x.startsWith("—")).length}가지)`); await br.close(); this.close(); process.exit(bad ? 1 : 0);
 });

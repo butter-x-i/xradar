@@ -109,11 +109,11 @@
   }
   function bar(x) { return { t: Date.parse(x.begins_at), o: +x.open_price, h: +x.high_price, l: +x.low_price, c: +x.close_price, v: +x.volume || 0 }; }
   BX.bars = function (L, span) {
-    var jobs = [], n = 0; function one(part) {
+    var jobs = [], n = 0, t0 = Date.now(); function one(part) {                                                            // t0: 물어볼 때 아직 안 끝난 봉은 버림. 담아 두면 다음에 받기 전까지 만들다 만 봉을 끝난 봉으로 읽음
       return rh("historicals/?symbols=" + part.join(",") + "&interval=minute&span=" + span + "&bounds=24_7").then(function (d) {
         ((d && d.results) || []).forEach(function (r) {
           if (!r || !r.symbol) return; var o = S.raw[r.symbol] || (S.raw[r.symbol] = { m: {}, pc: 0, day: 0 }); if (+r.previous_close_price > 0) o.pc = +r.previous_close_price;
-          (r.historicals || []).forEach(function (x) { if (x.interpolated) return; var b = bar(x); if (b.c > 0) { o.m[b.t] = b; n++; } }); if (span === "day") o.day = Date.now();
+          (r.historicals || []).forEach(function (x) { if (x.interpolated) return; var b = bar(x); if (b.c > 0 && b.t + 6e4 <= t0) { o.m[b.t] = b; n++; } }); if (span === "day") o.day = Date.now();
         });
       });
     }
@@ -167,8 +167,15 @@
     /* 살 자리: 몇 분 안에 나온 신호만 */
     N.R.forEach(function (r) { r.now = r.play ? { m: r.play.sig, lim: r.play.lim, L: r.play.L } : r.sig; });                // 가상 장부가 산 신호가 있으면 그 신호, 없으면 마지막 신호
     T.sig = z.k !== "reg" ? [] : N.R.filter(function (r) { return r.now && T.m - r.now.m <= P.late; }).map(ready).sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.r.led ? 1 : 0) - (a.r.led ? 1 : 0); });
-    return T;
+    tutor(N.R); return T;
   };
+  /* 튜터: 종목마다 지금 할 말 하나와, 오늘 밤 한 말 모두(차트에 찍는 타점). 말의 내용은 tutor.js에 있음 */
+  function tutor(R) {
+    var B = {}, G = {}, M = {}; T.book.forEach(function (t) { B[t.s] = t; }); T.sig.forEach(function (g) { G[g.s] = g; }); BX.mine().forEach(function (o) { if (o.d === T.d) M[o.s] = o; });      // 같은 종목을 두 번 샀으면 나중 것
+    R.forEach(function (r) { r.calls = U.calls(r.ready, B[r.s] || null); r.mycalls = M[r.s] ? U.calls([], M[r.s], 1) : []; });
+    T.say = !T.live ? [] : U.top(R.map(function (r) { return U.say({ s: r.s, r: r, g: G[r.s], t: B[r.s], own: M[r.s], v: BX.live(r.s).l, m: T.m, h: T.h, d: T.d, P: BX.P }); }));
+    T.top = T.say.filter(function (c) { return c.u >= U.SHOW; });
+  }
   /* 신호 → 지금 값으로 다시 계산한 주문 계획. why가 있으면 사면 안 됨 */
   function ready(r) {
     var P = BX.P, g = r.now, v = BX.live(r.s), px = v.a > 0 ? v.a : r.last * (1 + P.cost.in), p = E.plan(px, g.L, P), z = E.size(px, p.stop, S.fx, P), sp = BX.spread(v), why = "";
@@ -207,7 +214,7 @@
   BX.buy = function (o) {                                                                                              // {s, px, stop, tp1, tp2}
     var z = E.size(o.px, o.stop, S.fx, BX.P), L = BX.get("mine", []), e = E.et(BX.now()); if (z.q < 1) { BX.toast("한 건 한도로 1주도 못 사요"); return false; }
     if (L.some(function (x) { return !x.done && x.s === o.s; })) { BX.toast("이미 가상으로 들고 있어요"); return false; }
-    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: e.m, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk) }); BX.set("mine", L.slice(-300)); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
+    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: e.m, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk) }); BX.set("mine", L.slice(-300)); BX.think(); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
   };
   BX.mine = function () {
     var L = BX.get("mine", []), ch = false; L.forEach(function (o) {
@@ -217,7 +224,7 @@
   };
   BX.sell = function (id) {
     var L = BX.mine(), o = L.filter(function (x) { return x.id === id && !x.done; })[0]; if (!o) return; var v = BX.live(o.s), px = v.b > 0 ? v.b : v.l * (1 - BX.P.cost.out); if (!(px > 0)) return BX.toast("지금 값을 못 받았어요");
-    o.legs = (o.legs || []).concat([[px, E.et(BX.now()).m, "me"]]); o.won = Math.round(E.pay({ e: o.e, legs: o.legs }, o.q, S.fx, BX.P)); o.done = 1; o.why = "me"; o.m2 = E.et(BX.now()).m; BX.set("mine", L); BX.toast(o.s + " 가상으로 팔았어요 " + BX.won(o.won)); BX.draw();
+    o.legs = (o.legs || []).concat([[px, E.et(BX.now()).m, "me"]]); o.won = Math.round(E.pay({ e: o.e, legs: o.legs }, o.q, S.fx, BX.P)); o.done = 1; o.why = "me"; o.m2 = E.et(BX.now()).m; BX.set("mine", L); BX.think(); BX.toast(o.s + " 가상으로 팔았어요 " + BX.won(o.won)); BX.draw();
   };
 
   /* ── 주문 문장 ── 지금 앱(sa.js)과 같은 모양 */
@@ -277,9 +284,16 @@
     }
     $$("svg[data-ch]").forEach(BX.chart); head();
   };
+  BX.whose = function (c) { return c.own ? "내 가상 매매" : /^(hold|soon|half|all|stop|time|done)$/.test(c.k) ? "가상 자동매매" : "튜터"; };
+  /* 오늘 방이 아닌 곳에서는 머리 아래 한 줄로 가장 급한 말만 */
+  function line() {
+    var n = $("#say"), c = T.top && T.top[0], hide = !c || BX.at === "today", h; n.hidden = hide; if (hide) return;
+    h = "<b>" + BX.esc(c.s + ", " + c.a) + "</b><span>" + BX.esc(BX.whose(c) + " · " + c.b) + "</span>"; if (n.innerHTML !== h) n.innerHTML = h; n.className = c.u >= 80 ? "hot" : ""; n.dataset.s = c.s;
+  }
+  BX.act.say = function (a) { BX.open = a.dataset.s; BX.tab = "all"; BX.go("trade"); var r = $('.row[data-s="' + a.dataset.s + '"]'); if (r) r.scrollIntoView({ block: "center" }); };
   BX.bot = function () { if (!S.upd) return ["bad", "봇 자료 없음"]; var a = BX.now() - S.upd; return a < 18e4 ? ["ok", "봇 " + BX.ago(a)] : a < 12e5 ? ["wait", "봇 자료 " + BX.ago(a)] : ["bad", "봇 자료가 " + BX.ago(a) + " 것"]; };
   function head() {
-    var z = T.z || E.zone(BX.now()), b = BX.bot(), n = $("#demo"); $("header .st").innerHTML = '<i class="dot ' + b[0] + '"></i>' + BX.esc(b[1]) + " · " + z.name; n.hidden = !demo();
+    line(); var z = T.z || E.zone(BX.now()), b = BX.bot(), n = $("#demo"); $("header .st").innerHTML = '<i class="dot ' + b[0] + '"></i>' + BX.esc(b[1]) + " · " + z.name; n.hidden = !demo();
     if (demo()) { $("span", n).textContent = "연습 자료 · " + E.hm(BX.now()) + " · 지어낸 종목이에요"; $("[data-a=play]", n).textContent = BX.demo.speed ? "멈춤" : BX.demo.t >= BX.demo.end ? "처음부터" : "빨리 돌리기"; $("[data-a=undemo]", n).hidden = !S.live; }
     $$("nav button[data-room]").forEach(function (x) { var on = x.dataset.room === BX.at; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     var t = $("nav button[data-room=trade]"), g = T.sig.some(function (s) { return !s.why; }), i = t && $(".bdg", t); if (t && g && !i) t.insertAdjacentHTML("beforeend", '<i class="bdg"></i>'); else if (i && !g) i.remove();
@@ -288,29 +302,61 @@
   BX.act.go = function (a) { BX.go(a.dataset.to); };
   BX.act.stopall = function () { BX.dlg("<h2>모두 멈출까요?</h2><p class='s'>아이·엑스 자동매매와 반자동을 한 번에 끄는 문장 <b>끔</b>을 보내요. 이미 산 종목은 팔리지 않고, 반자동으로 산 것은 봇이 손절·익절을 계속 지켜봐요.</p>", [["멈추기 문장 보내기", true, "stop"], ["그만두기", false, "b"]]).then(function (y) { if (y) BX.order({ kind: "stop" }); }); };
 
-  /* ── 차트 ── <svg data-ch="종목">: 고점·−30%·바닥·손절·익절 선, 산 곳과 판 곳 */
+  /* ── 차트 ── <svg data-ch="종목">: 1분봉 캔들, 고점·−30%·바닥·손절·익절 선, 튜터가 말한 타점 모두
+     세모(위)와 노랑 = 준비·사기, 세모(아래) = 팔기. 동그라미는 정말로(가상) 사고판 값. 봉이 많으면 몇 분씩 묶어 그림 */
+  var SIDE = { ready: 1, buy: 1, skip: 1 }, INK = { ready: "#34D399", buy: "#F5C451", skip: "#8C9BB4", half: "#FF8E90", all: "#FF8E90", stop: "#8DB8FF", time: "#fff", me: "#fff" };
+  var SHORT = { ready: "준비", buy: "사기", skip: "건너뜀", half: "절반", all: "다 팔기", stop: "손절", time: "정리", me: "직접" };
+  BX.group = function (A, n) {                                                                                         // 1분봉을 n분씩 묶음
+    if (n < 2) return A; var o = [], z = null; A.forEach(function (b) { var m = Math.floor(b[0] / n) * n; if (!z || z[0] !== m) o.push(z = [m, b[1], b[2], b[3], b[4]]); else { z[2] = Math.max(z[2], b[2]); z[3] = Math.min(z[3], b[3]); z[4] = b[4]; } }); return o;
+  };
+  BX.marks = function (r) { return (r.calls || []).concat(r.mycalls || []).sort(function (a, b) { return a.at - b.at; }); };
   BX.chart = function (el) {
-    var r = el.dataset.lab ? BX.lab && BX.lab.r : T.by[el.dataset.ch]; if (!r || !r.A.length) return; var W = el.clientWidth || 340, H = el.clientHeight || 190, t = r.play, top = r.st.H, a0 = Math.max(0, r.A.length - 120), pr = 50, g = "", i;
+    var r = el.dataset.lab ? BX.lab && BX.lab.r : T.by[el.dataset.ch]; if (!r || !r.A.length) return; var W = el.clientWidth || 340, H = el.clientHeight || 250, t = r.play, top = r.st.H, M = BX.marks(r), a0 = Math.max(0, r.A.length - 120), pr = 50, g = "", i;
     r.A.some(function (b, i) { if (b[2] === top) { a0 = Math.min(a0, Math.max(0, i - 80)); return true; } return false; });
-    var A = r.A.slice(a0), m0 = A[0][0], m1 = Math.max(A[A.length - 1][0], m0 + 30), ys = []; A.forEach(function (b) { ys.push(b[2], b[3]); }); if (t) ys.push(t.stop); var lo = Math.min.apply(0, ys), hi = Math.max.apply(0, ys); if (t && t.tp2 < hi * 1.25) hi = Math.max(hi, t.tp2); else if (t && t.tp1 < hi * 1.25) hi = Math.max(hi, t.tp1);
-    function x(m) { return 2 + (m - m0) / (m1 - m0) * (W - pr - 6); } function y(v) { return 12 + (hi - v) / (hi - lo || 1) * (H - 38); }
-    var lab = []; function ln(v, c, n) { if (v < lo * .999 || v > hi * 1.001) return; var yy = y(v); g += '<line x1="0" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + c + '" stroke-dasharray="3 4"/>'; lab.push([yy, c, n]); }
+    if (M.length) r.A.some(function (b, i) { if (b[0] >= M[0].m) { a0 = Math.min(a0, Math.max(0, i - 15)); return true; } return false; });                                    // 첫 타점이 화면 밖에 있으면 그만큼 앞에서부터
+    var A = r.A.slice(a0), m0 = A[0][0], m1 = Math.max(A[A.length - 1][0] + 1, m0 + 30), n = [1, 2, 3, 5, 10, 15].filter(function (k) { return (W - pr - 6) / ((m1 - m0) / k) >= 3.4; })[0] || 15, C = BX.group(A, n), ys = []; m0 = C[0][0]; m1 = Math.max(m1, C[C.length - 1][0] + n);
+    C.forEach(function (b) { ys.push(b[2], b[3]); }); M.forEach(function (c) { ys.push(c.px); }); if (t) ys.push(t.stop); var lo = Math.min.apply(0, ys), hi = Math.max.apply(0, ys); if (t && t.tp2 < hi * 1.25) hi = Math.max(hi, t.tp2); else if (t && t.tp1 < hi * 1.25) hi = Math.max(hi, t.tp1);
+    var T0 = 34, B0 = H - 54; function x(m) { return 2 + (m - m0) / (m1 - m0) * (W - pr - 6); } function y(v) { return T0 + (hi - v) / (hi - lo || 1) * (B0 - T0); }
+    var lab = []; function ln(v, c, n) { if (v < lo * .999 || v > hi * 1.001) return; var yy = y(v); g += '<line x1="0" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + c + '" stroke-dasharray="3 4" opacity=".7"/>'; lab.push([yy, c, n]); }
     ln(top, "#8C9BB4", "고점"); if (t) { ln(t.tp2, "#FF5F61", "2차"); ln(t.tp1, "#FF5F61", "1차"); ln(t.stop, "#66A0FF", "손절"); } else { ln(top * (1 - BX.P.drop), "#F5C451", "−30%"); if (r.k.dep > .33) ln(r.st.L, "#34D399", "바닥"); }
     lab.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (l, i) { if (i && l[0] - lab[i - 1][0] < 14) l[0] = lab[i - 1][0] + 14; g += '<text x="' + (W - pr + 5) + '" y="' + (l[0] + 4) + '" fill="' + l[1] + '">' + l[2] + "</text>"; });
-    g += '<polyline fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" points="' + A.map(function (b) { return x(b[0]).toFixed(1) + "," + y(b[4]).toFixed(1); }).join(" ") + '"/>';
-    if (t) { g += '<circle cx="' + x(t.m) + '" cy="' + y(t.e) + '" r="6" fill="#F5C451" stroke="#102038" stroke-width="2"/>'; t.legs.forEach(function (l, i) { if (t.open && i === t.legs.length - 1) return; g += '<circle cx="' + x(l[1]) + '" cy="' + y(Math.max(lo, Math.min(hi, l[0]))) + '" r="5" fill="' + (l[0] >= t.e ? "#FF5F61" : "#66A0FF") + '" stroke="#102038" stroke-width="2"/>'; }); }
+    var bw = Math.max(1.6, Math.min(9, (W - pr - 6) / ((m1 - m0) / n) * .68)); C.forEach(function (b) {
+      var c = b[4] >= b[1] ? "#FF5F61" : "#66A0FF", cx = x(b[0] + n / 2).toFixed(1), y1 = y(Math.max(b[1], b[4])), y2 = y(Math.min(b[1], b[4]));
+      g += '<path d="M' + cx + " " + y(b[2]).toFixed(1) + "V" + y(b[3]).toFixed(1) + '" stroke="' + c + '"/><rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, y2 - y1).toFixed(1) + '" fill="' + c + '"/>';
+    });
+    /* 타점: 사는 쪽은 봉 아래, 파는 쪽은 봉 위에. 이름이 겹치면 한 칸씩 바깥으로 */
+    var put = { d: [], u: [] };
+    M.forEach(function (c) {
+      var dn = SIDE[c.k], cx = Math.max(4, Math.min(W - pr - 4, x(c.at))), name = (c.own ? "내 " : "") + (c.k === "all" && c.half ? "나머지" : SHORT[c.k]), w = name.length * 11.5 + 4, tx = Math.max(w / 2, Math.min(W - pr - w / 2, cx)), near = C.filter(function (b) { return Math.abs(b[0] + n / 2 - c.at) <= n; }), v = near.length ? dn ? Math.min.apply(0, near.map(function (b) { return b[3]; })) : Math.max.apply(0, near.map(function (b) { return b[2]; })) : c.px, ty = dn ? Math.min(H - 20, y(v) + 22) : Math.max(11, y(v) - 14), L = put[dn ? "d" : "u"], k = 0;
+      while (k++ < 8 && L.some(function (p) { return Math.abs(p[0] - tx) < (p[2] + w) / 2 && Math.abs(p[1] - ty) < 13; })) { ty += dn ? 13 : -13; if (dn ? ty > H - 20 : ty < 11) { ty = dn ? H - 20 : 11; tx = Math.max(w / 2, Math.min(W - pr - w / 2, tx + w * .6)); } } L.push([tx, ty, w]);
+      var a = y(v) + (dn ? 4 : -4), s = dn ? 6 : -6; g += '<path class="mk" data-k="' + c.k + '" d="M' + cx + " " + a + "l5 " + s + "h-10z\" fill=\"" + INK[c.k] + '"/><text x="' + tx + '" y="' + ty + '" fill="' + INK[c.k] + '" text-anchor="middle" font-weight="700" stroke="#102038" stroke-width="3" paint-order="stroke">' + name + "</text>";
+      if (c.k !== "ready" && c.k !== "skip") g += '<circle cx="' + cx + '" cy="' + y(c.px) + '" r="4" fill="' + INK[c.k] + '" stroke="#102038" stroke-width="1.5"/>';
+    });
     var st = m1 - m0 > 420 ? 120 : m1 - m0 > 150 ? 60 : 30; for (i = Math.ceil(m0 / st) * st; i <= m1; i += st) if (x(i) > 18 && x(i) < W - pr - 16) g += '<text x="' + x(i) + '" y="' + (H - 4) + '" fill="#8C9BB4" text-anchor="middle">' + BX.mt(i, r.d) + "</text>";
+    g += '<text x="' + (W - 2) + '" y="' + (H - 4) + '" fill="#8C9BB4" text-anchor="end">' + n + "분봉</text>";
     el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = g;
+  };
+  /* 차트 아래에 같은 타점을 글로 */
+  BX.callist = function (r) {
+    var M = BX.marks(r); if (!M.length) return ""; var why = { night: "하룻밤 손실 한도", open: "이미 두 종목", qty: "1주도 못 삼" };
+    return '<ol class="calls" aria-label="오늘 밤 타점">' + M.map(function (c) { return '<li><i style="background:' + INK[c.k] + '"></i><time>' + BX.mt(c.at, r.d) + "</time><b>" + (c.own ? "내 " : "") + c.name + "</b><span>" + BX.px(c.px) + "</span><em class='" + (c.g == null ? "" : BX.cls(c.g)) + "'>" + (c.g == null ? c.k === "skip" ? why[c.why] || "" : c.k === "buy" ? "손절 " + BX.px(c.stop) : c.off ? "고점 −" + Math.round(c.off * 100) + "%" : "" : BX.pct(c.g, 1)) + "</em></li>"; }).join("") + "</ol>";
   };
 
   /* ── 켜기 ── 10초마다 한 바퀴. 본장과 그 직전 90분은 자주, 나머지는 드물게 받음 */
-  var busy = false;
+  var busy = false, mAt = 0;
+  function free() { busy = false; }
+  /* 1초마다: 새 분이 되고 3초 뒤에 바로 1분봉을 받아 말함. 순위는 그 뒤에 받고, 새로 뜬 종목이 있으면 그것만 더 받음 */
+  function minute() {
+    if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" && z.end - n < 54e5) || k === mAt) return;
+    mAt = k; busy = true; S.lastPull = n;
+    BX.pull().then(again).then(BX.rank).then(function (ok) { var L = ok ? want().filter(function (s) { return !S.raw[s] || !S.raw[s].day; }) : []; return L.length ? BX.bars(L, "day").then(again) : 0; }).then(free, free);
+  }
   function again() { BX.think(); BX.draw(true); }
   function loop() {
     if (document.hidden || demo() || !S.live) return; var n = Date.now(), z = E.zone(n), act = z.k === "reg" || z.k === "pre" && z.end - n < 54e5; S.tick++;
     if (S.tick % 3 === 0) BX.radar().then(again);
-    if (!busy && n - S.lastPull > (act ? 55e3 : 6e5)) {                                                                    // 순위를 먼저 받아야 레이더에 없는 급등주도 같은 바퀴에 시세를 받음
-      busy = true; S.lastPull = n; (act || !S.rankAt ? BX.rank() : Promise.resolve()).then(BX.pull).then(function () { busy = false; again(); }, function () { busy = false; });
+    if (!busy && n - S.lastPull > (act ? 9e4 : 6e5)) {                                                                    // 순위를 먼저 받아야 레이더에 없는 급등주도 같은 바퀴에 시세를 받음
+      busy = true; S.lastPull = n; (act || !S.rankAt ? BX.rank() : Promise.resolve()).then(BX.pull).then(function () { free(); again(); }, free);
     }
     if (act) BX.quote(T.sig.map(function (s) { return s.s; }).concat(BX.open || [], T.on.map(function (t) { return t.s; }), BX.get("mine", []).filter(function (o) { return !o.done; }).map(function (o) { return o.s; }), T.rows.slice(0, 5).map(function (r) { return r.s; }))).then(again);
   }
@@ -320,7 +366,7 @@
     var h = location.hash.slice(1); BX.at = has(h) ? h : has(raw("bx2:room", "")) ? raw("bx2:room", "") : "today";
     return BX.radar().then(function (ok) {
       S.live = ok; if (!ok) BX.demo.start(); BX.think(); BX.draw(); var need = false; try { need = ok && BX.old("pinh", null) && sessionStorage.getItem("bxok") !== "1"; } catch (e) {} if (need) gate();
-      setInterval(loop, 1e4); setInterval(function () { if (!demo()) again(); }, 3e4); loop(); document.addEventListener("visibilitychange", function () { if (!document.hidden) { S.lastPull = 0; loop(); } }); addEventListener("resize", function () { $$("svg[data-ch]").forEach(BX.chart); }); return ok;
+      setInterval(loop, 1e4); setInterval(minute, 1e3); setInterval(function () { if (!demo()) again(); }, 3e4); loop(); document.addEventListener("visibilitychange", function () { if (!document.hidden) { S.lastPull = 0; loop(); } }); addEventListener("resize", function () { $$("svg[data-ch]").forEach(BX.chart); }); return ok;
     });
   };
   function gate() { document.body.classList.add("locked"); BX.pattern(null).then(function (ok) { if (!ok) return gate(); document.body.classList.remove("locked"); try { sessionStorage.setItem("bxok", "1"); } catch (e) {} }); }

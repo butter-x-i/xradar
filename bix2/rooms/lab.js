@@ -9,7 +9,7 @@
   }
   function result() {
     var L = X.lab, r = L.r; if (!r) return L.msg ? '<p class="s" style="margin-top:12px">' + X.esc(L.msg) + "</p>" : ""; var t = r.play, k = r.k, why = k.block.filter(function (b) { return b !== "late" && b !== "early"; }).map(function (b) { return X.WHY[b]; }), m = E.size(t ? t.e : 1, t ? t.stop : .5, S.fx, X.P);
-    return '<div style="margin-top:14px"><b class="nm">' + X.esc(r.s) + "</b> <small>" + X.nite(r.d) + " · 가장 높았을 때 " + X.pct(k.up) + '</small><svg class="ch" data-ch="x" data-lab="1" role="img" aria-label="' + X.esc(r.s) + ' 1분 차트"></svg>' +
+    return '<div style="margin-top:14px"><b class="nm">' + X.esc(r.s) + "</b> <small>" + X.nite(r.d) + " · 가장 높았을 때 " + X.pct(k.up) + '</small><svg class="ch" data-ch="x" data-lab="1" role="img" aria-label="' + X.esc(r.s) + ' 1분 차트와 타점"></svg>' + X.callist(r) +
       (t ? '<b class="' + X.cls(t.ret) + '">' + (t.open ? "지금까지 " : "") + X.pct(t.ret, 1) + '</b><p class="s">' + X.mt(t.m, r.d) + "에 " + X.px(t.e) + "로 사서 " + (t.open ? "아직 들고 있어요." : X.mt(t.m2, r.d) + "에 " + { sl: "손절했어요", tp: "2차까지 다 팔았어요", time: "시간이 되어 정리했어요" }[t.why] + ".") + (m.q ? " " + m.q + "주였다면 " + X.won(E.pay(t, m.q, S.fx, X.P)) + "이에요." : "") + "</p>" : "<b>사지 않는 종목이에요</b><p class='s'>" + (why.length ? why.join(" · ") : k.step < 1 ? "전날보다 " + Math.round(X.P.run * 100) + "% 넘게 오른 적이 없어요" : k.step < 2 ? "고점에서 " + Math.round(X.P.drop * 100) + "% 눌린 적이 없어요" : "사는 시간 안에 바닥을 지키고 돌아선 때가 없었어요") + ".</p>") + "</div>";
   }
   X.act.labgo = function () {
