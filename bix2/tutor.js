@@ -59,6 +59,7 @@
   function mk(x, u, k, a, b, nx, why, id) { return { k: k, u: u, s: x.s, a: a, b: b, nx: nx || "", why: why || [], own: false, id: id || 0 }; }
   function gone(t, own) { return (own ? !!t.done : !t.open) || t.q === 1 && legs(t, own).some(function (l) { return l[2] === "tp1"; }); }
   function fresh(x, t, own) { var L = legs(t, own), l = L[L.length - 1]; return !!l && x.m - l[1] <= JUST; }
+  function mult(t, p) { return Math.round((p - t.e) / (t.e - t.stop) * 2) / 2; }                         // 판마다 1차·2차가 달라서 셈 (대장판은 늘 2배·3배)
   function hm(x, m) { return E.hm(E.at(x.d, m)); }
 
   function buy(x) {
@@ -73,9 +74,9 @@
     var q = t.q || 1, one = q > 1 ? Math.floor(q / 2) : 1, L = legs(t, own), half = L.some(function (l) { return l[2] === "tp1"; }), rest = half && q > 1 ? q - one : q, end = gone(t, own), z = L[L.length - 1], just = z && x.m - z[1] <= JUST ? z[2] : "", v = x.v > 0 ? x.v : x.r.last, base = own ? 0 : -20, o, out = hm(x, x.h.mOut), zone = x.m < x.h.mOut;
     function put(u, k, a, b, nx, why) { o = mk(x, u, k, a, b, nx, why, t.m); o.own = !!own; return o; }
     if (just === "sl" || !end && v <= t.stop) return put(100 + base, "stop", "다 팔아요", "손절 값 " + px(t.stop) + "에 닿았어요. " + rest + "주 모두요", "이 종목은 오늘 밤 다시 사지 않아요", ["사기 전에 정해 둔 값이에요. 여기서 끊으면 약 " + num(t.risk) + "원만 잃어요", "조금만 더 기다리다가 훨씬 크게 잃은 밤이 있었어요"]);
-    if (just === "tp" || !end && half && v >= t.tp2) return put(92 + base, "all", "나머지도 다 팔아요", "2차 값 " + px(t.tp2) + "에 왔어요. 남은 " + rest + "주예요", "이 종목은 오늘 밤 끝이에요", ["손절까지 거리의 3배를 벌었어요. 더 욕심내지 않아요"]);
+    if (just === "tp" || !end && half && v >= t.tp2) return put(92 + base, "all", "나머지도 다 팔아요", "2차 값 " + px(t.tp2) + "에 왔어요. 남은 " + rest + "주예요", "이 종목은 오늘 밤 끝이에요", ["손절까지 거리의 " + mult(t, t.tp2) + "배를 벌었어요. 더 욕심내지 않아요"]);
     if (just === "tp1" || !end && !half && v >= t.tp1) return q === 1 ? put(92 + base, "all", "다 팔아요", "1차 값 " + px(t.tp1) + "에 왔어요. 1주라서 다 팔아요", "이 종목은 오늘 밤 끝이에요", ["한 주는 나눌 수 없어서 1차에서 모두 팔아요"]) :
-      put(90 + base, "half", "절반 팔아요", "1차 값 " + px(t.tp1) + "에 왔어요. " + q + "주 가운데 " + one + "주예요", "나머지는 " + px(t.tp2) + "에서 팔아요. " + px(t.stop) + "까지 내려오면 바로 팔아요", ["손절까지 거리의 2배를 벌었어요. 절반을 챙기면 나머지가 틀려도 마음이 편해요"]);
+      put(90 + base, "half", "절반 팔아요", "1차 값 " + px(t.tp1) + "에 왔어요. " + q + "주 가운데 " + one + "주예요", "나머지는 " + px(t.tp2) + "에서 팔아요. " + px(t.stop) + "까지 내려오면 바로 팔아요", ["손절까지 거리의 " + mult(t, t.tp1) + "배를 벌었어요. 절반을 챙기면 나머지가 틀려도 마음이 편해요"]);
     if (just === "time" || !end && !zone) return put(96 + base, "time", "지금 정리해요", out + "이에요. 남은 " + rest + "주를 다 팔아요", "애프터로 넘기지 않아요", ["장이 끝나면 거래가 말라서 원하는 값에 팔기 어려워요"]);
     if (just === "me") return put(20, "done", "직접 팔았어요", px(z[0]) + "에 팔았어요. " + pct(z[0] / t.e - 1), "", []);
     if (end) return put(3, "done", "오늘 밤 끝났어요", (t.won > 0 ? "+" : t.won < 0 ? "−" : "") + num(Math.abs(t.won)) + "원이에요", "", []);

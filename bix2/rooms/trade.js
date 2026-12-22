@@ -6,6 +6,7 @@
   X.tab = "all";
   function item(s) { return S.items.filter(function (x) { return x.s === s; })[0]; }
   function kakao(s) { var it = item(s), k = S.rank.filter(function (x) { return x.s === s; })[0]; return it && /^https:/.test(it.url || "") ? it.url : k && KX[k.ex] ? "https://stock.kakaopaysec.com/stock/info/" + KX[k.ex] + "/" + s + "/X?public=true" : table(s); }
+  X.kakao = function (s) { return kakao(s); };
   function table(s) { var B = window.BXKX || {}, n; for (n in B) if ((" " + B[n] + " ").indexOf(" " + s + " ") >= 0) return "https://stock.kakaopaysec.com/stock/info/" + n + "/" + s + "/X?public=true"; return ""; }        // 레이더에도 순위에도 없으면 거래소 표에서
   var FIRM = ["아직 대장이 없어요", "아직 이른 1등이에요", "1등이 자리를 잡는 중이에요", "굳은 1등이에요"];
 
@@ -89,7 +90,7 @@
     id: "trade", name: "매매", icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>',
     draw: function () {
       var n = T.sig.filter(function (g) { return !g.why; }).length, k = T.on.length + X.mine().filter(function (o) { return !o.done; }).length + ((S.sa && S.sa.pos) || []).filter(function (x) { return !x.train; }).length;
-      return '<div class="chips" style="margin-top:8px">' + [["all", "대장판"], ["sig", "살 자리" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]].map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + { all: vAll, sig: vSig, hold: vHold, form: vForm }[X.tab]();
+      return '<div class="chips" style="margin-top:8px">' + [["all", "대장판"]].concat(X.boards || [], [["sig", "살 자리" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.board(X.tab) : { all: vAll, sig: vSig, hold: vHold, form: vForm }[X.tab]());
     },
     after: function () { if (X.tab === "form") calc(); }
   });

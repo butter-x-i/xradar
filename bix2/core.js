@@ -312,14 +312,14 @@
   };
   BX.marks = function (r) { return (r.calls || []).concat(r.mycalls || []).sort(function (a, b) { return a.at - b.at; }); };
   BX.chart = function (el) {
-    var r = el.dataset.lab ? BX.lab && BX.lab.r : T.by[el.dataset.ch]; if (!r || !r.A.length) return; var W = el.clientWidth || 340, H = el.clientHeight || 250, t = r.play, top = r.st.H, M = BX.marks(r), a0 = Math.max(0, r.A.length - 120), pr = 50, g = "", i;
+    var r = el.dataset.pl && BX.boardRun ? BX.boardRun(el.dataset.pl, el.dataset.ch) : el.dataset.lab ? BX.lab && BX.lab.r : T.by[el.dataset.ch]; if (!r || !r.A.length) return; var W = el.clientWidth || 340, H = el.clientHeight || 250, t = r.play, top = r.st.H, M = BX.marks(r), a0 = Math.max(0, r.A.length - 120), pr = 50, g = "", i;
     r.A.some(function (b, i) { if (b[2] === top) { a0 = Math.min(a0, Math.max(0, i - 80)); return true; } return false; });
     if (M.length) r.A.some(function (b, i) { if (b[0] >= M[0].m) { a0 = Math.min(a0, Math.max(0, i - 15)); return true; } return false; });                                    // 첫 타점이 화면 밖에 있으면 그만큼 앞에서부터
     var A = r.A.slice(a0), m0 = A[0][0], m1 = Math.max(A[A.length - 1][0] + 1, m0 + 30), n = [1, 2, 3, 5, 10, 15].filter(function (k) { return (W - pr - 6) / ((m1 - m0) / k) >= 3.4; })[0] || 15, C = BX.group(A, n), ys = []; m0 = C[0][0]; m1 = Math.max(m1, C[C.length - 1][0] + n);
-    C.forEach(function (b) { ys.push(b[2], b[3]); }); M.forEach(function (c) { ys.push(c.px); }); if (t) ys.push(t.stop); var lo = Math.min.apply(0, ys), hi = Math.max.apply(0, ys); if (t && t.tp2 < hi * 1.25) hi = Math.max(hi, t.tp2); else if (t && t.tp1 < hi * 1.25) hi = Math.max(hi, t.tp1);
+    C.forEach(function (b) { ys.push(b[2], b[3]); }); M.forEach(function (c) { ys.push(c.px); }); if (t) ys.push(t.stop); (r.lines || []).forEach(function (l) { if (/살 값|손절|산 값/.test(l[2])) ys.push(l[0]); }); var lo = Math.min.apply(0, ys), hi = Math.max.apply(0, ys); if (t && t.tp2 < hi * 1.25) hi = Math.max(hi, t.tp2); else if (t && t.tp1 < hi * 1.25) hi = Math.max(hi, t.tp1);
     var T0 = 34, B0 = H - 54; function x(m) { return 2 + (m - m0) / (m1 - m0) * (W - pr - 6); } function y(v) { return T0 + (hi - v) / (hi - lo || 1) * (B0 - T0); }
     var lab = []; function ln(v, c, n) { if (v < lo * .999 || v > hi * 1.001) return; var yy = y(v); g += '<line x1="0" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + c + '" stroke-dasharray="3 4" opacity=".7"/>'; lab.push([yy, c, n]); }
-    ln(top, "#8C9BB4", "고점"); if (t) { ln(t.tp2, "#FF5F61", "2차"); ln(t.tp1, "#FF5F61", "1차"); ln(t.stop, "#66A0FF", "손절"); } else { ln(top * (1 - BX.P.drop), "#F5C451", "−30%"); if (r.k.dep > .33) ln(r.st.L, "#34D399", "바닥"); }
+    if (r.lines) r.lines.forEach(function (l) { ln(l[0], l[1], l[2]); }); else ln(top, "#8C9BB4", "고점"); if (r.lines) {} else if (t) { ln(t.tp2, "#FF5F61", "2차"); ln(t.tp1, "#FF5F61", "1차"); ln(t.stop, "#66A0FF", "손절"); } else { ln(top * (1 - BX.P.drop), "#F5C451", "−30%"); if (r.k.dep > .33) ln(r.st.L, "#34D399", "바닥"); }
     lab.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (l, i) { if (i && l[0] - lab[i - 1][0] < 14) l[0] = lab[i - 1][0] + 14; g += '<text x="' + (W - pr + 5) + '" y="' + (l[0] + 4) + '" fill="' + l[1] + '">' + l[2] + "</text>"; });
     var bw = Math.max(1.6, Math.min(9, (W - pr - 6) / ((m1 - m0) / n) * .68)); C.forEach(function (b) {
       var c = b[4] >= b[1] ? "#FF5F61" : "#66A0FF", cx = x(b[0] + n / 2).toFixed(1), y1 = y(Math.max(b[1], b[4])), y2 = y(Math.min(b[1], b[4]));
@@ -348,7 +348,7 @@
   function free() { busy = false; }
   /* 1초마다: 새 분이 되고 3초 뒤에 바로 1분봉을 받아 말함. 순위는 그 뒤에 받고, 새로 뜬 종목이 있으면 그것만 더 받음 */
   function minute() {
-    if (BX.gapTick) BX.gapTick();
+    if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick();
     if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" && z.end - n < 54e5) || k === mAt) return;
     mAt = k; busy = true; S.lastPull = n;
     BX.pull().then(again).then(BX.rank).then(function (ok) { var L = ok ? want().filter(function (s) { return !S.raw[s] || !S.raw[s].day; }) : []; return L.length ? BX.bars(L, "day").then(again) : 0; }).then(free, free);
