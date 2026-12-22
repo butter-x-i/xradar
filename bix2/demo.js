@@ -33,7 +33,7 @@
   function start() {
     var D = X.demo; clearInterval(timer); D.on = true; D.speed = 0; D.end = E.at(DAY, T1); D.mem = { nights: past(), notes: [{ id: "n1", t: E.at(DAY, 480), title: "대장이 바뀌는 때", body: "2등이 1등을 넘을 때 거래대금이 먼저 늘어나는지 보기", tag: "주식" }, { id: "n2", t: E.at(DAY, 400), title: "폰 배터리", body: "본장 전에 충전기 꽂기", tag: "생활" }] };
     S.raw = {}; S.q = {}; S.rank = []; S.kk = {}; S.fx = 1470; S.ver++; S.items = L.map(function (o, i) { S.raw[o.s] = { m: make(o), pc: o.pc, day: 1 }; return { s: o.s, n: 1 + i % 4, pc: o.pc, rh: 0, hi: 0, a: [{ t: E.at(DAY, 580 + i * 9) / 1e3, k: "12", g: ["급등 초기", "급등 진행", "재가속"][i % 3], px: o.pc * 1.2 }], sp: [], hold: null, url: "" }; });
-    S.sa = { mode: "paper", pnl: 0, fx: 1470, pos: [], log: [], tlog: [], tdl: [] }; S.ats = { mode: "off", pnl: 0, log: [] }; S.ai = { mode: "off", pnl: 0, log: [] }; X.open = null; set(E.at(DAY, T0));
+    S.sa = { mode: "paper", pnl: 0, fx: 1470, pos: [], log: [], tlog: [], tdl: [] }; S.ats = { mode: "off", pnl: 0, log: [] }; S.ai = { mode: "off", pnl: 0, log: [] }; S.hb = null; X.open = null; set(E.at(DAY, T0));
   }
   function stop() { clearInterval(timer); X.demo.on = false; X.demo.speed = 0; S.raw = {}; S.q = {}; S.rank = []; S.items = []; S.ver++; S.lastPull = 0; X.open = null; window.__xRefresh(); }
   X.demo = { on: false, t: 0, end: 0, speed: 0, mem: {}, start: start, stop: stop, set: set, list: L, day: DAY };

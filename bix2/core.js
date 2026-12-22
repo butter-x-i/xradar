@@ -10,7 +10,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var BX = window.BX = {
     E: E, P: E.RH, $: $, $$: $$, rooms: [], act: {}, at: "today", open: null,
-    S: { live: false, upd: 0, items: [], rank: [], rankAt: 0, rankErr: "", raw: {}, ver: 0, q: {}, sa: null, ats: null, ai: null, kk: {}, fx: 1470, err: "", rhAt: 0, tick: 0, lastPull: 0 },
+    S: { live: false, upd: 0, items: [], rank: [], rankAt: 0, rankErr: "", raw: {}, ver: 0, q: {}, sa: null, ats: null, ai: null, hb: null, kk: {}, fx: 1470, err: "", rhAt: 0, tick: 0, lastPull: 0 },
     T: { d: "", rows: [], sig: [], book: [], on: [], by: {}, board: null, real: 0, run: 0, m: 0 }
   };
   var S = BX.S, T = BX.T;
@@ -80,7 +80,20 @@
       if (!d || !d.items) throw new Error("모양이 달라요"); BX.take(d); S.err = ""; return true;
     }).catch(function (e) { S.err = String(e && e.message || e); return false; });
   };
-  BX.take = function (d) { S.upd = (d.upd || 0) * 1000; S.items = d.items || []; S.sa = d.sa || null; S.ats = d.at || null; S.ai = d.ai || null; S.kk = d.kk || {}; if (d.sa && d.sa.fx > 900) S.fx = d.sa.fx; track(); };
+  BX.take = function (d) { S.upd = (d.upd || 0) * 1000; S.items = d.items || []; S.sa = d.sa || null; S.ats = d.at || null; S.ai = d.ai || null; S.hb = botOnly(d.hb); S.kk = d.kk || {}; if (d.sa && d.sa.fx > 900) S.fx = d.sa.fx; track(); keep(); };
+  /* 봇이 밤새 돌리는 가상 매매 (봇에 조각을 붙였을 때만 'hb'가 옴). 있으면 앱이 다시 계산한 것보다 봇의 기록을 먼저 믿음 */
+  BX.hb = function () { return !!S.hb && S.hb.mode === "paper" && BX.now() / 1e3 - S.hb.t < 600; };
+  function botOnly(h) { if (!h || !h.mode) return null; function L(a) { return Array.isArray(a) ? a.filter(whole) : []; } return { mode: h.mode, t: +h.t || 0, d: h.d, since: h.since, on: L(h.on), end: L(h.end), nights: h.nights && typeof h.nights === "object" ? h.nights : {} }; }
+  function whole(t) { return !!t && /^[A-Z.]{1,8}$/.test(t.s) && [t.m, t.e, t.stop, t.q, t.won].every(function (v) { return typeof v === "number" && isFinite(v); }) && Array.isArray(t.legs); }
+  function keep() {                                                                                                    // 끝난 밤을 폰에 옮겨 적음. 사는 시간이 시작되기 전부터 본 밤만
+    if (!S.hb || demo()) return; var N = BX.get("nights", {}), H = S.hb.nights, ch = false;
+    Object.keys(H).forEach(function (d) { var n = H[d]; if (!/^20\d\d-\d\d-\d\d$/.test(d) || !n || !Array.isArray(n.trades) || !n.trades.every(whole) || !(n.since <= BX.P.from)) return; if (N[d] && N[d].src === "bot" && N[d].at >= n.at) return; N[d] = { rule: n.rule, src: "bot", at: n.at, cov: n.cov || 0, one: "", trades: n.trades }; ch = true; });
+    if (ch) BX.set("nights", N);
+  }
+  function botBook() {
+    if (!BX.hb() || S.hb.d !== T.d || !(S.hb.since <= BX.P.from)) return null;                                          // 밤 중간에 켰으면 앱의 계산이 더 온전함
+    return S.hb.end.concat(S.hb.on.map(function (t) { var x = {}, k; for (k in t) x[k] = t[k]; x.open = true; x.legs = t.legs.concat([[t.last > 0 ? t.last : t.e, T.m, "time"]]); x.why = "time"; x.m2 = T.m; x.won = Math.round(E.pay(x, x.q, S.fx, BX.P)); x.ret = E.pay(x, 2, 1, BX.P) / (2 * x.e); return x; })).sort(function (a, b) { return a.m - b.m; });
+  }
   /* 한투 상승률 순위: 레이더에 안 뜬 급등주도 대장판에 넣으려고 */
   BX.rank = function () { if (!BX.kis()) { S.rankErr = "한투 키 없음"; return Promise.resolve(false); } return BX.xrn("kisRank", [], 25000).then(function (j) { if (j && j.r && j.r.length) { S.rank = j.r; S.rankAt = Date.now(); S.rankErr = ""; return true; } S.rankErr = (j && j.err) || "자료 없음"; return false; }); };
   function up(it) { var hi = Math.max(it.rh || 0, it.hi || 0, it.rh0 || 0); (it.sp || []).forEach(function (p) { if (p[1] > hi) hi = p[1]; }); return it.pc > 0 ? hi / it.pc - 1 : 0; }
@@ -88,7 +101,7 @@
   function want() {
     var got = {}, L = [], must = [];
     function add(s, u) { if (/^[A-Z.]{1,8}$/.test(s) && !got[s]) { got[s] = 1; L.push([s, u]); } }
-    ((S.sa && S.sa.pos) || []).concat(BX.get("mine", []).filter(function (o) { return !o.done; })).forEach(function (p) { if (/^[A-Z.]{1,8}$/.test(p.s) && !got[p.s]) { got[p.s] = 1; must.push(p.s); } });
+    ((S.sa && S.sa.pos) || []).concat(S.hb ? S.hb.on : [], BX.get("mine", []).filter(function (o) { return !o.done; })).forEach(function (p) { if (/^[A-Z.]{1,8}$/.test(p.s) && !got[p.s]) { got[p.s] = 1; must.push(p.s); } });
     S.items.forEach(function (it) { if (up(it) >= .2) add(it.s, up(it)); });
     S.rank.forEach(function (x) { if (x.rate >= 20) add(x.s, x.rate / 100); });
     Object.keys(T.by).forEach(function (s) { if (T.by[s].k.up >= .3) add(s, T.by[s].k.up); });
@@ -136,7 +149,7 @@
   var memo = { k: "" };
   function night(d, upto, m) {                                                                                         // 그 밤 전체. 같은 분, 같은 자료면 다시 세지 않음
     var k = d + "|" + Math.floor(upto / 6e4) + "|" + S.ver + "|" + S.items.length; if (memo.k === k) return memo.v;
-    var R = Object.keys(S.raw).map(function (s) { return BX.run(s, d, upto); }).filter(Boolean), v = { R: R, B: E.board(R, Math.min(m, 1199), BX.P) }; memo = { k: k, v: v }; return v;
+    var R = Object.keys(S.raw).map(function (s) { var r = BX.run(s, d, upto); if (r) r.own = r.play; return r; }).filter(Boolean), v = { R: R, B: E.board(R, Math.min(m, 1199), BX.P) }; memo = { k: k, v: v }; return v;
   }
   function lock(d) {                                                                                                   // 전날 종가는 그날 처음 본 값으로 고정 (밤이 끝나면 자료 쪽 값이 바뀜)
     var all = BX.get("pc", {}), o = all[d] || {}, ch = false, keep = {};
@@ -146,9 +159,10 @@
   BX.think = function () {
     var now = BX.now(), z = E.zone(now), live = z.k === "reg" || z.k === "pre" || z.k === "aft", P = BX.P; if (z.k === "reg" || z.k === "pre") lock(z.day);
     T.z = z; T.live = live; T.d = live ? z.day : E.prevOpen(z.day); T.m = live ? E.et(now).m : 1199; T.h = E.hours(T.d, P); T.next = E.hours(z.k === "aft" || z.k === "reg" && now >= T.h.out ? E.nextOpen(z.day) : z.day, P);
-    var N = night(T.d, now, T.m); T.board = N.B; T.by = {}; N.R.forEach(function (r) { T.by[r.s] = r; r.led = false; r.rank = 0; });
+    var N = night(T.d, now, T.m); T.board = N.B; T.by = {}; N.R.forEach(function (r) { T.by[r.s] = r; r.led = false; r.rank = 0; r.play = r.own; });
     N.B.led.forEach(function (r) { T.by[r.s].led = true; }); T.rows = N.B.rows.map(function (r) { var x = T.by[r.s]; x.rank = r.rank; x.g = r.g; x.off = r.off; return x; });
-    T.book = E.night(N.R.filter(function (r) { return r.play; }).map(function (r) { return r.play; }), S.fx, P); T.book.forEach(function (t) { t.led = T.by[t.s].led; });
+    T.book = E.night(N.R.filter(function (r) { return r.play; }).map(function (r) { return r.play; }), S.fx, P);
+    var bot = botBook(); T.bot = !!bot; if (bot) { T.book = bot; N.R.forEach(function (r) { r.play = null; }); bot.forEach(function (t) { if (!t.skip && T.by[t.s]) T.by[t.s].play = t; }); } T.book.forEach(function (t) { t.led = !!T.by[t.s] && T.by[t.s].led; });
     var used = T.book.filter(function (t) { return !t.skip; }); T.on = used.filter(function (t) { return t.open; }); T.end = used.filter(function (t) { return !t.open; });
     T.real = T.end.reduce(function (a, t) { return a + t.won; }, 0); T.run = T.on.reduce(function (a, t) { return a + t.won; }, 0);
     /* 살 자리: 몇 분 안에 나온 신호만 */
@@ -178,7 +192,7 @@
   function grade() {
     if (demo()) return 0; var now = Date.now(), z = E.zone(now), N = BX.get("nights", {}), ch = 0;
     [z.day, E.prevOpen(z.day)].forEach(function (d) {
-      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3; }).length; if (full < 3 || (N[d] && N[d].cov >= full)) return;
+      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3; }).length; if (full < 3 || (N[d] && (N[d].src === "bot" || N[d].cov >= full))) return;
       var led = {}; v.B.led.forEach(function (r) { led[r.s] = 1; });
       N[d] = { rule: BX.P.id, at: now, cov: full, one: v.B.rows[0] ? v.B.rows[0].s : "", trades: E.night(v.R.filter(function (r) { return r.play; }).map(function (r) { return r.play; }), S.fx, BX.P).map(function (t) { return { s: t.s, led: led[t.s] || 0, m: t.m, m2: t.m2, e: t.e, stop: t.stop, L: t.L, H: t.H, why: t.why, legs: t.legs, ret: t.ret, q: t.q || 0, risk: Math.round(t.risk || 0), won: t.won || 0, skip: t.skip || "" }; }) }; ch++;
     });
@@ -226,7 +240,7 @@
     L.forEach(function (o) {
       if (o.st !== "sent" || S.upd < o.t + 2e4) return; var k = E.kst(o.t), hit = "";
       if (o.kind === "buy" && (a.pos || []).some(function (p) { return p.s === o.s && !p.train && p.t * 1e3 > o.t - 3e4; })) hit = "ok";
-      if (o.kind === "mode" && o.text.indexOf("반자동") === 0 && a.mode === { "끔": "off", "가상": "paper", "실전": "real" }[o.text.split(" ")[1]]) hit = "ok"; if (o.kind === "stop" && a.mode === "off") hit = "ok";
+      if (o.kind === "mode" && o.text.indexOf("반자동") === 0 && a.mode === { "끔": "off", "가상": "paper", "실전": "real" }[o.text.split(" ")[1]]) hit = "ok"; if (o.kind === "mode" && o.text.indexOf("확인바닥") === 0 && S.hb && S.hb.mode === { "끔": "off", "가상": "paper" }[o.text.split(" ")[1]]) hit = "ok"; if (o.kind === "stop" && a.mode === "off") hit = "ok";
       if (!hit && o.s) (a.log || []).forEach(function (x) { var m = /^(\d\d):(\d\d)/.exec(x), dm; if (!m || x.indexOf(o.s) < 0) return; dm = +m[1] * 60 + +m[2] - k.m; if (dm < -720) dm += 1440; if (dm < -1 || dm > 15) return; if (x.indexOf("❌") >= 0) { hit = "no"; o.msg = x.replace(/^[\d:]+\s*/, "").replace(/🧪가상|❌/g, "").trim(); } else if (hit !== "no") hit = "ok"; });
       if (hit) { o.st = hit; ch = true; } else if (S.upd > o.t + 24e4) { o.st = "lost"; ch = true; }
     }); if (ch) BX.set("orders", L);
@@ -271,7 +285,7 @@
     $$("nav button[data-room]").forEach(function (x) { var on = x.dataset.room === BX.at; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     var t = $("nav button[data-room=trade]"), g = T.sig.some(function (s) { return !s.why; }), i = t && $(".bdg", t); if (t && g && !i) t.insertAdjacentHTML("beforeend", '<i class="bdg"></i>'); else if (i && !g) i.remove();
   }
-  document.addEventListener("click", function (e) { var a = e.target.closest("[data-a]"), n = e.target.closest("nav button[data-room]"); if (n) return BX.go(n.dataset.room); if (a && BX.act[a.dataset.a]) { if (a.tagName === "A") e.preventDefault(); BX.act[a.dataset.a](a, e); } });
+  document.addEventListener("click", function (e) { var a = e.target.closest("[data-a]"), n = e.target.closest("nav button[data-room]"), l = e.target.closest('a[href^="../"]'); if (l && !S.live) { e.preventDefault(); return BX.toast("진짜 앱 안에서 열려요"); } if (n) return BX.go(n.dataset.room); if (a && BX.act[a.dataset.a]) { if (a.tagName === "A") e.preventDefault(); BX.act[a.dataset.a](a, e); } });
   BX.act.go = function (a) { BX.go(a.dataset.to); };
   BX.act.stopall = function () { BX.dlg("<h2>모두 멈출까요?</h2><p class='s'>아이·엑스 자동매매와 반자동을 한 번에 끄는 문장 <b>끔</b>을 보내요. 이미 산 종목은 팔리지 않고, 반자동으로 산 것은 봇이 손절·익절을 계속 지켜봐요.</p>", [["멈추기 문장 보내기", true, "stop"], ["그만두기", false, "b"]]).then(function (y) { if (y) BX.order({ kind: "stop" }); }); };
 

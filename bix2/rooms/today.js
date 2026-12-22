@@ -35,7 +35,7 @@
   };
 
   function ladder() {
-    var x = X.exam(), real = X.real(), st = [["자료 모으기", "레이더와 1분 시세를 받아요", "ok"], ["알림 받기", "레이더 알림이 폰으로 와요", "ok"], ["가상 자동매매", "앱이 규칙대로 사고판 척하며 기록해요 · " + x.s.n + "/" + E.EXAM.n + "건", x.pass ? "ok" : "on"], ["내가 눌러야 나가는 주문", x.pass ? (real.ok ? "열려 있어요. 살 자리에서 누르면 문장이 만들어져요" : "시험을 통과했어요. 연결 방에서 직접 켜면 열려요") : "졸업 시험을 통과하고 직접 켜야 열려요", x.pass ? "on" : ""], ["한도 안에서 자동으로", "진짜 주문이 충분히 좋았을 때 의논해요", ""]];
+    var x = X.exam(), real = X.real(), st = [["자료 모으기", "레이더와 1분 시세를 받아요", "ok"], ["알림 받기", "레이더 알림이 폰으로 와요", "ok"], ["가상 자동매매", (X.hb() ? "봇이 밤새" : "앱이") + " 규칙대로 사고판 척하며 기록해요 · " + x.s.n + "/" + E.EXAM.n + "건", x.pass ? "ok" : "on"], ["내가 눌러야 나가는 주문", x.pass ? (real.ok ? "열려 있어요. 살 자리에서 누르면 문장이 만들어져요" : "시험을 통과했어요. 연결 방에서 직접 켜면 열려요") : "졸업 시험을 통과하고 직접 켜야 열려요", x.pass ? "on" : ""], ["한도 안에서 자동으로", "진짜 주문이 충분히 좋았을 때 의논해요", ""]];
     return '<ol class="lad">' + st.map(function (s, i) { return '<li class="' + s[2] + '"><i>' + (s[2] === "ok" ? "✓" : i + 1) + "</i><div><b>" + s[0] + "</b><span class='sub'>" + s[1] + "</span></div></li>"; }).join("") + "</ol>";
   }
 
@@ -48,7 +48,7 @@
       var t = todo(), lost = Math.max(0, -(T.real + Math.min(0, T.run))), lim = X.P.night, sk = T.book.filter(function (x) { return x.skip; }), mine = X.mine().filter(function (o) { return !o.done; }), h = "";
       h += '<section class="hero"><h1>' + X.esc(t.h) + "</h1><p>" + X.esc(t.p) + "</p>" + (t.b ? '<button class="go' + (t.hot ? "" : " b") + '" data-a="todo" data-to="' + t.b[1] + '"' + (t.b[2] ? ' data-f="' + t.b[2] + '"' : "") + ">" + t.b[0] + "</button>" : "") + strip() + "</section>";
       h += "<section><h2>" + (T.live ? "오늘 밤" : "지난밤") + " 가상 자동매매 <small>" + X.nite(T.d) + '</small></h2><div class="card"><div class="two"><div><small>끝난 것 ' + T.end.length + '건</small><div class="big ' + X.cls(T.real) + '">' + X.won(T.real) + "</div></div><div><small>들고 있는 것 " + T.on.length + '종목</small><div class="big ' + X.cls(T.run) + '">' + X.won(T.run) + "</div></div></div>" +
-        '<div class="gauge"><i style="width:' + Math.min(100, lost / lim * 100).toFixed(0) + '%"></i></div><p class="sub">하룻밤에 ' + X.num(lim) + "원까지만 잃어요. 지금 " + X.num(lost) + "원 썼어요." + (sk.length ? " 한도 때문에 " + sk.map(function (x) { return X.esc(x.s); }).join(", ") + "는 건너뛰었어요." : "") + "</p></div>";
+        '<div class="gauge"><i style="width:' + Math.min(100, lost / lim * 100).toFixed(0) + '%"></i></div><p class="sub">하룻밤에 ' + X.num(lim) + "원까지만 잃어요. 지금 " + X.num(lost) + "원 썼어요." + (sk.length ? " 한도 때문에 " + sk.map(function (x) { return X.esc(x.s); }).join(", ") + "는 건너뛰었어요." : "") + "</p>" + (T.live ? '<p class="sub m" style="margin-top:4px">' + (T.bot ? "봇이 밤새 지켜보며 적은 장부예요. 앱을 꺼도 이어져요." : "앱이 1분 시세로 계산한 장부예요. 앱을 켤 때마다 처음부터 다시 맞춰요.") + "</p>" : "") + "</div>";
       h += T.on.map(function (x) { return X.pos(x); }).join("") + T.end.map(function (x) { return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b>' + X.esc(x.s) + '</b><span class="sub">' + X.mt(x.m) + " → " + X.mt(x.m2) + " " + { sl: "손절", tp: "2차까지 익절", time: "시간 끝" }[x.why] + '</span><b class="' + X.cls(x.won) + '" style="margin-left:auto">' + X.won(x.won) + "</b></div></div>"; }).join("") + "</section>";
       if (mine.length) h += "<section><h2>내가 누른 가상 매매</h2>" + mine.map(function (o) { return X.pos(o, 1); }).join("") + "</section>";
       h += '<section><h2>자동매매까지 다섯 계단</h2><div class="card">' + ladder() + '<button class="go b" data-a="go" data-to="book" style="margin-top:14px">졸업 시험 보기</button></div></section>';
