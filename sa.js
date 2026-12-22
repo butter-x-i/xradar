@@ -123,7 +123,7 @@
     var sel = document.getElementById("xsortSel"); if (sel && !/^o:/.test(sel.value) && sel.value !== "t:all") { sel.value = "t:all"; sel.dispatchEvent(new Event("change")); }
     (function go(n) { var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r) { var D = window.__xD, no = D && D.items && !D.items.some(function (x) { return x.s === s; });   /* 버터 12/22 19:10: 알림이 없던 종목은 메인에 칸을 만들어 감 (index.html의 __xGuest). 그것도 안 되면 전처럼 지표 */
         if (window.__xGuest && (no && n > 0 || n >= 20) && window.__xGuest(s)) return setTimeout(function () { go(20); }, 50);
-        if (n < 20) return setTimeout(function () { go(n + 1); }, 200); analyze(s); return; }
+        if (n < 20) return setTimeout(function () { go(n + 1); }, 200); toast(s + " 종목을 못 열었어요"); return; }
       if (!r.querySelector(".det")) r.click();
       setTimeout(function () { var r2 = document.querySelector('.row[data-s="' + s + '"]'), h = document.querySelector("header"); if (r2) window.scrollTo({ top: r2.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8, behavior: "smooth" }); }, 350); })(0);
   }
@@ -196,7 +196,7 @@
         var b = document.createElement("button"); b.type = "button"; b.className = "xdb " + d[0]; b.textContent = d[1];
         b.style.left = (xb.offsetLeft + (xb.offsetWidth + 6) * (k + 1)) + "px";
         b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); var sy = s || SYM; if (!sy) return toast("종목을 못 찾았어요");
-          if (k === 0) autoDraw(sy, b); else if (k === 1) analyze(sy); else if (k === 3) lineHelp(); else openSA(sy); });
+          if (k === 0) autoDraw(sy, b); else if (k === 1) { if (window.__bxPick) window.__bxPick.toggle(n, sy); else analyze(sy); } else if (k === 3) lineHelp(); else openSA(sy); });
         xb.parentNode.insertBefore(b, xb.nextSibling === null ? null : xb.nextSibling); });
     });
     document.querySelectorAll(".xlc").forEach(function (n) { var xb = n.querySelector(".xdb:not(.bx-au):not(.bx-in):not(.bx-zz)"), au = n.querySelector(".bx-au"), ib = n.querySelector(".bx-in"), zz = n.querySelector(".bx-zz"); if (!xb || !au || !ib || !xb.offsetWidth) return;
@@ -281,7 +281,8 @@
   var LAY = L.get("anlay2", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 1 }); if (LAY.pre == null) LAY.pre = 1; LAY.vw = 0;  /* 22:19 버터: VWAP·RSI는 메인 차트에 늘 · 📐는 특수 지표만 */
   var LAYN = [["pre", "선매수"], ["key", "핵심가격"], ["zone", "수요·공급"], ["tr", "추세선"], ["fib", "피보"], ["rd", "라운드"], ["vp", "매물대"], ["ma", "이평"]];
   function analyze(s) {
-    if (!s) return; var ov = document.createElement("div"); ov.id = "bxan";
+    if (!s) return; if (window.__bxPick) return window.__bxPick.go(s);   /* 버터 12/22 19:26: 따로 열지 않고 차트 위에서 고름 (pick.js) */
+    var ov = document.createElement("div"); ov.id = "bxan";
     ov.innerHTML = '<div class="hd"><b>📐 ' + esc(s) + '</b><span class="iv"><button data-i="minute" class="on">1분</button><button data-i="5minute">5분</button></span><button class="x">닫기</button></div>' +
       '<div class="ly">' + LAYN.map(function (l) { return '<button data-l="' + l[0] + '" class="' + (LAY[l[0]] ? "on" : "") + '">' + l[1] + "</button>"; }).join("") + '</div><canvas></canvas><div class="sm">불러오는 중…</div>' +
       '<div class="hi">트레이더들이 손으로 긋는 선을 과거 봉으로 계산해 그은 거예요. 미래 예측이 아니고, 로빈후드 시세라 데이장엔 한투 가격과 다를 수 있어요.</div>';
@@ -343,6 +344,7 @@
         if (!pre.length || p - pre[pre.length - 1].i > 10) pre.push({ i: p, t: b.t, amt: b.v * b.c, px: b.c, up15: mx ? mx / b.c - 1 : null }); } }
     return { pre: pre, last: last, hod: hod, lod: lod, curS: curS, prevS: prevS, vw: vw, sd: b1, rd: rd, fib: fib, dz: dz, sz: sz, up: tline("l"), dn: tline("h"), poc: lo + st * (pk + 0.5), vah: lo + st * (a2 + 1), val: lo + st * a1, ma: ma, rsi: rsi };
   }
+  window.__bxCalc = { calcPro: calcPro, xrq: xrq };
   function draw(ov, H, pc, Dd) {
     var cv = $("canvas", ov), W = cv.clientWidth || 360, Ht = Math.max(320, innerHeight - 260), dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = Ht * dpr; cv.style.height = Ht + "px";
     var x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Ht);
@@ -669,6 +671,7 @@
       else if (d.k === "t") { var x1 = TX(d.a[0]), y1 = Y(d.a[1]), x2 = TX(d.b[0]), y2 = Y(d.b[1]); if (x2 === x1) return; var ye = y1 + (y2 - y1) / (x2 - x1) * (W - R - x1), upL = d.nm ? d.nm === "u" : y2 < y1;
         tag(ye, upL ? "상승 추세선 · 깨지면 손절" : "하락 추세선 · 뚫으면 돌파", "#F472B6"); } });
     if (vwNow != null) tag(Y(vwNow), "VWAP " + fm(vwNow) + (last >= vwNow ? " · 위(사는 쪽)" : " · 아래(파는 쪽)"), "#FB923C");
+    if (window.__bxPick) try { window.__bxPick.draw(g, s, { vis: vis, N: N, W: W, R: R, T: T, PB: PB, hi: hi, lo: lo, X: X, Y: Y, dtb: dtb, tag: tag }); } catch (e) { window.__bxPickErr = e.message; }
   }
   function lineHelp() { popRules("차트 선 읽는 법", [
     "하늘색 가로선 = 여러 번 멈춘 가격. 지금가보다 위면 저항(막히기 쉬움 · 뚫으면 다음 선까지), 아래면 지지(받치기 쉬움 · 깨지면 다음 선까지)",
