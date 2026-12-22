@@ -62,6 +62,13 @@ const TEST = {
     p.o.sa = { mode: "paper", fx: 1470, pos: [{ s: "KIMC", st: "buy", px: 1.51, stop: 1.29, qty: 3, t: (p.now + 20e3) / 1e3 }], log: ["01:20:20 🧪가상 사기 KIMC"], tlog: [], tdl: [] }; ok("봇이 받은 것을 확인해 줌", await until(p, () => BX.get("orders", [])[0].st === "ok"), await p.evaluate(() => BX.get("orders", [])));
     ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
   },
+  async "카카오 단추와 번호표"() {
+    const p = await open("2026-12-22 00:56", { hash: "#trade" }), go = []; p.on("request", r => { if (/link\.kakaopay/.test(r.url())) go.push(r.url()); }); await p.route("https://link.kakaopay.com/**", r => r.fulfill({ status: 204, body: "" }));
+    const hit = () => p.evaluate(() => document.querySelector('.det [data-a="kakao"]').click()), n = () => p.evaluate(() => CALLS.filter(c => c[0] === "kakao2").length), url = () => p.evaluate(() => document.querySelector('.det [data-a="kakao"]').getAttribute("href"));
+    await p.evaluate(() => { BX.open = "KIMC"; BX.draw(); }); await hit(); await p.waitForTimeout(80); ok("표에 없는 종목은 원래대로 앱이 염", await n() === 1 && !go.length, [await n(), go]);
+    await p.clock.runFor(2e3); await p.evaluate(() => { BX.open = "KIMC"; BX.draw(); BXKK.KIMC = "US78574H1041"; }); const u = await url(); await hit(); await p.waitForTimeout(150); ok("표에 있는 종목은 번호를 넣어 카카오 앱 주소로", await n() === 1 && go.length === 1 && go[0].includes("stock_id=KIMC&exchange_id=" + /info\/(\d+)/.exec(u)[1] + "&isin_code=US78574H1041"), [go, u]);
+    ok("SOC가 번호표에 있음", await p.evaluate(() => BXKK.SOC) === "US78574H1041"); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
+  },
   async "대장판의 초록선"() {
     const p = await open("2026-12-22 00:56", { hash: "#trade" }), L = await p.evaluate(() => BX.T.rows.map(r => { const e = document.querySelector('.row[data-s="' + r.s + '"] .rule'); return e && { s: r.s, dep: r.k.dep, lo: e.querySelector(".lo") ? parseFloat(e.querySelector(".lo").style.left) : 0, mk: parseFloat(e.querySelector(".mk").style.left) }; }).filter(Boolean));
     ok("초록선은 30% 넘게 내려온 종목에만, 늘 금색 오른쪽", L.some(x => x.lo) && L.some(x => !x.lo && x.dep >= .1) && L.every(x => !!x.lo === x.dep >= .3 && (!x.lo || x.lo >= x.mk)), L); if (process.env.PIC) await p.screenshot({ path: process.env.PIC + "/beta_rule.png", fullPage: true }); await p.context().close();
