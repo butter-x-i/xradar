@@ -102,6 +102,7 @@
     var got = {}, L = [], must = [];
     function add(s, u) { if (/^[A-Z.]{1,8}$/.test(s) && !got[s]) { got[s] = 1; L.push([s, u]); } }
     ((S.sa && S.sa.pos) || []).concat(S.hb ? S.hb.on : [], BX.get("mine", []).filter(function (o) { return !o.done; })).forEach(function (p) { if (/^[A-Z.]{1,8}$/.test(p.s) && !got[p.s]) { got[p.s] = 1; must.push(p.s); } });
+    var nr = BX.near && BX.near(); if (nr) nr.L.forEach(function (n) { if (!got[n.s]) { got[n.s] = 1; must.push(n.s); } });                            // 며칠 전 대장은 오르기 전부터 봄 (near.js)
     S.items.forEach(function (it) { if (up(it) >= .2) add(it.s, up(it)); });
     S.rank.forEach(function (x) { if (x.rate >= 20) add(x.s, x.rate / 100); });
     Object.keys(T.by).forEach(function (s) { if (T.by[s].k.up >= .3) add(s, T.by[s].k.up); });
@@ -167,7 +168,7 @@
     /* 살 자리: 몇 분 안에 나온 신호만 */
     N.R.forEach(function (r) { r.now = r.play ? { m: r.play.sig, lim: r.play.lim, L: r.play.L } : r.sig; });                // 가상 장부가 산 신호가 있으면 그 신호, 없으면 마지막 신호
     T.sig = z.k !== "reg" ? [] : N.R.filter(function (r) { return r.now && T.m - r.now.m <= P.late; }).map(ready).sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.r.led ? 1 : 0) - (a.r.led ? 1 : 0); });
-    tutor(N.R); return T;
+    tutor(N.R); if (BX.nearTick) BX.nearTick(); return T;
   };
   /* 튜터: 종목마다 지금 할 말 하나와, 오늘 밤 한 말 모두(차트에 찍는 타점). 말의 내용은 tutor.js에 있음 */
   function tutor(R) {
@@ -198,7 +199,7 @@
   function grade() {
     if (demo()) return 0; var now = Date.now(), z = E.zone(now), N = BX.get("nights", {}), ch = 0;
     [z.day, E.prevOpen(z.day)].forEach(function (d) {
-      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3; }).length; if (full < 3 || (N[d] && (N[d].src === "bot" || N[d].cov >= full))) return;
+      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), quiet = {}, full; if (BX.near && BX.near()) BX.near().L.forEach(function (n) { quiet[n.s] = 1; }); full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3 && !(quiet[r.s] && r.k.up < .2); }).length;   /* 조용한 며칠 전 대장은 "그 밤을 다 봤다"로 안 셈 */ if (full < 3 || (N[d] && (N[d].src === "bot" || N[d].cov >= full))) return;
       var led = {}; v.B.led.forEach(function (r) { led[r.s] = 1; });
       N[d] = { rule: BX.P.id, at: now, cov: full, one: v.B.rows[0] ? v.B.rows[0].s : "", trades: E.night(v.R.filter(function (r) { return r.play; }).map(function (r) { return r.play; }), S.fx, BX.P).map(function (t) { return { s: t.s, led: led[t.s] || 0, m: t.m, m2: t.m2, e: t.e, stop: t.stop, L: t.L, H: t.H, why: t.why, legs: t.legs, ret: t.ret, q: t.q || 0, risk: Math.round(t.risk || 0), won: t.won || 0, skip: t.skip || "" }; }) }; ch++;
     });

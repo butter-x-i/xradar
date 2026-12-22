@@ -5,7 +5,8 @@
   var X = window.BX, E = X.E, T = X.T, S = X.S, KX = { XNYS: 200, XNAS: 201, XASE: 202, NYS: 200, NAS: 201, AMS: 202 }, form = { s: "", px: "", stop: "" };
   X.tab = "all";
   function item(s) { return S.items.filter(function (x) { return x.s === s; })[0]; }
-  function kakao(s) { var it = item(s), k = S.rank.filter(function (x) { return x.s === s; })[0]; return it && /^https:/.test(it.url || "") ? it.url : k && KX[k.ex] ? "https://stock.kakaopaysec.com/stock/info/" + KX[k.ex] + "/" + s + "/X?public=true" : ""; }
+  function kakao(s) { var it = item(s), k = S.rank.filter(function (x) { return x.s === s; })[0]; return it && /^https:/.test(it.url || "") ? it.url : k && KX[k.ex] ? "https://stock.kakaopaysec.com/stock/info/" + KX[k.ex] + "/" + s + "/X?public=true" : table(s); }
+  function table(s) { var B = window.BXKX || {}, n; for (n in B) if ((" " + B[n] + " ").indexOf(" " + s + " ") >= 0) return "https://stock.kakaopaysec.com/stock/info/" + n + "/" + s + "/X?public=true"; return ""; }        // 레이더에도 순위에도 없으면 거래소 표에서
   var FIRM = ["아직 대장이 없어요", "아직 이른 1등이에요", "1등이 자리를 잡는 중이에요", "굳은 1등이에요"];
 
   /* 고점에서 얼마나 내려왔는지 자. 왼쪽 끝 = 고점, 금색 = −30%, 초록 = 바닥(−30%를 넘게 내려온 뒤에만 그림. 버터 12/22 23:24 "초록선이 앞에 있는데 금색을 지나고 나서래?"), 흰 점 = 지금 */
@@ -27,6 +28,11 @@
     var w = X.word(r), hot = T.sig.some(function (g) { return g.s === r.s && !g.why; }), on = X.open === r.s, it = r.it || item(r.s);
     return '<div class="row' + (hot ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.rank && r.rank < 4 ? " t" : "") + '">' + (r.rank || "·") + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (it && it.hold ? " · 보유 중" : "") + '</small></span><div class="sub ' + w[0] + '">' + X.esc(w[1]) + '</div></div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + ruler(r, i === 0 || on) + (on ? detail(r) : "") + "</div>";
   }
+  /* 며칠 전 대장 한 줄 (near.js). 누르면 대장판과 똑같이 펼쳐짐 */
+  X.nearRow = function (r, n, sub) {
+    var on = X.open === n.s, g = r && r.pc > 0 ? r.last / r.pc - 1 : null, w = r ? X.word(r) : ["m", T.z.k === "reg" || T.z.k === "pre" ? "1분 시세를 기다려요" : "장이 열리면 지켜봐요"];
+    return '<div class="row" data-a="row" data-s="' + X.esc(n.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(n.s) + '" aria-expanded="' + on + '"><div class="rk">·</div><div><span class="nm">' + X.esc(n.s) + " <small>" + (r ? X.px(r.last) : "") + '</small></span><div class="sub">' + X.esc(sub) + '</div><div class="sub ' + w[0] + '">' + X.esc(w[1]) + '</div></div><div class="gn ' + X.cls(g) + '">' + X.pct(g) + "</div></div>" + (on ? (r ? detail(r) : '<div class="det"><p class="s">아직 시세가 없어요.</p>' + (kakao(n.s) ? '<a class="go b" data-a="kakao" data-s="' + X.esc(n.s) + '" href="' + X.esc(kakao(n.s)) + '">카카오에서 보기</a>' : "") + "</div>") : "") + "</div>";
+  };
   function plain(it) {                                                                                                   // 대장판에는 없지만 레이더에 뜬 종목
     var g = it.pc > 0 && it.rh > 0 ? it.rh / it.pc - 1 : null, al = it.a || [], a = al[al.length - 1] || {}, on = X.open === it.s, u = kakao(it.s), r = T.by[it.s];
     return '<div class="row" data-a="row" data-s="' + X.esc(it.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(it.s) + '" aria-expanded="' + on + '"><div class="rk">·</div><div><span class="nm">' + X.esc(it.s) + " <small>" + X.px(it.rh) + '</small></span><div class="sub">' + X.esc(a.g || "알림") + (a.t ? " · " + X.ago(X.now() - a.t * 1e3) : "") + '</div></div><div class="gn ' + X.cls(g) + '">' + X.pct(g) + "</div></div>" + (on ? (r ? detail(r) : '<div class="det"><p class="s">1분 시세가 아직 없어서 규칙으로 볼 수 없어요.</p>' + (u ? '<a class="go b" style="margin-top:10px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(it.s) + '">카카오에서 보기</a>' : "") + "</div>") : "") + "</div>";
