@@ -154,10 +154,20 @@
     paint();
   });
 
-  /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만 */
-  var AC = null;
-  function beep(n) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); for (var i = 0; i < n; i++) { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * .28; o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .16); } } catch (e) {} }
-  function ring(r, k) { if (!get("ldsnd", 0)) return; try { navigator.vibrate && navigator.vibrate(k === 2 ? [250, 120, 250, 120, 250] : [250, 120, 250]); } catch (e) {} beep(k + 1); try { XRN.speak && XRN.speak((k === 2 ? "Leader. " : "Watch. ") + r.s.split("").join(" ")); } catch (e) {} }
+  /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만. 두 음을 되풀이해 유력 3초, 대장 6초 (버터 12/22 18:38 "더 긴 걸로"). 종목 이름은 소리가 끝난 뒤에 */
+  var AC = null, OS = [], endAt = 0;
+  function beep(n) {                                                             // 딩동 n번. 끝날 때까지 몇 ms인지 돌려줌. 앞 소리가 남아 있으면 그 뒤에 이어서
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); var c = AC.currentTime, t = endAt > c && endAt - c < 7 ? endAt + .3 : c; OS = OS.slice(-20);
+      for (var i = 0; i < n * 2; i++) { var o = AC.createOscillator(), g = AC.createGain(), s = t + i * .36; o.frequency.value = i % 2 ? 1175 : 880; g.gain.setValueAtTime(.15, s); g.gain.setValueAtTime(.15, s + .28); g.gain.linearRampToValueAtTime(0, s + .32); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(s + .33); OS.push(o); }
+      endAt = t + n * .72; return (endAt - c) * 1000;
+    } catch (e) { return 0; }
+  }
+  function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); OS = []; endAt = 0; }
+  function ring(r, k) {
+    if (!get("ldsnd", 0)) return; try { navigator.vibrate && navigator.vibrate(k === 2 ? [250, 120, 250, 120, 250] : [250, 120, 250]); } catch (e) {}
+    setTimeout(function () { try { if (get("ldsnd", 0) && XRN.speak) XRN.speak((k === 2 ? "Leader. " : "Watch. ") + r.s.split("").join(" ")); } catch (e) {} }, beep(k === 2 ? 8 : 4) + 200);
+  }
 
   /* ── 카드 ── 앞 화면(메인)에서만, '지속 급등' 칸 바로 위 */
   var box = null, open = "", NAME = ["👀 조짐", "🔥 유력", "👑 대장"];
@@ -194,7 +204,7 @@
   function tap(e) {
     var b = e.target.closest("[data-ldx]"), g = e.target.closest("[data-ldgo]"), r = e.target.closest("[data-ld]"); e.stopPropagation();
     if (g) { if (window.bixGoMain) window.bixGoMain(g.dataset.ldgo); return; }
-    if (b && b.dataset.ldx === "fold") set("ldfold", get("ldfold", 0) ? 0 : 1); else if (b && b.dataset.ldx === "snd") { var on = get("ldsnd", 0) ? 0 : 1; set("ldsnd", on); if (on) { beep(2); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} } } else if (b && b.dataset.ldx === "why") return why(); else if (r) open = open === r.dataset.ld ? "" : r.dataset.ld;
+    if (b && b.dataset.ldx === "fold") set("ldfold", get("ldfold", 0) ? 0 : 1); else if (b && b.dataset.ldx === "snd") { var on = get("ldsnd", 0) ? 0 : 1; set("ldsnd", on); if (on) { beep(8); try { navigator.vibrate && navigator.vibrate(200); } catch (x) {} } else hush(); } else if (b && b.dataset.ldx === "why") return why(); else if (r) open = open === r.dataset.ld ? "" : r.dataset.ld;
     paint();
   }
   function why() {
