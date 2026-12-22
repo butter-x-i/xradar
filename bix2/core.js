@@ -180,7 +180,7 @@
   function ready(r) {
     var P = BX.P, g = r.now, v = BX.live(r.s), px = v.a > 0 ? v.a : r.last * (1 + P.cost.in), p = E.plan(px, g.L, P), z = E.size(px, p.stop, S.fx, P), sp = BX.spread(v), why = "";
     var on = T.on.filter(function (t) { return t.s !== r.s; }), ok = E.guard({ open: on.map(function (t) { return t.risk; }), real: T.real, add: z.risk }, P);
-    if (v.halt) why = "거래가 멈춰 있어요"; else if (r.play && !r.play.open) why = "오늘 밤 이미 끝난 종목이에요"; else if (px > g.lim * 1.01) why = "신호 뒤에 너무 올랐어요. 쫓지 않아요"; else if (px <= p.stop) why = "이미 손절 값 아래예요";
+    if (v.halt) why = "거래가 멈춰 있어요"; else if (r.play && !r.play.open) why = "오늘 밤 이미 끝난 종목이에요"; else if (px > g.lim * 1.01) why = "신호 뒤에 너무 올랐어요. 쫓지 않아요"; else if (px <= p.stop) why = "이미 손절 값 아래예요"; else if (px > P.pmax) why = "값이 $" + P.pmax + "를 넘어요"; else if (px < P.pmin) why = "값이 $" + P.pmin + "보다 싸요";
     else if (sp !== null && sp > P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (!ok.ok) why = ok.why === "open" ? "이미 " + P.open + "종목을 들고 있어요" : "오늘 밤 손실 한도에 걸려요";
     return { r: r, s: r.s, px: px, p: p, z: z, sp: sp, src: v.src, left: Math.max(0, g.m + 1 + P.late - T.m), why: why };
   }
@@ -294,7 +294,7 @@
   BX.bot = function () { if (!S.upd) return ["bad", "봇 자료 없음"]; var a = BX.now() - S.upd; return a < 18e4 ? ["ok", "봇 " + BX.ago(a)] : a < 12e5 ? ["wait", "봇 자료 " + BX.ago(a)] : ["bad", "봇 자료가 " + BX.ago(a) + " 것"]; };
   function head() {
     line(); var z = T.z || E.zone(BX.now()), b = BX.bot(), n = $("#demo"); $("header .st").innerHTML = '<i class="dot ' + b[0] + '"></i>' + BX.esc(b[1]) + " · " + z.name; n.hidden = !demo();
-    if (demo()) { $("span", n).textContent = "연습 자료 · " + E.hm(BX.now()) + " · 지어낸 종목이에요"; $("[data-a=play]", n).textContent = BX.demo.speed ? "멈춤" : BX.demo.t >= BX.demo.end ? "처음부터" : "빨리 돌리기"; $("[data-a=undemo]", n).hidden = !S.live; }
+    if (demo()) { $("span", n).textContent = "연습 자료 · " + E.hm(BX.now()) + " · " + (BX.demo.label || "지어낸 종목이에요"); $("[data-a=play]", n).textContent = BX.demo.speed ? "멈춤" : BX.demo.t >= BX.demo.end ? "처음부터" : "빨리 돌리기"; $("[data-a=undemo]", n).hidden = !S.live; }
     $$("nav button[data-room]").forEach(function (x) { var on = x.dataset.room === BX.at; x.classList.toggle("on", on); if (on) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     var t = $("nav button[data-room=trade]"), g = T.sig.some(function (s) { return !s.why; }), i = t && $(".bdg", t); if (t && g && !i) t.insertAdjacentHTML("beforeend", '<i class="bdg"></i>'); else if (i && !g) i.remove();
   }

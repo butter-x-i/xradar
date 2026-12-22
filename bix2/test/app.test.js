@@ -102,6 +102,7 @@ const TEST = {
   },
   async "튜터 첫 칸과 한 줄"() {
     const p = await open("2026-12-22 00:56"), h = await txt(p, ".hero"); ok("튜터: 얼마에 몇 주, 손절까지 말함", /\$1\.\d+에 \d+주 · 손절 \$1\./.test(h) && /다음/.test(h), h); ok("오늘 방에서는 머리 아래 줄이 없음", await p.locator("#say").isHidden());
+    ok("값이 $5를 넘으면 사라고 안 함", await p.evaluate(() => { const P = BX.P, k = P.pmax; P.pmax = 1.2; BX.think(); const w = BX.T.sig.filter(g => g.s === "KIMC")[0], y = BX.T.top[0]; P.pmax = k; BX.think(); return (!w || !!w.why) && !(y && y.k === "buy") && BX.T.top[0].k === "buy"; }));
     await p.click("#why summary"); ok("왜요?를 누르면 까닭이 나옴", /내려왔어요/.test(await txt(p, "#why"))); await p.clock.runFor(35e3); ok("다시 그려도 까닭이 열려 있음", await p.evaluate(() => document.getElementById("why").open));
     await p.click("nav button[data-room=book]"); ok("다른 방에서는 한 줄", /KIMC, 지금 사요/.test(await txt(p, "#say")), await txt(p, "#say")); await p.click("#say"); ok("한 줄을 누르면 그 종목 차트로", await p.locator('nav button[data-room=trade].on').count() === 1 && await p.locator('.row[data-s="KIMC"] svg.ch').count() === 1);
     await p.click("nav button[data-room=today]"); await p.click('[data-a="todo"]'); await p.click('[data-a="paper"]'); await p.click("nav button[data-room=today]"); ok("사고 나면 내 것을 들고 있다고 말함", /내 가상 매매/.test(await txt(p, ".hero")) && /KIMC, 들고 있어요/.test(await txt(p, "h1")), await txt(p, ".hero"));

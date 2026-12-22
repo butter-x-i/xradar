@@ -27,7 +27,7 @@
   function hm(t) { var k = kst(t); return (k.h < 10 ? "0" : "") + k.h + ":" + (k.mi < 10 ? "0" : "") + k.mi; }
   function addDay(d, n) { return new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
   var OFF = "2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24".split(" ");   // 뉴욕거래소 쉬는 날
-  var HALF = "2026-12-24 2027-11-26".split(" ");                                                                                                         // 오후 1시(동부)에 닫는 날
+  var HALF = "2026-11-27 2026-12-24 2027-11-26".split(" ");                                                                                                         // 오후 1시(동부)에 닫는 날
   function isOpen(d) { var w = new Date(d + "T00:00:00Z").getUTCDay(); return w > 0 && w < 6 && OFF.indexOf(d) < 0; }
   function close(d) { return HALF.indexOf(d) >= 0 ? 780 : 960; }
   function nextOpen(d) { var i = 0; do { d = addDay(d, 1); } while (!isOpen(d) && ++i < 15); return d; }
