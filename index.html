@@ -87,6 +87,17 @@ inTab = it => tab in STG5 ? (stg(it) === STG5[tab] || (tab === "s1" && last(it).
 const render0 = render;  // 버터 12/18 22:22 "큰 차트 보다가 갑자기 목록으로": 큰 차트·📐·🔍 열린 동안엔 목록을 다시 그리지 않고, 닫히면 한 번에
 render = function () { if (document.querySelector(".xlc.xlc-fs, #bxan, #bxs")) { window.__xPend = 1; return; } window.__xPend = 0; return render0.apply(this, arguments); };
 setInterval(() => { if (window.__xPend && !document.querySelector(".xlc.xlc-fs, #bxan, #bxs")) render(); }, 700);
+/* 버터 12/22 19:10 "테마에서 티커 누르면 종목 메인으로": 알림이 안 뜬 종목은 목록에 없어 지표 창이 열렸음 → 메인 맨 위에 그 종목 칸을 잠깐 만들어 펼침. 접거나 다른 종목을 펼치면 사라짐. D(알림 자료)에는 안 넣음 */
+let guest = null; const render1 = render, KEX = {NAS: 201, NYS: 200, AMS: 202};
+render = function () {
+  const v = render1.apply(this, arguments); if (guest && open !== guest) guest = null; if (!guest || !D || window.__xPend || view !== "alert" || (D.items || []).some(x => x.s === guest)) return v;
+  const R = window.__rankList && window.__rankList(), i = R && R.r ? R.r.findIndex(x => x.s === guest) : -1, k = i >= 0 ? R.r[i] : null, p = k && k.last > 0 ? k.last : null, w = document.createElement("div");
+  w.innerHTML = row({s: guest, n: 0, rh0: null, rh: p, hi: 0, pc: p ? p / (1 + k.rate / 100) : null, a: [{t: Date.now() / 1000, k: "", g: ""}], sp: [], url: k && KEX[k.ex] ? `https://stock.kakaopaysec.com/stock/info/${KEX[k.ex]}/${guest}/X?public=true` : ""});
+  const r = w.firstElementChild, t = r.querySelector(".t"), b = r.querySelector(".badge"), c = r.querySelector(".det > .sub"); if (t) t.innerHTML = "<small>알림<br>없던 종목</small>"; if (b) b.style.display = "none"; if (c) c.textContent = "차트를 받는 중이에요"; r.dataset.guest = "1";
+  $("main").querySelectorAll(":scope > .empty").forEach(x => x.remove()); $("main").prepend(r); return v;
+};
+window.__xGuestOn = () => !!guest;
+window.__xGuest = s => { if (!/^[A-Z.]{1,8}$/.test(s)) return false; guest = open = s; render(); return true; };
 function chart(it) {
   const p = (it.sp || []).map(x => x[1]).filter(v => v > 0); if (p.length < 2) return "<div class='sub'>차트 자료가 아직 없어요</div>";
   const lv = [it.pc, it.base].filter(v => v > 0), lo = Math.min(...p, ...lv) * 0.99, hi = Math.max(...p, ...lv) * 1.01, W = 320, H = 150;
@@ -176,7 +187,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 </script>
 <script src="sa.js"></script>
 <script src="lead.js?3"></script>
+<script src="bix2/engine.js"></script>
+<script src="bix2/tutor.js"></script>
+<script src="pick.js"></script>
+<script src="isin.js"></script>
 <script src="kakao.js"></script>
 <script>/* BiX 베타 여는 단추 (엑스 12/22, 이름은 버터 12/22 17:53) · 앱 안에서만 제목 줄 빈 곳에 하나 · 위 줄은 그대로 */(function () { var h = document.querySelector("header h1"), u = document.getElementById("upd"); if (!window.XRN || !h || !u || document.getElementById("bx2go")) return; var b = document.createElement("button"); b.id = "bx2go"; b.type = "button"; b.textContent = "BiX 베타"; b.style.cssText = "margin-left:8px;padding:3px 11px;border:1px solid #F5C451;border-radius:14px;background:none;color:#F5C451;font-size:12.5px;font-weight:700;line-height:1.5;vertical-align:middle;white-space:nowrap;flex:none"; b.addEventListener("click", function (e) { e.stopPropagation(); location.href = "bix2/index.html"; }); h.insertBefore(b, u); })();</script>
+<script src="nav.js"></script>
 </body>
 </html>

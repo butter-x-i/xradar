@@ -79,15 +79,23 @@
   /* ── 맨 위 시간표 한 줄 + ? (버터 13:51) · 모든 화면 ── */
   var SL = [[700, 930, "① 복기·고르기", "후보 10개 · 그래프 유형 붙이기", 930, "어제 알림·마쯔가 매매 복기 · 1주 최저 근처·거래 마른 종목 고르기 · 이미 오른 종목은 빼기"],
     [930, 1000, "② 준비", "3~5개로 줄이고 유형·가격 정하기", 955, "종목마다 유형(바닥·투매·5🧡)과 바닥가 적기 · 09~10시는 장 없음 · 10시 개장 전 걸어 둘 가격만 정하기"],
-    [1000, 1100, "③ 개장 관망", "지정가만 · 쫓지 않기", null, "개장 직후 급등은 쫓지 않기 · 정한 가격에 지정가만 · 첫 10분은 호가 비고 가격 튐 · 손절가 먼저 확인"],
+    [1000, 1100, "③ 개장 관망", "지정가만 · 쫓지 않기", null, "급등은 쫓지 않기 · 정한 가격에 지정가만 · 10:00~10:10은 호가 비고 가격 튐 · 손절가 먼저 확인"],
     [1100, 1330, "④ 줍기", "바닥·투매 두 번째 바닥만", 1330, "쫓지 않기 · 지정가만 · 1분 거래대금 ≥ 내 금액×10 · 손절 = 바닥 −3% · 13:30 넘으면 새로 안 사기"],
     [1330, 1630, "⑤ 팔기 집중", "알림 뜨면 1~3분 안 나눠 팔기", 1630, "만두·엑스 알림 = 사람 몰리는 때 = 팔 때 · 알림 뒤 새로 사지 않기 · ⅓씩 나눠 · 매수1호가에 바로"],
     [1630, 1800, "⑥ 정리·트레이닝", "남은 것 정리 · 트레이닝 1시간", 1750, "평단 아래 종목은 데이장 안에 정리 · 뉴스 좋은 것만 프리로 · 트레이닝 기록 보기"],
-    [1800, 1820, "⑦ 프리 개장", "평단 아래면 정리", null, "프리 첫 20분은 가격 튐 · 투매는 두 번째 바닥만 · 쫓지 않기"],
+    [1800, 1820, "⑦ 프리 개장", "평단 아래면 정리", null, "18:00~18:20은 가격 튐 · 투매는 두 번째 바닥만 · 쫓지 않기"],
     [1820, 2130, "⑧ 프리 팔기", "오를 때 ⅓씩", 2130, "오를 때 나눠 팔기 · 프리장은 오래 들수록 떨어지는 경향 · 새로 사면 작게"],
     [2130, 2230, "⑨ 관망", "전환 후보 2~3개만", 2230, "본장 넘어갈 후보만 고르기 · 새로 사지 않기"],
-    [2230, 2340, "⑩ 전환 구간", "프리 막판 줍기 · 본장 개장 팔기 (가설)", 2340, "아직 검증 안 된 방법 · 금액 작게 · 본장 개장 10분 안에 팔기"],
-    [2340, 2430, "⑪ 본장 첫 1시간", "00:30 전부 정리", 2430, "본장 개장 급등은 팔 때 · 00:30에 전부 정리하고 끝"]];
+    [2230, 2340, "⑩ 전환 구간", "22:30~23:30 줍기 · 23:30~23:40 팔기 (가설)", 2340, "아직 검증 안 된 방법 · 금액 작게 · 23:40까지 다 팔기"],
+    /* 버터 12/22 19:42 "늦게 자는건 상관없어" → 00:30에 끝내던 것을 타점 시간(00:00~04:30, 정리 05:50)에 맞춤 */
+    [2340, 2400, "⑪ 본장 팔기", "전부터 든 것 팔기", 2400, "오를 때 나눠 팔기 · 00:00에 전부터 든 것은 모두 정리 · 새로 사지 않기"],
+    [2400, 2830, "⑫ 타점만", "사기가 뜬 종목만 · 가상 먼저", 2830, "지표의 타점에 사기가 뜰 때만 사기 · 안 뜨면 안 사기 · 손절가 먼저 정하기"],
+    [2830, 2950, "⑬ 팔기만", "새로 사지 않기", 2950, "들고 있는 것만 타점대로 팔기 · 05:50에 남은 것 모두 정리"]];
+  /* 버터 12/22 19:43 "장별 특성도 간략히" · 숫자는 지난 27밤 1분봉(butter-team 연구/장별_특성.mjs). 크게 움직인 종목만 모은 자료라 방향(오른다·내린다)은 안 적음 */
+  var ZT = { 700: ["애프터 06:00~10:00", "복기만 해요. 06시 뒤 주문은 증권사에 연장 신청을 해야 돼요."],
+    1000: ["데이장 10:00~18:00", "로빈후드와 한투 가격이 달라요. 한투 가격만 보고 지정가로만 주문해요. 어느 시간이 좋은지는 아직 자료를 모으는 중이에요."],
+    1800: ["프리장 18:00~23:30", "거래가 뜸해요. 18:20~21:30에는 5분에 한 번꼴이었어요. 급히 팔기 어려우니 오를 때 나눠 팔아요. 이미 20% 넘게 오른 걸 따라 사면 손해가 컸어요. 눌렸을 때 산 것도 뚜렷한 이득은 없었어요."],
+    2340: ["본장 23:30~06:00", "거래가 가장 많아요. 23:30~23:40은 1분에 2.2%씩 출렁여서(18:20~21:30의 8배) 사지 않고 팔기만 해요. 00:00~00:30은 1.1%, 00:30~04:30은 0.6%로 가라앉아서 00:00부터 타점을 봐요. 04:30~05:50은 거래가 줄어 새로 안 사요. 다음 장으로 넘기면 거래가 말라 크게 잃을 수 있어서 05:50에 꼭 정리해요."] };
   function kHM() { var d = new Date(Date.now() + 9 * 3600e3); return d.getUTCHours() * 100 + d.getUTCMinutes(); }
   function slotNow() { var h = kHM(); if (h < 700) h += 2400; for (var i = 0; i < SL.length; i++) if (h >= SL[i][0] && h < SL[i][1]) return SL[i]; return null; }
   function minsTo(to) { var h = kHM(); if (h < 700) h += 2400; return (Math.floor(to / 100) * 60 + to % 100) - (Math.floor(h / 100) * 60 + h % 100); }
@@ -95,7 +103,7 @@
   function ttBar() {
     var host = document.querySelector("#bxhead") || document.querySelector("header"); if (!host) return;
     var b = $("#bxtt"); if (!b) { b = document.createElement("div"); b.id = "bxtt"; b.innerHTML = '<span class="tx"></span><span class="q">?</span>'; host.insertBefore(b, host.firstChild);
-      b.addEventListener("click", function (e) { if (e.target.closest(".q")) ttHelp(); }); }
+      b.addEventListener("click", function (e) { if (!e.target.closest("a,button")) ttHelp(); }); }
     else if (b.parentNode !== host || host.firstChild !== b) host.insertBefore(b, host.firstChild);
     var s = slotNow(), m = s && s[4] ? minsTo(s[4]) : null;
     var h = s ? '<b>' + s[2] + '</b> · ' + s[3] + (m != null && m >= 0 ? ' · <span class="d">' + hm4(s[4]) + "까지 " + m + "분</span>" : "") : "<b>쉬는 시간</b> · 07:00 복기부터";
@@ -103,10 +111,13 @@
     ttZ();
   }
   function ttHelp() {
-    var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop";
-    ov.innerHTML = '<div class="in"><b>' + (s ? s[2] + " · " + hm4(s[0]) + "~" + hm4(s[1]) : "쉬는 시간") + '</b><ul>' + (s ? s[5] : "00:30~07:00 · 매매 안 함 · 잠").split(" · ").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-      '</ul><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><button class="sb">닫기</button></div>';
+    /* 버터 12/22 19:33 "물음표 누르면 풀시간표 다 나오게": 지금 칸 하나 → 하루 전체. 지금 칸은 노랗게, 열면 그 자리가 보임 */
+    var s = slotNow(), ov = document.createElement("div"); ov.className = "bxpop"; var st = "padding:9px 10px;margin:0 -10px;border-bottom:1px solid #24344F;border-left:4px solid ";
+    ov.innerHTML = '<div class="in bxtt-all" style="max-height:84%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:12px"><b style="font-size:16px">하루 시간표</b><div class="hi">공통: 지정가만 · 알림 뒤 새로 사지 않기 · 손절 먼저 · 하루 계획 밖 종목 금지</div><div class="bxls" style="overflow-y:auto;overscroll-behavior:contain;margin-top:8px;padding:0 10px;position:relative">' +
+      SL.concat([[2950, 3100, "쉬는 시간", "매매 안 함", null, "07:00 복기부터 다시"]]).map(function (r) { var on = s ? r === s : r[0] === 2950, z = ZT[r[0]]; return (z ? '<div class="bxzt" style="margin:12px 0 4px;padding:9px 11px;border-radius:10px;background:#16243C;font-size:13px;color:#C9D3E3"><b style="display:block;font-size:14px;color:#6CB6FF">' + z[0] + "</b>" + esc(z[1]) + "</div>" : "") + '<div class="bxsl' + (on ? " on" : "") + '" style="' + st + (on ? "#F5C451;background:#1E2C45" : "transparent") + '"><div style="color:' + (on ? "#F5C451" : "#A9B5C9") + ';font-size:13px">' + hm4(r[0]) + "~" + hm4(r[1]) + (on ? " · 지금" : "") + "</div><b>" + esc(r[2]) + "</b> · " + esc(r[3]) + '<div style="color:#C9D3E3;font-size:13px">' + esc(r[5]) + "</div></div>"; }).join("") +
+      '</div><button class="sb" style="flex:none">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov);
+    var ls = ov.querySelector(".bxls"), on_ = ov.querySelector(".bxsl.on"); if (on_) ls.scrollTop = Math.max(0, on_.offsetTop - 60);
   }
   function popRules(title, lines) { var ov = document.createElement("div"); ov.className = "bxpop"; ov.innerHTML = '<div class="in"><b>' + esc(title) + '</b><ul>' + lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul><button class="sb">닫기</button></div>';
     ov.onclick = function (e) { if (e.target === ov || e.target.closest("button")) ov.remove(); }; document.body.appendChild(ov); }
@@ -121,7 +132,9 @@
     var ov = $("#bxs"); if (ov) ov.remove();
     var nb = document.querySelector('nav button[data-v="alert"]'); if (nb) nb.click();
     var sel = document.getElementById("xsortSel"); if (sel && !/^o:/.test(sel.value) && sel.value !== "t:all") { sel.value = "t:all"; sel.dispatchEvent(new Event("change")); }
-    (function go(n) { var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r) { if (n < 20) return setTimeout(function () { go(n + 1); }, 200); analyze(s); return; }
+    (function go(n) { var r = document.querySelector('.row[data-s="' + s + '"]'); if (!r) { var D = window.__xD, no = D && D.items && !D.items.some(function (x) { return x.s === s; });   /* 버터 12/22 19:10: 알림이 없던 종목은 메인에 칸을 만들어 감 (index.html의 __xGuest). 그것도 안 되면 전처럼 지표 */
+        if (window.__xGuest && (no && n > 0 || n >= 20) && window.__xGuest(s)) return setTimeout(function () { go(20); }, 50);
+        if (n < 20) return setTimeout(function () { go(n + 1); }, 200); toast(s + " 종목을 못 열었어요"); return; }
       if (!r.querySelector(".det")) r.click();
       setTimeout(function () { var r2 = document.querySelector('.row[data-s="' + s + '"]'), h = document.querySelector("header"); if (r2) window.scrollTo({ top: r2.getBoundingClientRect().top + scrollY - (h ? h.offsetHeight : 0) - 8, behavior: "smooth" }); }, 350); })(0);
   }
@@ -194,7 +207,7 @@
         var b = document.createElement("button"); b.type = "button"; b.className = "xdb " + d[0]; b.textContent = d[1];
         b.style.left = (xb.offsetLeft + (xb.offsetWidth + 6) * (k + 1)) + "px";
         b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); var sy = s || SYM; if (!sy) return toast("종목을 못 찾았어요");
-          if (k === 0) autoDraw(sy, b); else if (k === 1) analyze(sy); else if (k === 3) lineHelp(); else openSA(sy); });
+          if (k === 0) autoDraw(sy, b); else if (k === 1) { if (window.__bxPick) window.__bxPick.toggle(n, sy); else analyze(sy); } else if (k === 3) lineHelp(); else openSA(sy); });
         xb.parentNode.insertBefore(b, xb.nextSibling === null ? null : xb.nextSibling); });
     });
     document.querySelectorAll(".xlc").forEach(function (n) { var xb = n.querySelector(".xdb:not(.bx-au):not(.bx-in):not(.bx-zz)"), au = n.querySelector(".bx-au"), ib = n.querySelector(".bx-in"), zz = n.querySelector(".bx-zz"); if (!xb || !au || !ib || !xb.offsetWidth) return;
@@ -239,7 +252,10 @@
   /* 17:31 "봉을 못 받았어요": 앱 안 코드 여러 개가 window.__xr 을 덮어써서 내 응답이 버려졌을 수 있음
      → __xr 자리를 붙잡아 두고(누가 새로 넣어도 감쌈) bx로 시작하는 응답만 내가 받음 · 실패하면 이유를 화면에 */
   (function () { var inner = window.__xr;
-    function wrap(id, txt) { if (typeof id === "string" && XQ[id]) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = typeof txt === "string" ? (txt ? JSON.parse(txt) : null) : txt; } catch (e) { XERR = "응답 형식 다름: " + String(txt).slice(0, 60); } if (!d && !XERR) XERR = "빈 응답"; f(d); } return; } if (typeof inner === "function") return inner.apply(this, arguments); }
+    function wrap(id, txt) { if (typeof id === "string" && XQ[id]) { var f = XQ[id]; delete XQ[id]; if (f) { var d = null; try { d = typeof txt === "string" ? (txt ? JSON.parse(txt) : null) : txt; } catch (e) { XERR = "응답 형식 다름: " + String(txt).slice(0, 60); } if (!d && !XERR) XERR = "빈 응답"; f(d); } return; }
+      /* 로빈후드에 없는 종목을 메인에 펼치면 답에 빈 칸(null)이 섞이고, 앱 안 코드가 거기서 멈춰 다른 종목 값까지 안 바뀜 → 빈 칸만 빼고 넘김 (펼친 동안만) */
+      if (window.__xGuestOn && window.__xGuestOn() && typeof txt === "string" && /"results":\s*\[/.test(txt) && /[\[,]\s*null\s*[,\]]/.test(txt)) try { var o = JSON.parse(txt); o.results = o.results.filter(Boolean); txt = JSON.stringify(o); return inner && inner.call(this, id, txt); } catch (e) { if (o) throw e; }
+      if (typeof inner === "function") return inner.apply(this, arguments); }
     try { Object.defineProperty(window, "__xr", { configurable: true, get: function () { return wrap; }, set: function (v) { if (v !== wrap) inner = v; } }); } catch (e) { window.__xr = wrap; } })();
   function xrq(u, cb) {
     XERR = ""; if (!(window.XRN && XRN.req)) { XERR = "앱 통로(XRN.req) 없음"; cb(null); return; }
@@ -276,7 +292,8 @@
   var LAY = L.get("anlay2", { key: 1, vw: 1, rd: 0, fib: 0, zone: 1, tr: 1, vp: 0, ma: 1 }); if (LAY.pre == null) LAY.pre = 1; LAY.vw = 0;  /* 22:19 버터: VWAP·RSI는 메인 차트에 늘 · 📐는 특수 지표만 */
   var LAYN = [["pre", "선매수"], ["key", "핵심가격"], ["zone", "수요·공급"], ["tr", "추세선"], ["fib", "피보"], ["rd", "라운드"], ["vp", "매물대"], ["ma", "이평"]];
   function analyze(s) {
-    if (!s) return; var ov = document.createElement("div"); ov.id = "bxan";
+    if (!s) return; if (window.__bxPick) return window.__bxPick.go(s);   /* 버터 12/22 19:26: 따로 열지 않고 차트 위에서 고름 (pick.js) */
+    var ov = document.createElement("div"); ov.id = "bxan";
     ov.innerHTML = '<div class="hd"><b>📐 ' + esc(s) + '</b><span class="iv"><button data-i="minute" class="on">1분</button><button data-i="5minute">5분</button></span><button class="x">닫기</button></div>' +
       '<div class="ly">' + LAYN.map(function (l) { return '<button data-l="' + l[0] + '" class="' + (LAY[l[0]] ? "on" : "") + '">' + l[1] + "</button>"; }).join("") + '</div><canvas></canvas><div class="sm">불러오는 중…</div>' +
       '<div class="hi">트레이더들이 손으로 긋는 선을 과거 봉으로 계산해 그은 거예요. 미래 예측이 아니고, 로빈후드 시세라 데이장엔 한투 가격과 다를 수 있어요.</div>';
@@ -338,6 +355,7 @@
         if (!pre.length || p - pre[pre.length - 1].i > 10) pre.push({ i: p, t: b.t, amt: b.v * b.c, px: b.c, up15: mx ? mx / b.c - 1 : null }); } }
     return { pre: pre, last: last, hod: hod, lod: lod, curS: curS, prevS: prevS, vw: vw, sd: b1, rd: rd, fib: fib, dz: dz, sz: sz, up: tline("l"), dn: tline("h"), poc: lo + st * (pk + 0.5), vah: lo + st * (a2 + 1), val: lo + st * a1, ma: ma, rsi: rsi };
   }
+  window.__bxCalc = { calcPro: calcPro, xrq: xrq };
   function draw(ov, H, pc, Dd) {
     var cv = $("canvas", ov), W = cv.clientWidth || 360, Ht = Math.max(320, innerHeight - 260), dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = Ht * dpr; cv.style.height = Ht + "px";
     var x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Ht);
@@ -664,6 +682,7 @@
       else if (d.k === "t") { var x1 = TX(d.a[0]), y1 = Y(d.a[1]), x2 = TX(d.b[0]), y2 = Y(d.b[1]); if (x2 === x1) return; var ye = y1 + (y2 - y1) / (x2 - x1) * (W - R - x1), upL = d.nm ? d.nm === "u" : y2 < y1;
         tag(ye, upL ? "상승 추세선 · 깨지면 손절" : "하락 추세선 · 뚫으면 돌파", "#F472B6"); } });
     if (vwNow != null) tag(Y(vwNow), "VWAP " + fm(vwNow) + (last >= vwNow ? " · 위(사는 쪽)" : " · 아래(파는 쪽)"), "#FB923C");
+    if (window.__bxPick) try { window.__bxPick.draw(g, s, { vis: vis, N: N, W: W, R: R, T: T, PB: PB, hi: hi, lo: lo, X: X, Y: Y, dtb: dtb, tag: tag }); } catch (e) { window.__bxPickErr = e.message; }
   }
   function lineHelp() { popRules("차트 선 읽는 법", [
     "하늘색 가로선 = 여러 번 멈춘 가격. 지금가보다 위면 저항(막히기 쉬움 · 뚫으면 다음 선까지), 아래면 지지(받치기 쉬움 · 깨지면 다음 선까지)",
