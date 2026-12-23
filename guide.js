@@ -87,9 +87,11 @@
   }
   function price(s) { var B = bars(s), b = B[B.length - 1], q = Q[s]; return q && Date.now() - q.t < 2e4 ? q.p : b ? b.c : 0; }
   function held(s) { var i = ((window.__xD && window.__xD.items) || []).filter(function (x) { return x.s === s; })[0]; return i && i.hold && i.hold.avg > 0 ? +i.hold.avg : 0; }
-  function avgOf(s) { return held(s) || (ST[s] && ST[s].avg) || 0; }
+  /* 내가 적은 보유(own.js)와 같은 기록을 씀. 거기서 팔았다고 적으면 여기서도 끝 */
+  function mine(s) { return window.BXOW ? BXOW.avg(s) : 0; }
+  function avgOf(s) { return held(s) || mine(s) || (ST[s] && !ST[s].own && ST[s].avg) || 0; }
   function state(s, avg, px) {
-    var o = ST[s], L = lev(s), n = Date.now(), v; if (!o || o.avg !== avg) { o = ST[s] = { avg: avg, t: n, stop: 0, out: 0, p0: px, log: [] }; save(); }
+    var o = ST[s], L = lev(s), n = Date.now(), v; if (!o || o.avg !== avg) { o = ST[s] = { avg: avg, t: n, stop: 0, out: 0, p0: px, log: [], own: mine(s) > 0 ? 1 : 0 }; save(); }
     if (!o.stop && L && (v = G.stopOf(L.M, px)) > 0 && v < px) { o.stop = v; o.p0 = px; o.t0 = n; save(); }
     /* 1분봉이 손절 값 아래에서 끝났나: 차트의 봉, 봉이 없는 때는 여기서 본 마지막 값 */
     if (o.stop && !o.out) { bars(s).some(function (b) { if (b.t >= o.t0 && b.t + 6e4 <= n && b.c <= o.stop) { o.out = b.t + 6e4; return true; } return false; }); var m = MN[s]; if (!o.out && m && m.end && m.end.t >= o.t0 && m.end.p <= o.stop) o.out = m.end.t + 6e4; if (o.out) save(); }
@@ -126,8 +128,8 @@
   }
   function act(n, s, k) {
     if (k === "n" || k === "h") TAB[s] = k; if (k === "mo") OPEN[s] = !OPEN[s];
-    if (k === "buy") { var v = parseFloat(((n.querySelector("input") || {}).value || "").replace(/[^0-9.]/g, "")), p = price(s); if (!(v > 0) || p > 0 && (v > p * 20 || v < p / 20)) { var w = n.querySelector("p"); if (w) w.textContent = "산 값을 숫자로 다시 넣어 주세요"; return; } ST[s] = null; delete ST[s]; ST[s] = { avg: v, t: Date.now(), stop: 0, out: 0, log: [] }; save(); if (document.activeElement) document.activeElement.blur(); }
-    if (k === "sold") { delete ST[s]; TAB[s] = "n"; save(); }
+    if (k === "buy") { var v = parseFloat(((n.querySelector("input") || {}).value || "").replace(/[^0-9.]/g, "")), p = price(s); if (!(v > 0) || p > 0 && (v > p * 20 || v < p / 20)) { var w = n.querySelector("p"); if (w) w.textContent = "산 값을 숫자로 다시 넣어 주세요"; return; } ST[s] = null; delete ST[s]; if (window.BXOW && BXOW.buy(s, v)) v = mine(s) || v; ST[s] = { avg: v, t: Date.now(), stop: 0, out: 0, log: [], own: window.BXOW ? 1 : 0 }; save(); if (document.activeElement) document.activeElement.blur(); }
+    if (k === "sold") { if (mine(s)) BXOW.sell(s, price(s)); delete ST[s]; TAB[s] = "n"; save(); }
     if (k === "new" && ST[s]) { ST[s].stop = 0; ST[s].out = 0; save(); }
     if (k === "raise" && ST[s]) { var c = say(s); if (c && c.raise) { ST[s].stop = c.raise; ST[s].t0 = Date.now(); save(); } }
     n.__h = ""; tick(); dispatchEvent(new Event("resize"));

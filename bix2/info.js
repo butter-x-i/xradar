@@ -45,6 +45,6 @@
   X.relayOf = function (s, own) { return ((T.say || []).filter(function (c) { return c.s === s && !!c.own === !!own; })[0] || {}).relay; };
   X.relay = function (q) {
     if (!q) return "";
-    return '<div class="rl"><ol>' + ["손절 쪽", "산 값 아래", "산 값 위", "1차 가까이", "절반 판 뒤"].map(function (n, i) { return '<li class="' + (i === q.z ? "on" + (i < 1 ? " d" : i > 2 ? " u" : "") : "") + '">' + n + "</li>"; }).join("") + '</ol><p class="s">' + X.esc(q.see) + "</p>" + (q.rec ? '<p class="sub">' + X.esc(q.rec) + "</p>" : "") + '<p class="sub">' + X.esc(q.path.join(" → ")) + "</p></div>";
+    return '<div class="rl"><ol>' + (q.re ? ["손절 쪽", "산 값 아래", "산 값 위", "팔 값 가까이"] : ["손절 쪽", "산 값 아래", "산 값 위", "1차 가까이", "절반 판 뒤"]).map(function (n, i) { return '<li class="' + (i === q.z ? "on" + (i < 1 ? " d" : i > 2 ? " u" : "") : "") + '">' + n + "</li>"; }).join("") + '</ol><p class="s">' + X.esc(q.see) + "</p>" + (q.rec ? '<p class="sub">' + X.esc(q.rec) + "</p>" : "") + '<p class="sub">' + X.esc(q.path.join(" → ")) + "</p></div>";
   };
 })();

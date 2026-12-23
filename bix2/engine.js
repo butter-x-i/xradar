@@ -111,6 +111,23 @@
     }
     return out;
   }
+  /* 한 번 끝난 종목에 다시 들어감 (버터 12/23 "한번 들어갔던 종목은 다시 들어가지 않는다는 거는 말이 안 되는 거야"). 하룻밤에 몇 번이든
+     전날보다 30% 넘게 오른 뒤 고점에서 30% 넘게 빠지고, 바닥을 20~90분 지키고, 돌아서는 봉 다음 시가. +20%에 다 팔고 −10%에 손절. from = 앞 매매가 끝난 분, led = 대장이 된 분
+     자리 찾기는 본 앱 guide.js의 rounds와 같음 (시험: butter-team 연구/차트_튜터/장부_다시.mjs) */
+  var RE = { off: 0.25, near: 0.15, h0: 20, h1: 90, tp: 0.2, sl: 0.1 };
+  function again(A, pc, P, d, from, led) {
+    P = P || RULE; var h = hours(d || "2026-12-01", P), C = P.cost, H = 0, L = Infinity, Lm = 0, out = [], i, b, z, x, e, o, p, wait = from;
+    for (i = 0; i < A.length; i++) {
+      b = A[i]; z = A[i - 1]; if (b[2] > H) { H = b[2]; L = Infinity; } if (b[3] < L) { L = b[3]; Lm = b[0]; }
+      if (!z || b[0] <= wait || b[0] < led || b[0] < h.mFrom - 30 || b[0] >= h.mOut - 20 || !(pc > 0) || H < pc * (1 + P.run) || L > H * (1 - P.drop)) continue;
+      if (b[0] - Lm < RE.h0 || b[0] - Lm >= RE.h1 || !(b[4] > b[1] && b[4] > z[2]) || b[4] > H * (1 - RE.off) || b[4] > L * (1 + RE.near)) continue;
+      x = A[i + 1]; if (!x) break; if (x[0] - b[0] > 15 || x[1] > b[4] * (1 + P.chase)) continue; e = x[1] * (1 + C.in); if (e < P.pmin || e > P.pmax) continue;
+      p = { stop: e * (1 - RE.sl), tp1: e * (1 + RE.tp), tp2: e * (1 + RE.tp) }; o = { sig: b[0], lim: b[4] * (1 + P.chase), m: x[0], e: e, stop: p.stop, tp1: p.tp1, tp2: p.tp2, R: RE.sl, L: L, H: H, legs: [], why: "", m2: 0, i: i + 1, i2: 0, re: out.length + 2 };
+      if (x[3] <= p.stop) end(o, "sl", Math.min(e, p.stop) * (1 - C.stop), x[0], i + 1); else follow(o, p, A, i + 2, h, P);
+      o.ret = pay(o, 2, 1, P) / (2 * e); out.push(o); if (o.open) break; wait = o.m2;
+    }
+    return out;
+  }
   /* 산 뒤: 손절 → 1차 절반 → 2차 나머지 → 정리 시간. 앱의 가상 장부와 손으로 산 가상 매매가 같이 씀 */
   function follow(o, p, A, i, h, P) {
     var C = P.cost, n = A.length, k;
@@ -189,5 +206,5 @@
     });
     return o.sort(function (a, b) { return a[0] - b[0]; });
   }
-  return { RULE: RULE, RH: RH, EXAM: EXAM, LEAD: LEAD, board: board, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, prevOpen: prevOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, follow: follow, pay: pay, night: night, score: score, exam: exam, bars: bars };
+  return { RE: RE, again: again, RULE: RULE, RH: RH, EXAM: EXAM, LEAD: LEAD, board: board, rule: rule, dst: dst, et: et, at: at, kst: kst, hm: hm, addDay: addDay, isOpen: isOpen, nextOpen: nextOpen, prevOpen: prevOpen, close: close, zone: zone, hours: hours, ZN: ZN, start: start, push: push, look: look, plan: plan, size: size, guard: guard, play: play, follow: follow, pay: pay, night: night, score: score, exam: exam, bars: bars };
 });

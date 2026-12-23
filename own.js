@@ -1,0 +1,21 @@
+/* 내가 진짜로 산 종목 (아이 12/23, 버터 "한 종목 샀거든. 근데 그걸 구매했다고 표시할 수가 없다고")
+   앱의 보유·관심 "내 보유"와 같은 기록(mytrades)을 읽고 씀. 그래서 베타에서 적어도 메인 보유에, 메인에서 적어도 베타에 보임. 이 폰에만 저장. 주문은 안 나감
+   기록 한 줄 = {id, t, k: "b" 샀음 | "s" 팔았음, s, p 값, q 주 수(없으면 0이나 null)}. 평단 셈은 앱(quote.js book)과 같음 */
+(function (g) {
+  "use strict";
+  var K = "mytrades", memo = { k: null, H: {} };
+  function raw() { try { return g.localStorage.getItem(K) || "[]"; } catch (e) { return "[]"; } }
+  function load() { try { var a = JSON.parse(raw()); return Array.isArray(a) ? a.filter(Boolean) : []; } catch (e) { return []; } }
+  function count(L) {
+    var H = {}; L.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (x) {
+      var h = H[x.s] || (H[x.s] = { q: 0, c: 0, cq: 0, w: false, pw: null, t: 0 }), p = x.p > 0 ? +x.p : null, q = x.q > 0 ? +x.q : null, n, f;
+      if (x.k === "b") { if (!h.q && !h.w) h.t = x.t; if (q) { h.q += q; if (p) { h.c += p * q; h.cq += q; } } else { h.w = true; if (p) h.pw = p; } }
+      else { n = q ? Math.min(q, h.q) : h.q; f = h.q > 0 ? n / h.q : 1; h.c -= h.c * f; h.cq -= h.cq * f; h.q -= n; if (h.q <= 1e-9) { h.q = h.c = h.cq = 0; } if (!q || h.q === 0) { h.w = false; h.pw = null; } }
+    });
+    var o = {}; Object.keys(H).forEach(function (s) { var h = H[s]; if (h.q > 0 || h.w) o[s] = { s: s, avg: h.cq > 0 ? h.c / h.cq : h.pw || 0, q: h.q, t: h.t }; }); return o;
+  }
+  function all() { var k = raw(); if (memo.k !== k) memo = { k: k, H: count(load()) }; return memo.H; }
+  function put(k, s, p, q) { if (!/^[A-Z.]{1,8}$/.test(s)) return false; var L = load(); L.push({ id: Date.now(), t: Date.now(), k: k, s: s, p: p > 0 ? +p : null, q: q > 0 ? +q : null }); try { g.localStorage.setItem(K, JSON.stringify(L)); return true; } catch (e) { return false; } }
+  var X = { all: all, get: function (s) { return all()[s] || null; }, avg: function (s) { return (all()[s] || {}).avg || 0; }, buy: function (s, p, q) { return put("b", s, p, q); }, /* 산 값을 고침: 아직 하나도 안 판 보유만 */ fix: function (s, p, q) { var h = all()[s], L = load(); if (!h || L.some(function (x) { return x.s === s && x.k === "s" && x.t >= h.t; })) return false; L = L.filter(function (x) { return !(x.s === s && x.t >= h.t); }); L.push({ id: Date.now(), t: h.t, k: "b", s: s, p: +p, q: q > 0 ? +q : null }); try { g.localStorage.setItem(K, JSON.stringify(L)); return true; } catch (e) { return false; } }, sell: function (s, p) { return all()[s] ? put("s", s, p, null) : false; }, count: count };
+  g.BXOW = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+})(typeof window !== "undefined" ? window : globalThis);

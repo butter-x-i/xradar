@@ -126,7 +126,7 @@
   }
   function row(id, r) {
     var p = plan(id, r), o = own(r.s), c = o && held(r.s), t = c || say(id, r, p), on = X.open === r.s;
-    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub ' + (c ? "g" : t.c) + '">' + X.esc(t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
+    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub ' + (c ? "g" : t.c) + '">' + X.esc(t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + X.ownBox(r.s) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
   }
   /* 뺀 종목은 이름을 남겨서 무엇이 빠졌는지 보이게 */
   function cut() {
