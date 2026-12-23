@@ -7,26 +7,28 @@
 (function (g, f) { var c = f(); if (typeof module === "object" && module.exports) module.exports = c; else g.BXLD = c; })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var W = [-3.932, 2.085, 1.108, 0.710, 1.207, 1.267, 0.331];                    // 기본 · 다음 순위와 벌어진 정도 · 3등 안 · 오른 폭 · +50%를 지킨 시간 · 본장 · 01시 뒤
-  var STEP = [[.3, "조짐"], [.5, "유력"], [.8, "대장"]], HOLD = 2, LAST = 870, SEAT = 18e4;      // 단계마다 확률 문턱 · 몇 분 이어져야 켜지나 · 새로 찾는 마지막 시각(동부 분, 겨울 04:30)
-  var FULL = { rank: 1e6, min: 3e5, pre: 0, a5: 1e6 }, RH = { rank: 5e5, min: 1.5e5, pre: 2e5, a5: 5e5 };   // 거래대금 기준(달러). 로빈후드 거래량은 전체의 절반쯤이라 반으로
+  var STEP = [[.3, "조짐"], [.5, "유력"], [.8, "대장"]], HOLD = 2, LAST = 1199, SEAT = 18e4;     // 단계마다 확률 문턱 · 몇 분 이어져야 켜지나 · 새로 찾는 마지막 시각(버터 12/23 "모든 장에서 다 해": 04:30 → 장이 끝날 때까지)
+  var FULL = { rank: 1e6, min: 3e5, pre: 0, day: 0, a5: 1e6 }, RH = { rank: 5e5, min: 1.5e5, pre: 2e5, day: 6e4, a5: 5e5 };   // 거래대금 기준(달러). 로빈후드 거래량은 전체의 절반쯤이라 반으로
 
   /* ── 시계 (미국 서머타임·휴장·일찍 닫는 날) ── */
   function dst(t) { var y = new Date(t).getUTCFullYear(), a = new Date(Date.UTC(y, 2, 1)).getUTCDay(), b = new Date(Date.UTC(y, 10, 1)).getUTCDay(); return t >= Date.UTC(y, 2, 8 + (7 - a) % 7, 7) && t < Date.UTC(y, 10, 1 + (7 - b) % 7, 6); }
   function et(t) { var x = new Date(t - (dst(t) ? 4 : 5) * 36e5); return { d: x.toISOString().slice(0, 10), m: x.getUTCHours() * 60 + x.getUTCMinutes(), w: x.getUTCDay(), s: x.getUTCSeconds() }; }
   function hm(d, m) { var t = Date.parse(d + "T00:00:00Z") + m * 6e4 + 5 * 36e5; if (dst(t)) t -= 36e5; return new Date(t + 9 * 36e5).toISOString().slice(11, 16); }   // 동부 날짜·분 → 한국 시각
   var OFF = "2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24", HALF = "2026-12-24 2027-11-26";
-  /* 지금 밤: k = pre(프리장) · reg(본장) · ""(그 밖). last = 새로 찾는 마지막 분, out = 그만 보는 분 */
+  function isOpen(d) { var w = new Date(d + "T00:00:00Z").getUTCDay(); return w > 0 && w < 6 && OFF.indexOf(d) < 0; }
+  function add(d, n) { return new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
+  /* 지금 장: k = day(데이장) · pre · reg(본장) · aft(애프터) · ""(쉬는 날). d = 거래일, m = 그 거래일의 동부 분(데이장은 −240~239). next = 쉬는 중이면 다음에 여는 거래일 */
   function night(t) {
-    var e = et(t), open = e.w > 0 && e.w < 6 && OFF.indexOf(e.d) < 0, cut = HALF.indexOf(e.d) >= 0 ? 180 : 0, out = 950 - cut;
-    return { d: e.d, m: e.m, s: e.s, last: LAST - cut, out: out, k: !open || e.m < 240 || e.m >= out ? "" : e.m < 570 ? "pre" : "reg" };
+    var e = et(t), d = e.m >= 1200 ? add(e.d, 1) : e.d, m = e.m >= 1200 ? e.m - 1440 : e.m, half = HALF.indexOf(d) >= 0, c = half ? 780 : 960, out = half ? 1020 : 1200, x = d, i = 0, k = !isOpen(d) || m >= out ? "" : m < 240 ? "day" : m < 570 ? "pre" : m < c ? "reg" : "aft";
+    if (!k) { if (m >= out) x = add(x, 1); while (!isOpen(x) && ++i < 15) x = add(x, 1); } return { d: d, m: m, s: e.s, last: LAST, out: out, k: k, next: x };
   }
 
   /* ── 한 시각의 순위표 ── R: [{px, g(오른 비율), amt(거래대금), held(+50%를 지킨 분)}] → rank, next(다음 순위의 오른 비율), p(확률)를 채움 */
   function table(R, m, o) {
-    var reg = m >= 575, need = reg ? o.rank : o.pre, T = R.filter(function (r) { return r.px >= .1 && r.amt >= need; }).sort(function (a, b) { return b.g - a.g; });
+    var reg = m >= 575, low = m < 240 ? o.day || 0 : o.pre, need = reg ? o.rank : low, T = R.filter(function (r) { return r.px >= .1 && r.amt >= need; }).sort(function (a, b) { return b.g - a.g; });
     var g3 = T[2] ? T[2].g : .1, g4 = T[3] ? T[3].g : .1; R.forEach(function (r) { r.rank = 0; r.p = 0; }); T.forEach(function (r, i) { r.rank = i + 1; });
     R.forEach(function (r) {
-      var top = r.rank > 0 && r.rank <= 3; r.next = top ? g4 : g3; if (!(r.px > 0) || r.g < .3 || r.amt < (reg ? o.min : o.pre)) return;
+      var top = r.rank > 0 && r.rank <= 3; r.next = top ? g4 : g3; if (!(r.px > 0) || r.g < .3 || r.amt < (reg ? o.min : low)) return;
       r.p = 1 / (1 + Math.exp(-(W[0] + W[1] * Math.min(3, Math.max(-2, 2 * Math.log((1 + r.g) / (1 + r.next)))) + (top ? W[2] : 0) + W[3] * Math.log((1 + Math.min(r.g, 4)) / 1.3) / Math.LN2 + W[4] * Math.min(1, r.held / 30) + (reg ? W[5] : 0) + (m >= 660 ? W[6] : 0))));
     });
     return T;
@@ -34,14 +36,14 @@
   /* ── 밤 처음부터 1분씩 ── L: [{s, pc(전날 종가), A: [[동부 분, 시가, 고가, 저가, 종가, 거래량], …] 시간순}], upto = 끝난 마지막 봉. 그 분까지 나온 봉만 써요 */
   function scan(L, upto, o, last, each) {
     o = o || RH; last = last || LAST;
-    var S = L.map(function (x) { return { s: x.s, pc: x.pc, A: x.A, i: 0, px: 0, g: -1, pre: 0, reg: 0, amt: 0, hi: 0, held: 0, p: 0, rank: 0, next: 0, run: [0, 0, 0], on: [0, 0, 0], at: [0, 0, 0], P: new Float32Array(1200), C: new Float64Array(1200), V: new Float64Array(1200) }; });
-    for (var m = 240; m <= upto; m++) {
+    var S = L.map(function (x) { return { s: x.s, pc: x.pc, A: x.A, i: 0, px: 0, g: -1, pre: 0, reg: 0, amt: 0, hi: 0, held: 0, p: 0, rank: 0, next: 0, run: [0, 0, 0], on: [0, 0, 0], at: [0, 0, 0], P: new Float32Array(1440), C: new Float64Array(1440), V: new Float64Array(1440) }; });
+    for (var m = L.some(function (x) { return x.A.length && x.A[0][0] < 240; }) ? -240 : 240; m <= upto; m++) {          // P·C·V의 자리 = 분 + 240
       S.forEach(function (x) {
         while (x.i < x.A.length && x.A[x.i][0] <= m) { var b = x.A[x.i++], v = b[4] * b[5]; x.px = b[4]; if (b[0] >= 570) x.reg += v; else x.pre += v; if (b[2] > x.hi) x.hi = b[2]; }
-        x.g = x.px > 0 ? x.px / x.pc - 1 : -1; x.held = x.g >= .5 ? x.held + 1 : 0; x.amt = m >= 575 ? x.reg : x.pre; x.C[m] = x.px; x.V[m] = x.pre + x.reg;
+        x.g = x.px > 0 ? x.px / x.pc - 1 : -1; x.held = x.g >= .5 ? x.held + 1 : 0; x.amt = m >= 575 ? x.reg : x.pre; x.C[m + 240] = x.px; x.V[m + 240] = x.pre + x.reg;
       });
       if (m < 570 || m >= 575) table(S, m, o);                                   // 개장 뒤 5분은 거래대금이 덜 모여서 직전 확률을 그대로 둠
-      S.forEach(function (x) { x.P[m] = x.p; STEP.forEach(function (t, k) { x.run[k] = x.p >= t[0] ? x.run[k] + 1 : 0; if (!x.on[k] && x.run[k] >= HOLD && m <= last) { x.on[k] = m; x.at[k] = x.px; } }); });
+      S.forEach(function (x) { x.P[m + 240] = x.p; STEP.forEach(function (t, k) { x.run[k] = x.p >= t[0] ? x.run[k] + 1 : 0; if (!x.on[k] && x.run[k] >= HOLD && m <= last) { x.on[k] = m || .1; x.at[k] = x.px; } }); });
       if (each) each(m, S);                                                      // 시험용: 1분마다 그때까지의 상태
     }
     return S;
@@ -51,18 +53,18 @@
     o = o || RH; last = last || LAST;
     var R = S.map(function (x) {
       var q = Q[x.s], px = q > 0 && x.px > 0 && q / x.px < 1.6 && x.px / q < 1.6 ? q : x.px, g = px > 0 ? px / x.pc - 1 : -1, lo = px, k;
-      for (k = Math.max(240, m - 10); k < m; k++) if (x.C[k] > 0 && x.C[k] < lo) lo = x.C[k];
-      return { x: x, s: x.s, px: px, g: g, amt: m >= 575 ? x.reg : x.pre, held: g >= .5 ? x.held + 1 : 0, hi: Math.max(x.hi, px), jump: lo > 0 ? px / lo - 1 : 0, a5: x.V[m - 1] - (x.V[m - 6] || 0), p: x.p, rank: x.rank, next: x.next, on: x.on.slice(), at: x.at.slice() };
+      for (k = Math.max(0, m + 230); k < m + 240; k++) if (x.C[k] > 0 && x.C[k] < lo) lo = x.C[k];
+      return { x: x, s: x.s, px: px, g: g, amt: m >= 575 ? x.reg : x.pre, held: g >= .5 ? x.held + 1 : 0, hi: Math.max(x.hi, px), jump: lo > 0 ? px / lo - 1 : 0, a5: (x.V[m + 239] || 0) - (x.V[m + 234] || 0), p: x.p, rank: x.rank, next: x.next, on: x.on.slice(), at: x.at.slice() };
     });
     if (m < 570 || m >= 575) table(R, m, o); else R.forEach(function (r) { r.p = r.x.p; });
-    R.forEach(function (r) { STEP.forEach(function (t, k) { if (!r.on[k] && r.x.run[k] >= HOLD - 1 && r.p >= t[0] && m <= last) { r.on[k] = m; r.at[k] = r.px; } }); r.step = r.p >= .8 ? 2 : r.p >= .5 ? 1 : r.p >= .3 ? 0 : -1; r.sign = signs(r, m); r.lit = r.sign.filter(Boolean).length; });
+    R.forEach(function (r) { STEP.forEach(function (t, k) { if (!r.on[k] && r.x.run[k] >= HOLD - 1 && r.p >= t[0] && m <= last) { r.on[k] = m || .1; r.at[k] = r.px; } }); r.step = r.p >= .8 ? 2 : r.p >= .5 ? 1 : r.p >= .3 ? 0 : -1; r.sign = signs(r, m); r.lit = r.sign.filter(Boolean).length; });
     return R.sort(function (a, b) { return b.p - a.p || b.g - a.g; });
   }
   /* 네 가지 조짐: 3등 안 · +80% 넘음 · 다음 순위(4등)보다 1.5배 높음 · +50% 위에서 30분 버팀 */
   function signs(r) { return [r.rank > 0 && r.rank <= 3, r.g >= .8, (1 + r.g) / (1 + r.next) >= 1.5, r.held >= 30]; }
   /* 1위가 바뀌었는지. Z = {top, c, at}, s = 지금 1위(없으면 ""), t = 지금(ms). 새 1위가 3분 이어지면 그 이름을 한 번 돌려줌 (1분만 보면 하룻밤 20번, 3분이면 8번) */
   function seat(Z, s, t) { if (!s || s === Z.top) { Z.c = ""; return ""; } if (!Z.top) { Z.top = s; return ""; } if (s !== Z.c) { Z.c = s; Z.at = t; return ""; } if (t - Z.at < SEAT) return ""; Z.top = s; Z.c = ""; return s; }
-  return { seat: seat, W: W, STEP: STEP, LAST: LAST, FULL: FULL, RH: RH, et: et, hm: hm, night: night, table: table, scan: scan, live: live, signs: signs };
+  return { seat: seat, W: W, STEP: STEP, LAST: LAST, FULL: FULL, RH: RH, et: et, hm: hm, add: add, isOpen: isOpen, night: night, table: table, scan: scan, live: live, signs: signs };
 });
 
 /* ═══ 화면 ═══ 앱 안(XRN)에서만. 안에서 무슨 오류가 나도 이 카드만 사라지고 나머지 화면은 그대로 */
@@ -100,20 +102,20 @@
   /* 전날 종가: 로빈후드(프리장엔 '직전 본장 값', 본장엔 '전날 종가')를 쓰되, 한투 등락률로 거꾸로 셈한 값과 맞춰 봐요.
      둘이 다르면 높은 쪽: 낮은 쪽을 쓰면 주식을 병합한 날이나 어제 순위가 남아 있을 때 가짜 급등이 떠요 */
   function base(s) {
-    var k = null, p = PC[s], b = 0, K = rank(), c; if (K) K.r.some(function (x) { return x.s === s && (k = x); }); if (k && k.last > 0 && k.rate > -99) b = k.last / (1 + k.rate / 100);
-    if (!p) return b || (RAW[s] && RAW[s].pc) || 0; c = p.a * p.r; if (b > 0 && Math.abs(b / p.a - 1) <= .03) return p.a; if (b > 0 && Math.abs(b / c - 1) <= .03) return c; return Math.max(p.a, c, b);
+    var k = null, p = PC[s], b = 0, K = rank(), c; if (K && N.k !== "day") K.r.some(function (x) { return x.s === s && (k = x); }); if (N.k === "aft" && p) return p.r === 1 ? p.a : Math.max(p.a, p.a * p.r); if (k && k.last > 0 && k.rate > -99) b = k.last / (1 + k.rate / 100);
+    if (!p) return b || (RAW[s] && RAW[s].pc) || (N.k === "day" && items().reduce(function (v, i) { return i.s === s && i.pc > 0 ? i.pc : v; }, 0)) || 0; c = p.a * p.r; if (b > 0 && Math.abs(b / p.a - 1) <= .03) return p.a; if (b > 0 && Math.abs(b / c - 1) <= .03) return c; return Math.max(p.a, c, b);
   }
   function prev(q) {                                                             // 개장 앞뒤 2분은 값이 바뀌는 중이라 안 읽음. 프리장에서 읽은 값이 있으면 밤새 그 값. r = 병합·분할 비율
     var a = +q.last_trade_price, d = +q.adjusted_previous_close, e = +q.previous_close;
-    if (N.k === "pre" && N.m <= 567 && a > 0) PC[q.symbol] = { a: a, r: d > 0 && e > 0 ? d / e : 1 }; else if (N.k === "reg" && N.m >= 572 && !PC[q.symbol] && (d || e) > 0) PC[q.symbol] = { a: d || e, r: 1 };
+    if ((N.k === "pre" || N.k === "day") && N.m <= 567 && a > 0) PC[q.symbol] = { a: a, r: d > 0 && e > 0 ? d / e : 1 }; else if ((N.k === "reg" || N.k === "aft") && N.m >= 572 && !PC[q.symbol] && (d || e) > 0) PC[q.symbol] = { a: d || e, r: 1 };
   }
   /* 볼 종목: 한투 순위 + 레이더 + 오늘 밤 이미 +30%를 넘긴 종목 (순위에서 빠져도 계속 봄). 많이 오른 순 30개까지 */
   function want() {
     var g = {}, L = [], K = rank(); function add(s, u) { if (!/^[A-Z.]{1,8}$/.test(s) || dead[s] > Date.now()) return; if (g[s] == null) L.push(s); g[s] = Math.max(g[s] || 0, u); }
     S.forEach(function (x) { if (x.hi / x.pc - 1 >= .3) add(x.s, x.g); });
-    if (K) K.r.forEach(function (x) { var amt = x.tvol * x.last || 0; if (x.rate >= 18 && x.last >= .1 && !(amt > 0 && amt < 1e4)) add(x.s, x.rate / 100); });
+    if (K && N.k !== "day") K.r.forEach(function (x) { var amt = x.tvol * x.last || 0; if (x.rate >= 18 && x.last >= .1 && !(amt > 0 && amt < 1e4)) add(x.s, x.rate / 100); });
     items().forEach(function (it) { var h = Math.max(it.rh || 0, it.hi || 0); if (it.pc > 0 && h / it.pc - 1 >= .18) add(it.s, it.rh / it.pc - 1); });
-    return L.sort(function (a, b) { return g[b] - g[a]; }).slice(0, 30);
+    return L.sort(function (a, b) { return g[b] - g[a]; }).slice(0, N.k === "day" ? 15 : 30);          // 데이장: 한투 순위는 어제 것일 수 있어 안 쓰고, 한 종목씩 받으므로 15개까지
   }
   function put(d) {
     ((d && d.results) || []).forEach(function (r) {
@@ -136,6 +138,12 @@
     busy = t; barAt = t; extra = 0; cut(nw, 10).forEach(function (c) { chain = chain.then(function () { return bars(c, "day"); }); });
     return Promise.all([chain].concat(cut(od, 20).map(function (c) { return bars(c, "hour"); }))).then(function () { busy = 0; if (barOk >= t) think(true); }, function () { busy = 0; });
   }
+  /* 데이장: 한투 1분봉 (kbar.js). 새 자료가 오면 다시 셈 */
+  function day() {
+    var L = want(), t = 0, all = true; if (!window.BXKB || !BXKB.on()) return; BXKB.want("lead", L);
+    L.forEach(function (s) { var o, a = BXKB.at(s); if (!BXKB.tried(s)) all = false; if (!a || a <= (loadAt[s] || 0)) return; loadAt[s] = a; t = a; o = RAW[s] || (RAW[s] = { m: {}, pc: 0 }); BXKB.bars(s).forEach(function (b) { var n = D.night(b[0]); if (n.d === N.d && n.k === "day") o.m[n.m] = [n.m, b[1], b[2], b[3], b[4], b[5]]; }); });
+    if (t) barOk = okAt = t; if (L.length && all && (t || upto !== N.m - 1) && L.some(function (s) { return PC[s]; })) think(true);
+  }
   function quotes() {
     var L = want(), top = R.slice(0, 8).map(function (r) { return r.s; }), g = {}, got = 0, A = top.concat(L).filter(function (s) { return !g[s] && (g[s] = 1); }); if (!A.length) return Promise.resolve();
     return Promise.all(cut(A, 20).map(function (c) { return req("quotes/?bounds=24_5&symbols=" + c.join(",")).then(function (d) {
@@ -150,10 +158,10 @@
       L = Object.keys(RAW).map(function (s) { var o = RAW[s], pc = base(s), A = Object.keys(o.m).map(Number).filter(function (k) { return k < m; }).sort(function (a, b) { return a - b; }).map(function (k) { return o.m[k]; }); return { s: s, pc: pc, A: A }; }).filter(function (x) { return x.pc > 0 && x.A.length; });
       S = D.scan(L, m - 1, D.RH, N.last); upto = m - 1;
     }
-    Object.keys(Q).forEach(function (s) { if (n - Q[s].t < 3e4) cq[s] = Q[s].p; }); R = D.live(S, m, cq, D.RH, N.last); if (S.length) doneAt = n;
-    R.forEach(function (r) { var hit = -1; [0, 1, 2].forEach(function (k) { var id = N.d + r.s + k; if (!r.on[k] || told[id]) return; told[id] = n; if (!first && m - r.on[k] <= 3) hit = k; }); if (hit >= 0) ring(r, hit); });   // 한꺼번에 두 단계를 오르면 높은 단계 소리만
+    if (N.k !== "day") Object.keys(Q).forEach(function (s) { if (n - Q[s].t < 3e4) cq[s] = Q[s].p; }); /* 데이장 값은 한투 봉만 */ R = D.live(S, m, cq, D.RH, N.last); if (S.length) doneAt = n;
+    R.forEach(function (r) { var hit = -1; [0, 1, 2].forEach(function (k) { var id = N.d + (N.k === "day" ? "D" : "") + r.s + k; if (!r.on[k] || told[id]) return; told[id] = n; if (!first && m - r.on[k] <= 3) hit = k; }); if (hit >= 0) ring(r, hit); });   // 한꺼번에 두 단계를 오르면 높은 단계 소리만
     if (S.length && m <= N.last && D.seat(Z, R[0].p >= .3 ? R[0].s : "", n)) { topAt = n; if (!first) ring(R[0], 3); } if (S.length) first = false;
-    if (S.length && all) set("ldlast", { d: N.d, m: m, L: R.filter(function (r) { return r.on[2]; }).slice(0, 3).map(function (r) { return { s: r.s, on: r.on, hi: r.hi / r.x.pc - 1 }; }) });
+    if (S.length && all && N.k !== "day") set("ldlast", { d: N.d, m: m, L: R.filter(function (r) { return r.on[2]; }).slice(0, 3).map(function (r) { return { s: r.s, on: r.on, hi: r.hi / r.x.pc - 1 }; }) });
     paint();
   });
 
@@ -184,9 +192,9 @@
   function when(r) { var a = [], top = -1; [0, 1, 2].forEach(function (k) { if (!r.on[k]) return; top = k; if (k === 2 || r.on[k] !== r.on[k + 1]) a.push(D.hm(N.d, r.on[k]) + " " + D.STEP[k][1]); }); if (a.length && r.step < top) a.push("지금 " + (r.step < 0 ? "식음" : D.STEP[r.step][1])); return a.join(" → "); }
   /* 유력·대장은 크게, 조짐과 식은 것은 한 줄로 작게 (앞 화면 자리를 아끼려고). 누르면 그 종목으로 가고 (버터 12/22 18:50), ▾나 점을 누르면 조짐 네 가지가 펼쳐져요 */
   function row(r) {
-    var st = r.step, off = r.hi > 0 ? 1 - r.px / r.hi : 0, fresh = Math.max(r.on[0], r.on[1], r.on[2]), seat = r.s === Z.top && topAt && Date.now() - topAt < 3e5, nw = fresh && N.m - fresh <= 5, q = Q[r.s], sg = r.sign, kr = rank(), big = st > 0 || open === r.s, L, w = when(r);
+    var st = r.step, off = r.hi > 0 ? 1 - r.px / r.hi : 0, fresh = r.on[2] || r.on[1] || r.on[0], seat = r.s === Z.top && topAt && Date.now() - topAt < 3e5, nw = fresh && N.m - fresh <= 5, q = Q[r.s], sg = r.sign, kr = rank(), big = st > 0 || open === r.s, L, w = when(r);
     var tag = '<b class="ld-s">' + esc(r.s) + '</b><span class="ld-t t' + st + '">' + (st < 0 ? "식음" : NAME[st]) + "</span>" + (seat ? '<span class="ld-n">1위로</span>' : nw ? '<span class="ld-n">방금</span>' : "") + (q && q.halt ? '<span class="ld-n">멈춤</span>' : ""), num = '<span class="ld-p">' + Math.round(r.p * 100) + "<i>%</i></span>", up = '<b class="' + (r.g >= 0 ? "u" : "d") + '">' + pct(r.g) + "</b> · " + px(r.px);
-    var h = '<div class="ld-r' + (st === 2 ? " k" : "") + (big ? "" : " s") + '" data-ld="' + esc(r.s) + '"><div class="ld-a">' + tag + (big ? '<em>대장 확률</em>' : '<span class="ld-m">' + up + "</span>") + num + '<button type="button" class="ld-x" data-ldm="' + esc(r.s) + '" aria-expanded="' + (open === r.s) + '" aria-label="' + esc(r.s) + ' 조짐 네 가지">' + (open === r.s ? "▴" : "▾") + "</button></div>";
+    var h = '<div class="ld-r' + (st === 2 ? " k" : "") + (big ? "" : " s") + '" data-ld="' + esc(r.s) + '"><div class="ld-a">' + tag + (big ? '<em>' + (N.k === "day" ? "데이장 " : "") + '대장 확률</em>' : '<span class="ld-m">' + up + "</span>") + num + '<button type="button" class="ld-x" data-ldm="' + esc(r.s) + '" aria-expanded="' + (open === r.s) + '" aria-label="' + esc(r.s) + ' 조짐 네 가지">' + (open === r.s ? "▴" : "▾") + "</button></div>";
     if (big) h += '<div class="ld-b"><span>' + up + " · 고점에서 " + (off < .005 ? "0%" : "−" + Math.round(off * 100) + "%") + '</span><span class="ld-l" data-ldm="' + esc(r.s) + '" aria-label="조짐 ' + r.lit + '개">' + sg.map(function (v) { return "<i" + (v ? ' class="on"' : "") + "></i>"; }).join("") + "</span></div>" + (w ? '<div class="ld-c">' + w + "</div>" : "");
     if (open === r.s) {
       L = [[sg[0], "오른 순위 3등 안", r.rank ? "지금 " + r.rank + "등" : "거래가 아직 적어요"], [sg[1], "+80% 넘게 오름", "지금 " + pct(r.g)], [sg[2], (r.rank && r.rank <= 3 ? "4등" : "3등") + "보다 1.5배 높음", "지금 " + ((1 + r.g) / (1 + r.next)).toFixed(1) + "배"], [sg[3], "+50% 위에서 30분 버팀", r.held ? r.held + "분째" : "아직 +50% 아래"]];
@@ -196,14 +204,14 @@
   }
   function html() {
     var fold = get("ldfold", 0), snd = get("ldsnd", 0), L = R.filter(function (r) { return r.p >= .3 || (r.on[1] && r.p >= .15); }).slice(0, 4), one = R[0], d = doneAt ? new Date(doneAt + 9 * 36e5).toISOString().slice(11, 19) : "", lastN = get("ldlast", null), sub, body = "", h;
-    if (!N.k) { sub = lastN && lastN.L && lastN.L.length ? "지난번 " + lastN.L.map(function (x) { return x.s + " " + D.hm(lastN.d, x.on[2]); }).join(" · ") : "프리장부터 찾아요"; return '<div class="ld-h"><b>👑 대장 감지</b><small>' + esc(sub) + "</small><span>" + D.hm(N.d, 240) + "부터</span></div>"; }
-    sub = !doneAt ? "순위와 1분봉 받는 중" : N.m >= 570 && N.m < 575 ? D.hm(N.d, 575) + "에 다시 셈" : d + (N.m > N.last ? " · 새로 찾기 끝" : " · " + S.length + "종목 비교");
-    if (!kis()) sub += " · 레이더 목록만"; if (doneAt && Date.now() - doneAt > 9e4) sub = "⚠ " + d + "부터 새 값이 안 와요"; else if (S.length && Date.now() - barOk > 18e4) sub = "⚠ " + new Date(barOk + 9 * 36e5).toISOString().slice(11, 16) + "부터 1분봉이 안 와요";
+    if (!N.k) { sub = lastN && lastN.L && lastN.L.length ? "지난번 " + lastN.L.map(function (x) { return x.s + " " + D.hm(lastN.d, x.on[2]); }).join(" · ") : "쉬는 날이에요"; return '<div class="ld-h"><b>👑 대장 감지</b><small>' + esc(sub) + "</small><span>" + +N.next.slice(5, 7) + "/" + +N.next.slice(8) + " " + D.hm(N.next, -240) + "부터</span></div>"; }
+    sub = !doneAt ? "순위와 1분봉 받는 중" : N.m >= 570 && N.m < 575 ? D.hm(N.d, 575) + "에 다시 셈" : ({ day: "데이장 · ", pre: "", reg: "", aft: "애프터 · " })[N.k] + d + " · " + S.length + "종목 비교";
+    if (!kis()) sub = N.k === "day" ? "데이장은 한투 키가 있어야 볼 수 있어요" : sub + " · 레이더 목록만"; if (doneAt && Date.now() - doneAt > 9e4) sub = "⚠ " + d + "부터 새 값이 안 와요"; else if (S.length && Date.now() - barOk > 18e4) sub = "⚠ " + new Date(barOk + 9 * 36e5).toISOString().slice(11, 16) + "부터 1분봉이 안 와요";
     h = '<div class="ld-h"><b>👑 대장 감지</b><small>' + esc(sub) + '</small><button type="button" data-ldx="snd" aria-label="소리">' + (snd ? "🔔 켬" : "🔕 끔") + '</button><button type="button" data-ldx="fold">' + (fold ? "펼치기" : "접기") + "</button></div>";
     if (fold) return h + (L.length ? '<div class="ld-f">' + L.map(function (r) { return '<span data-ld="' + esc(r.s) + '"><b>' + esc(r.s) + "</b> " + Math.round(r.p * 100) + "%</span>"; }).join("") + "</div>" : "");
     if (L.length) body = L.map(row).join(""); else if (doneAt) body = '<div class="ld-e"' + (one && one.g > 0 ? ' data-ld="' + esc(one.s) + '"' : "") + ">아직 대장 후보가 없어요." + (one && one.g > 0 ? " 지금 가장 가까운 종목은 <u>" + esc(one.s) + "</u> " + pct(one.g) + " (" + Math.round(one.p * 100) + "%)" : "") + "</div>";
     else body = '<div class="ld-e">' + (Date.now() - startAt < 4e4 ? "잠시만요. 처음엔 10초쯤 걸려요." : "시세를 못 받고 있어요. 계속 다시 해 볼게요.") + "</div>";
-    return h + body + '<div class="ld-w" data-ldx="why">켜지자마자 사면 손해였어요. 눌린 뒤 바닥을 기다려요. <u>왜요?</u></div>';
+    return h + body + '<div class="ld-w" data-ldx="why">' + (N.k === "day" ? "데이장 대장은 본장까지 잘 안 이어졌어요 (19번 중 1번). " : "") + '켜지자마자 사면 손해였어요. 눌린 뒤 바닥을 기다려요. <u>왜요?</u></div>';
   }
   function paint() {
     if (!shown()) { if (box) box.style.display = "none"; return; } var main = document.getElementById("main"), t4 = document.getElementById("xt4"), ref = t4 && t4.parentNode === main.parentNode ? t4 : main, h;
@@ -220,7 +228,7 @@
   function why() {
     if (!window.bixRules) return;
     window.bixRules("대장 감지는 이렇게 봐요", ["확률은 오늘 밤 남은 시간의 절반 넘게 오른 폭 3등 안에 있을 가능성이에요", "노란 점은 조짐이에요. 3등 안, +80% 넘음, 4등보다 1.5배 높음, +50% 위에서 30분 버팀", "본장에서 점이 4개면 100번 중 97번, 3개면 84번, 2개면 58번 맞았어요. 프리장은 79번, 58번, 35번이에요", "막 켜진 순간만 보면 조짐 38%, 유력 49%, 대장 74%가 맞았어요",
-      "소리는 네 가지예요. 조짐은 낮은 한 음 3초, 유력은 두 음 8초, 대장은 세 음 15초, 1위가 3분 넘게 바뀌면 내려가는 두 음 4초. 울리는 동안 이 칸을 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
+      "하루 종일 봐요. 데이장(10:00~18:00)은 레이더 종목을 한투 분봉으로 따로 세고 18:00에 새로 시작해요. 6일 시험에서 데이장에 유력이나 대장으로 켜진 19번 중 13번은 남은 데이장 동안 3등 안을 지켰지만, 본장까지 간 것은 1번이에요", "소리는 네 가지예요. 조짐은 낮은 한 음 3초, 유력은 두 음 8초, 대장은 세 음 15초, 1위가 3분 넘게 바뀌면 내려가는 두 음 4초. 울리는 동안 이 칸을 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
   }
 
   /* ── 켜기 ── */
@@ -231,10 +239,12 @@
     "#bxld .ld-d{border-top:1px solid #1E2E4C;margin-top:8px;padding-top:6px}#bxld .ld-d>div{display:flex;align-items:center;gap:8px;font-size:13px;color:#8A9AB3;padding:3px 0}#bxld .ld-d>div.on{color:#E8EEF8}#bxld .ld-d em{font-style:normal;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}#bxld .ld-d .x{font-size:12px}#bxld .ld-go{width:100%;margin-top:6px;padding:9px!important;font-size:13.5px!important}#bxld .ld-e{font-size:13px;color:#A9B5C9;padding:8px 2px 2px}#bxld .ld-w{font-size:11.5px;color:#8A9AB3;line-height:1.5;margin:8px 2px 0}#bxld .ld-w u{color:#6CB6FF;text-decoration:none;font-weight:700}#bxld .ld-f{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#C9D3E3;margin:6px 2px 0}#bxld .ld-f b{color:#fff}";
   document.head.appendChild(css);
   var tick = safe(function () {
-    var t = Date.now(), z = D.night(t), K = rank(); if (N && N.d !== z.d) { RAW = {}; Q = {}; PC = {}; loadAt = {}; dead = {}; S = []; R = []; told = {}; doneAt = barOk = 0; first = true; barMin = -1; open = ""; Z = { top: "", c: "", at: 0 }; topAt = 0; } N = z;
+    var t = Date.now(), z = D.night(t), K = rank(), L; if (N && (N.d !== z.d || (N.k === "day") !== (z.k === "day"))) {          // 데이장 대장은 본장까지 잘 안 이어져서(19번 중 1번) 18:00에 새로 셈
+      RAW = {}; Q = {}; PC = {}; loadAt = {}; dead = {}; S = []; R = []; told = {}; doneAt = barOk = 0; first = true; barMin = -1; open = ""; Z = { top: "", c: "", at: 0 }; topAt = 0; } N = z;
     if (document.hidden) return; if (!z.k || !(shown() || get("ldsnd", 0))) return paint();   // 카드가 안 보이고 소리도 꺼져 있으면 아무것도 안 받아요
+    if (z.k === "day") { L = want(); if (!L.length && !S.length && window.__xD) doneAt = t; if (t - qAt > 1e4) { qAt = t; quotes(); } day(); if (z.s % 2 === 0) paint(); return; }
     if (!shown() && kis() && XRN.kisRank && t - Math.max(rkAsk, K ? K.t : 0) > 45e3) { rkAsk = t; ask("kisRank", [], 25000).then(function (j) { if (j && j.r && j.r.length) MYRK = j; }); }   // 앞 화면에선 앱이 30초마다 받으므로 안 부름. 소리를 켜고 다른 탭을 볼 때만 45초에 한 번
-    var L = want(), nw = L.some(function (s) { return !loadAt[s]; }); if (!L.length && !S.length && (K || window.__xD)) doneAt = t;                    // 크게 오른 종목이 하나도 없음
+    L = want(); var nw = L.some(function (s) { return !loadAt[s]; }); if (!L.length && !S.length && (K || window.__xD)) doneAt = t;                    // 크게 오른 종목이 하나도 없음
     if (L.length && !(busy && t - busy < 9e4) && ((z.m !== barMin && z.s >= 3) || (nw && t - barAt > (barOk >= barAt ? 5e3 : 3e4)))) { barMin = z.m; pull(); }
     if (t - qAt > 1e4) { qAt = t; quotes(); } if (z.s % 2 === 0) paint();
   });

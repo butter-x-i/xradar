@@ -349,13 +349,13 @@
   /* 1초마다: 새 분이 되고 3초 뒤에 바로 1분봉을 받아 말함. 순위는 그 뒤에 받고, 새로 뜬 종목이 있으면 그것만 더 받음 */
   function minute() {
     if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick(); if (BX.histTick) BX.histTick();
-    if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" && z.end - n < 54e5) || k === mAt) return;
+    if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" || z.k === "aft") || k === mAt) return;
     mAt = k; busy = true; S.lastPull = n;
     BX.pull().then(again).then(BX.rank).then(function (ok) { var L = ok ? want().filter(function (s) { return !S.raw[s] || !S.raw[s].day; }) : []; return L.length ? BX.bars(L, "day").then(again) : 0; }).then(free, free);
   }
   function again() { BX.think(); BX.draw(true); }
   function loop() {
-    if (document.hidden || demo() || !S.live) return; var n = Date.now(), z = E.zone(n), act = z.k === "reg" || z.k === "pre" && z.end - n < 54e5; S.tick++;
+    if (document.hidden || demo() || !S.live) return; var n = Date.now(), z = E.zone(n), act = z.k === "reg" || z.k === "pre" || z.k === "aft"; S.tick++;
     if (S.tick % 3 === 0) BX.radar().then(again);
     if (!busy && n - S.lastPull > (act ? 9e4 : 6e5)) {                                                                    // 순위를 먼저 받아야 레이더에 없는 급등주도 같은 바퀴에 시세를 받음
       busy = true; S.lastPull = n; (act || !S.rankAt ? BX.rank() : Promise.resolve()).then(BX.pull).then(function () { free(); again(); }, free);

@@ -16,6 +16,9 @@
       test: "12/01~12/21 15밤 442번: 이긴 것 31%, 평균 −1.4%. 번 밤은 15밤 중 1밤이에요.",
       how: ["<b>찾기</b> 오늘 1주 최저가와 같거나 더 낮은 값을 찍은 종목만 봐요. 레이더의 5🧡 알림과 같은 종목이에요.", "<b>기다리기</b> 새 저점을 깨고 내려가는 중이면 사지 않아요.", "<b>지키는지 보기</b> 30분 동안 새 저점이 안 나오고, 값이 최저가의 +4% 안에 있어야 해요.", "<b>사기</b> 오르는 5분봉이 앞 봉의 꼭대기를 넘으면, 최저가 +2%에 지정가로 걸어요. 15분 안에 안 오면 그만둬요.", "<b>손절</b> 최저가 −5%예요. 닿으면 바로 다 팔아요.", "<b>팔기</b> 손절폭의 3배에서 절반, 5배에서 나머지를 팔아요. 멀어서 안 닿는 날이 많아요.", "<b>끝내기</b> 05:50에는 남은 것을 모두 정리해요. 다음 장으로 넘기면 거래가 말라요."] }
   };
+  /* 버터 12/23 "특정 시간대로 하지 말란 말이야": 세 판의 신호는 프리·본장·애프터 내내 봄 (전에는 00:00~04:30). 대장판의 규칙과 가상 장부 시간은 그대로 */
+  function all() { return { mFrom: 240, mTo: E.close(T.d) === 960 ? 1200 : 1020 }; }
+  function ext() { return T.live && T.z.k !== "reg"; }
   function item(s) { return S.items.filter(function (x) { return x.s === s; })[0]; }
   function low5(it) { return !!it && (it.a || []).some(function (a) { return String(a.k) === "5"; }); }
   function pct(v) { return Math.round(Math.abs(v) * 100) + "%"; }
@@ -55,42 +58,42 @@
   function run(id, s) {
     var now = X.now(), k = id + s, key = T.d + "|" + Math.floor(now / 6e4) + "|" + S.ver, src = S.raw[s] || RAW[s], b = B[id], it, pc, A, u, r; if (memo[k] && memo[k].key === key && !X.demo.on) return memo[k].v; if (!src) return null;
     it = item(s); pc = T.by[s] ? T.by[s].pc : (it && it.pc) || src.pc; A = E.bars(Object.keys(src.m).map(function (t) { return src.m[t]; }).filter(function (x) { return x.t + 6e4 <= now; }).sort(function (x, y) { return x.t - y.t; }), T.d); if (!(pc > 0) || A.length < 5) return null;
-    u = b.u > 1 ? five(A, T.live ? T.m : 1200) : A; r = P.scan(id, u, { wk: wk(s), pc: pc }, T.h); r.s = s; r.pc = pc; r.A = A; r.last = A[A.length - 1][4]; r.g = r.last / pc - 1; r.wk = wk(s);
+    A.forEach(function (b) { if (!b[6]) { var v = src.m[E.at(T.d, b[0])]; if (v) b[5] = v.v; } });                       // 본장 밖 거래량은 E.bars가 0으로 비우므로 여기서만 다시 채움
+    u = b.u > 1 ? five(A, T.live ? T.m : 1200) : A; r = P.scan(id, u, { wk: wk(s), pc: pc }, all()); r.s = s; r.pc = pc; r.A = A; r.last = A[A.length - 1][4]; r.g = r.last / pc - 1; r.wk = wk(s);
     var g = r.sigs[r.sigs.length - 1], i, amt = 0; r.sig = null; for (i = A.length - 1; i >= 0 && A[i][0] >= T.m - 5; i--) amt += A[i][4] * A[i][5]; r.amt = amt / 5;
-    if (g && T.live && T.z.k === "reg" && T.m - (g.m + b.u) <= WAIT && !A.some(function (x) { return x[0] > g.m && x[3] <= g.L * b.stop; })) r.sig = { m: g.m, L: g.L, left: WAIT - (T.m - (g.m + b.u)) };
+    if (g && T.live && T.m - (g.m + b.u) <= WAIT && !A.some(function (x) { return x[0] > g.m && x[3] <= g.L * b.stop; })) r.sig = { m: g.m, L: g.L, left: WAIT - (T.m - (g.m + b.u)) };
     memo[k] = { key: key, v: r }; return r;
   }
   function own(s) { return X.mine().filter(function (o) { return !o.done && o.s === s; })[0]; }
   /* 살 값, 손절, 1차, 2차, 주 수. 신호 전에는 '지금 바닥 기준으로 미리 본 값' */
   function plan(id, r) {
     var b = B[id], L = r.sig ? r.sig.L : r.L, lim = L * b.buy, stop = L * b.stop, v = X.live(r.s), a = v.a > 0 ? v.a : r.last * (1 + X.P.cost.in), e = Math.min(lim, a), z = E.size(e, stop, S.fx, X.P), why = "", sp = X.spread(v); if (!(L > 0)) return null;
-    if (!r.sig) why = "아직 네 칸이 다 안 찼어요"; else if (v.halt) why = "거래가 멈춰 있어요"; else if (a <= stop) why = "이미 손절 값 아래예요"; else if (a > lim * 1.001) why = "살 값까지 내려오면 눌러요. 지금은 " + X.px(a) + "예요"; else if (e < X.P.pmin || e > X.P.pmax) why = "값이 $" + X.P.pmin + "~$" + X.P.pmax + " 밖이에요"; else if (sp !== null && sp > X.P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (r.amt * S.fx < z.cost * 10) why = "거래가 적어서 팔 때 안 팔릴 수 있어요"; else if (X.mine().filter(function (o) { return !o.done; }).length >= X.P.open) why = "이미 가상으로 " + X.P.open + "종목을 들고 있어요";
+    if (!r.sig) why = "아직 네 칸이 다 안 찼어요"; else if (T.m >= T.h.mOut) why = "가상 장부는 " + E.hm(T.h.out) + "에 정리해서, 그 뒤로는 보기만 해요"; else if (v.halt) why = "거래가 멈춰 있어요"; else if (a <= stop) why = "이미 손절 값 아래예요"; else if (a > lim * 1.001) why = "살 값까지 내려오면 눌러요. 지금은 " + X.px(a) + "예요"; else if (e < X.P.pmin || e > X.P.pmax) why = "값이 $" + X.P.pmin + "~$" + X.P.pmax + " 밖이에요"; else if (sp !== null && sp > X.P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (r.amt * S.fx < z.cost * 10) why = "거래가 적어서 팔 때 안 팔릴 수 있어요"; else if (X.mine().filter(function (o) { return !o.done; }).length >= X.P.open) why = "이미 가상으로 " + X.P.open + "종목을 들고 있어요";
     return { e: e, lim: lim, stop: stop, t1: e + (e - stop) * b.r[0], t2: e + (e - stop) * b.r[1], z: z, w: (e - stop) / e, why: why, a: a };
   }
 
   /* ── 지금 할 말 ── {a 할 일, b 지금 상태, nx 그다음, c 색} */
   function say(id, r, p) {
-    var f = X.px, b = B[id], L1 = r.L1, pre = T.live && T.z.k === "reg" && T.m >= T.h.mTo, wait = T.m < T.h.mFrom, W;
+    var f = X.px, b = B[id], L1 = r.L1, W;
     if (r.sig) return { c: "g", a: p.why && p.a > p.lim * 1.001 ? "살 값에 걸고 기다려요" : "지금 살 자리예요", b: f(p.lim) + "에 " + p.z.q + "주 · 손절 " + f(p.stop), nx: r.sig.left > 0 ? r.sig.left + "분 안에 " + f(p.lim) + "까지 안 내려오면 그만둬요. 쫓아가지 않아요" : "이번 1분이 마지막이에요. 안 내려오면 그만둬요" };
-    if (!T.live || T.z.k !== "reg") return { c: "m", a: "지금은 보기만 해요", b: "사는 시간은 " + mm(T.h.mFrom) + "~" + mm(T.h.mTo) + "이에요", nx: "" };
-    if (pre) return { c: "m", a: "이제 안 사요", b: mm(T.h.mTo) + "이 지났어요", nx: "들고 있는 것만 팔아요" };
-    W = wait ? mm(T.h.mFrom) + "부터 사요. " : "";
+    if (!T.live) return { c: "m", a: "지금은 보기만 해요", b: "이 판은 프리장(" + mm(240) + ")부터 애프터까지 봐요", nx: "데이장 거래는 아직 못 받아요" };
+    W = ext() ? (T.z.k === "pre" ? "프리장" : "애프터") + "은 시험 성적이 본장보다 나빴어요. " : "";
     if (id === "tm") return [{ c: "m", a: "아직 급락이 없어요", b: "30분 안에 20% 넘게 떨어지면 1단계예요", nx: "" },
       { c: "s", a: "떨어지는 중이에요. 사지 않아요", b: "고점 " + f(r.H) + "에서 " + pct(1 - L1 / r.H) + " 내려왔어요. 지금까지 바닥은 " + f(L1) + "예요", nx: f(L1 * 1.05) + "까지 튀면 첫 반등이에요. 그때도 따라 사지 않아요" },
       { c: "s", a: "첫 반등이에요. 따라 사지 않아요", b: "첫 바닥 " + f(L1) + "에서 " + f(r.B) + "까지 튀었어요", nx: f(L1 * 1.03) + " 아래로 다시 내려오는지 기다려요" },
       { c: "w", a: "준비해요. 두 번째 바닥을 보는 중이에요", b: "첫 바닥 " + f(L1) + " · 두 번째 바닥 " + f(r.L), nx: W + "오르는 1분봉이 앞 봉의 꼭대기를 넘으면 " + f(r.L * b.buy) + "에 걸어요. " + f(L1 * .97) + "가 깨지면 처음부터 다시 봐요" },
-      { c: "s", a: "돌아섰지만 지금은 안 사요", b: wait ? "아직 사는 시간이 아니에요" : "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "s", a: "돌아섰지만 지금은 안 사요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
     if (r.why === "wk") return { c: "m", a: "1주 최저가를 몰라요", b: "지난 5거래일 값을 아직 못 받았어요", nx: "" };
     if (r.why === "up") return { c: "m", a: "이 판에서는 빼요", b: "오늘 10% 넘게 올랐던 종목이에요", nx: "" };
     var off = r.last / r.wk - 1, base = r.L * b.buy, hold = Math.max(0, T.m - r.Lm);
     if (id === "bd") return [{ c: "m", a: "아직 멀어요", b: "1주 최저 " + f(r.wk) + "보다 " + pct(off) + (off < 0 ? " 아래예요" : " 위예요"), nx: f(r.wk * 1.04) + " 아래로 와야 봐요" },
       { c: "s", a: "바닥 근처예요. 아직 시끄러워요", b: "1주 최저 " + f(r.wk) + " · 지금 " + f(r.last), nx: "최근 30분 거래가 앞 2시간의 절반 밑으로 줄어야 해요" },
       { c: "s", a: "조용해졌어요. 지키는지 봐요", b: "오늘 바닥 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "10분 동안 새 저점이 없어야 해요" },
-      { c: "w", a: "준비해요. 바닥을 지키고 있어요", b: "오늘 바닥 " + f(r.L), nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 안 사요", b: wait ? "아직 사는 시간이 아니에요" : "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "w", a: "준비해요. 바닥을 지키고 있어요", b: "오늘 바닥 " + f(r.L), nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 안 사요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
     return [{ c: "m", a: "아직 1주 최저를 안 찍었어요", b: "1주 최저 " + f(r.wk) + " · 지금 " + f(r.last), nx: f(r.wk) + "를 찍으면 1단계예요" },
       { c: "s", a: "바닥에서 멀어졌어요. 쫓지 않아요", b: "최저 " + f(r.L) + "에서 " + pct(r.last / r.L - 1) + " 올라왔어요", nx: f(r.L * 1.04) + " 아래로 다시 와야 봐요" },
       { c: "s", a: "새 저점이 더 나올 수 있어요. 기다려요", b: "최저 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "30분 동안 새 저점이 없어야 해요. 더 내려가면 다시 세요" },
-      { c: "w", a: "준비해요. 최저가를 지키고 있어요", b: "최저 " + f(r.L) + "를 " + hold + "분 지켰어요", nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 안 사요", b: wait ? "아직 사는 시간이 아니에요" : "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "w", a: "준비해요. 최저가를 지키고 있어요", b: "최저 " + f(r.L) + "를 " + hold + "분 지켰어요", nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 안 사요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
   }
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
