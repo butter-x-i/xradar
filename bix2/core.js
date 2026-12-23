@@ -215,7 +215,7 @@
   BX.buy = function (o) {                                                                                              // {s, px, stop, tp1, tp2}
     var z = E.size(o.px, o.stop, S.fx, BX.P), L = BX.get("mine", []), e = E.et(BX.now()); if (z.q < 1) { BX.toast("한 건 한도로 1주도 못 사요"); return false; }
     if (L.some(function (x) { return !x.done && x.s === o.s; })) { BX.toast("이미 가상으로 들고 있어요"); return false; }
-    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: e.m, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk) }); BX.set("mine", L.slice(-300)); BX.think(); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
+    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: e.m, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk), bd: o.bd || "" }); BX.set("mine", L.slice(-300)); BX.think(); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
   };
   BX.mine = function () {
     var L = BX.get("mine", []), ch = false; L.forEach(function (o) {

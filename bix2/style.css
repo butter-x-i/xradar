@@ -70,3 +70,5 @@ body.locked main{visibility:hidden}
 [hidden]{display:none!important}
 
 .how{margin:8px 0 0;padding-left:20px}.how li{margin:8px 0;color:var(--soft)}.how b{color:var(--ink)}.do{margin:0 0 10px;background:var(--box)}.do b{font-size:17px}.do .nx{margin-top:6px}.do .nx b{font-size:inherit;color:var(--gold);margin-right:4px}
+/* 이어 보기 */
+.rl{margin-top:10px}.rl ol{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;margin:0 0 8px;padding:0}.rl li{background:var(--box);color:var(--soft);border-radius:8px;padding:7px 2px;text-align:center;font-size:13px;line-height:1.25;word-break:keep-all}.rl li.on{background:var(--gold);color:#111;font-weight:700}

@@ -117,8 +117,8 @@
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
   function detail(id, r, p) {
-    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det"><ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
-    h += '<div class="card do"><b class="' + t.c + '">' + X.esc(t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="nx"><b>다음</b> ' + X.esc(t.nx) + "</p>" : "") + "</div>";
+    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det"><ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
+    h += '<div class="card do"><b class="' + t.c + '">' + X.esc(t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="nx"><b>다음</b> ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>";
     h += '<svg class="ch" data-ch="' + X.esc(r.s) + '" data-pl="' + id + '" role="img" aria-label="' + X.esc(r.s) + " 차트와 " + b.t + ' 값"></svg>';
     if (o) h += '<dl class="kv"><dt>가상으로 산 값</dt><dd>' + X.px(o.e) + " · " + o.q + '주</dd><dt>손절</dt><dd class="d">' + X.px(o.stop) + '</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(o.tp1) + '</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(o.tp2) + "</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + '에 정리</dd></dl><button class="go b" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기</button>';
     else if (p && (r.step || r.sig)) h += (r.sig ? "" : '<p class="sub">지금 바닥으로 미리 본 값이에요. 바닥이 바뀌면 값도 바뀌어요.</p>') + '<dl class="kv"><dt>살 값 (지정가)</dt><dd>' + X.px(p.lim) + " <small>바닥 +" + Math.round((b.buy - 1) * 100) + '%</small></dd><dt>몇 주</dt><dd>' + p.z.q + "주 · " + X.num(p.z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w, 1) + ") · −" + X.num(p.z.risk) + '원</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.t1) + " (" + X.pct(p.w * b.r[0], 1) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.t2) + " (" + X.pct(p.w * b.r[1], 1) + ")</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + "에 정리</dd></dl>" + (p.why ? '<p class="w" style="margin-bottom:10px">' + X.esc(p.why) + "</p>" : "") + '<button class="go" data-a="pbuy" data-id="' + id + '" data-s="' + X.esc(r.s) + '"' + (p.why ? " disabled" : "") + ">가상으로 사 보기</button>";
@@ -161,9 +161,9 @@
     var w = WAY[id], nm = id === "all" ? "대장판" : B[id].t, c, r, p, t, h, kv = ""; function line(a, b, k) { return "<div><dt>" + a + '</dt><dd class="' + (k || "") + '">' + b + "</dd></div>"; }
     if (id === "all") {
       var g = T.sig.filter(function (x) { return !x.why; })[0], L = (T.say || []).filter(function (x) { return !x.own && x.u >= 5; }); c = g ? (T.say || []).filter(function (x) { return x.s === g.s && !x.own; })[0] || L[0] : L[0];
-      if (c) t = { s: c.s, a: c.a, b: c.b, nx: c.nx, c: c.u >= 50 ? "g" : "s" }; if (g) { p = g.p; kv = line("사기", X.px(g.px)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.tp1), "u") + line("나머지 팔기", X.px(p.tp2), "u"); }
+      if (c) t = { s: c.s, a: c.a, b: c.b, nx: c.nx, relay: c.relay, c: c.u >= 50 ? "g" : "s" }; if (g) { p = g.p; kv = line("사기", X.px(g.px)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.tp1), "u") + line("나머지 팔기", X.px(p.tp2), "u"); }
     } else { r = rows(id)[0]; if (r) { p = plan(id, r); c = say(id, r, p); t = { s: r.s, a: c.a, b: c.b, nx: c.nx, c: c.c }; if (p && (r.step > 2 || r.sig)) kv = line("사기", X.px(p.lim)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.t1), "u") + line("나머지 팔기", X.px(p.t2), "u"); } }
-    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "장이 열리면 말할게요") + "</b></div>");
+    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "장이 열리면 말할게요") + "</b></div>");
     w = '<dl class="way"><dt class="g">매수</dt><dd>' + w[0] + '</dd><dt class="d">손절</dt><dd>' + w[1] + '</dd><dt class="u">매도</dt><dd>' + w[2] + "</dd><dt>시험</dt><dd class=\"" + (w[4] ? "e" : "w") + '">' + w[3] + "</dd></dl>"; return h + (kv ? '<details id="way-' + id + '"><summary>이 판의 사고파는 법</summary>' + w + "</details>" : w) + "</section>";
   };
   /* 차트에 그릴 것: 봉은 같고 선만 이 판의 값 */
@@ -176,6 +176,6 @@
   X.boardSay = function (id, s) { var r = run(id, s); return r && { r: r, p: plan(id, r), t: say(id, r, plan(id, r)) }; };                 // 시험에서 씀
   X.act.pbuy = function (a) {
     var id = a.dataset.id, r = run(id, a.dataset.s), p = r && plan(id, r); if (!p || p.why) return X.toast(p ? p.why : "지금은 살 자리가 아니에요");
-    X.buy({ s: r.s, px: p.e, stop: p.stop, tp1: p.t1, tp2: p.t2 }); X.draw();
+    X.buy({ s: r.s, px: p.e, stop: p.stop, tp1: p.t1, tp2: p.t2, bd: "판" }); X.draw();
   };
 })();
