@@ -6,7 +6,7 @@
   /* rule = 확인 바닥 엔진에서 바꾸는 값, one = 손절폭의 몇 배에서 절반(1이면 다) 팔지, trail = 나머지를 최고에서 얼마 내려오면 팔지 */
   var L = [
     { id: "ai", name: "아이", icon: "🐢", tag: "크게 먹기", rule: {}, half: 2, part: .5, trail: .2, how: "대장이 30% 눌리고 돌아서면 사요. 손절폭의 2배에서 절반을 팔고, 나머지는 최고에서 20% 내려올 때까지 가져가요" },
-    { id: "x", name: "엑스", icon: "🅧", wait: 1 },                                    // 전략이 오면 rule·half·part·trail·how를 채우고 wait를 지움 (butter-team 연구/투자대결/참가_양식.md)
+    { id: "x", name: "엑스", icon: "🅧", tag: "늦은 바닥 줍기", run: late, half: 1, how: "고점에서 2시간이 지나고 30~70% 빠진 종목이 바닥에서 고개를 들 때 사요. +15%에 다 팔고, 바닥보다 5% 아래면 손절해요. 사는 시간은 00:00~04:30이에요" },
     { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "고점 재돌파", run: gpt, half: 1, how: "고점 근처에서 3~12분 쉬다가 거래가 2배로 붙으며 다시 뚫으면 사요. −7%에 손절, +15%에 절반, +30%에 4분의 1을 팔고 나머지는 흐름이 꺾일 때 팔아요" }
   ];
   function rule(P, M) { var r = E.rule(P), k; for (k in M.rule) r[k] = M.rule[k]; return r; }
@@ -25,6 +25,29 @@
     }
     if (left > 0) { b = A[A.length - 1]; out(b[4] * (1 - C.out), b[0], "time"); t.open = b[0] < h.mOut; }
     t.ret = got * (1 - C.fee) / (t.e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); return t;
+  }
+  /* 엑스 전략 "늦은 바닥 줍기" (엑스 12/24, butter-team 연구/투자대결/엑스_전략.md와 엑스_후보시험.mjs 그대로). 거래대금만 로빈 기준(P.amt)으로 읽음 */
+  function late(list, P, d) {
+    var C = P.cost, h = E.hours(d, P), to = 870 - (P.out - h.mOut), o = [];
+    list.forEach(function (x) {
+      var A = x.A, H = 0, Hm = 0, L = Infinity, Lm = 0, amt = 0, i, j, b, a, y, c, m, dep, e, t, z, left, got;
+      for (i = 0; i < A.length - 1; i++) {
+        b = A[i]; a = A[i - 1]; m = b[0]; c = b[4]; if (b[6]) amt += c * b[5];
+        if (!(b[6] && b[5] < P.minv)) { if (b[2] > H) { H = b[2]; Hm = m; L = Infinity; } if (b[3] < L) { L = b[3]; Lm = m; } }
+        if (!a || !b[6] || m < 600 || m >= to || amt < P.amt || c < .2 || c > 5) continue;
+        dep = 1 - L / H; if (H < x.pc * 1.3 || dep < .3 || dep >= .7 || m - Hm < 120 || m - Lm < 3 || c > L * 1.1 || !(c > b[1] && c > a[2])) continue;
+        y = A[i + 1]; if (y[0] - m > 5 || y[1] > c * 1.03) continue;
+        e = y[1] * (1 + C.in); t = { s: x.s, m: y[0], e: e, stop: Math.min(L * .95, e * .96), tp: e * 1.15, why: "", m2: 0, open: false, half: 0 }; left = 1; got = 0;
+        for (j = i + 1; j < A.length && left; j++) {
+          z = A[j]; if (z[3] <= t.stop) { got = Math.min(j === i + 1 ? e : z[1], t.stop) * (1 - C.stop); t.why = "sl"; }
+          else if (j > i + 1 && z[2] >= t.tp * 1.001) { got = t.tp; t.why = "tp"; } else if (z[0] >= h.mOut) { got = z[4] * (1 - C.out); t.why = "time"; } else continue;
+          left = 0; t.m2 = z[0];
+        }
+        if (left) { z = A[A.length - 1]; got = z[4] * (1 - C.out); t.why = "time"; t.m2 = z[0]; t.open = z[0] < h.mOut; }
+        t.ret = got * (1 - C.fee) / (e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); o.push(t); break;
+      }
+    });
+    return o;
   }
   /* ChatGPT 전략 (버터가 12/23에 받아 온 참가 신청서 그대로, butter-team 연구/투자대결/GPT_전략.md). x.V = {분: 거래량}은 장 밖 거래량 (엔진 봉은 장 밖 거래량을 0으로 지움)
      신청서에 없는 것 (아이 결정): 순위는 앱이 지켜보는 종목 안에서 셈 · 거래대금은 로빈 거래량이 전체의 절반쯤이라 P.amt와 같은 비율로 낮춤 · +15%·+30%는 그 값에 닿으면 팔린 것으로 셈 (모두 같은 조건) */
