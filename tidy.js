@@ -91,5 +91,9 @@
     "#bxsp,#bxld,#xt4{margin-left:10px!important;margin-right:10px!important}#bxsp .sp-k>div{padding:5px 6px!important}#bxsp .sp-k b,#bxsp .sp-k i{letter-spacing:-.4px}#bxld{font-variant-numeric:tabular-nums}" +
     "@media(max-width:350px){.bx-pl>div{padding:4px 5px}.bx-pl b{font-size:12px}}" +
     "nav#nav button{flex:1 1 auto!important;min-width:0;padding-left:2px!important;padding-right:2px!important;font-size:clamp(11px,3.4vw,13px)!important;letter-spacing:-.4px}";
+  /* 급등 이력 칩은 이모티콘으로 (버터 12/23 "급등 이력표 표시를 이모티콘으로 … 풀어서 쓰고 있어"): "쟈니 4번" → "👼 4번". 색과 횟수는 앱 그대로. 그려지기 전에 바꿔서 안 깜빡임 */
+  var EM = { "에이스": "🧞‍♂️", "킹": "🫅", "퀸": "👸", "쟈니": "👼", "단골": "🌝", "뜨문": "🌚" };
+  function emo() { [].forEach.call(document.querySelectorAll(".xgrd:not([data-e])"), function (c) { var m = /^\s*(큰|작은)?(에이스|킹|퀸|쟈니|단골|뜨문)(?=\s|$)/.exec(c.textContent); c.setAttribute("data-e", 1); if (!m) return; c.setAttribute("aria-label", c.textContent); c.textContent = EM[m[2]] + (m[1] || "") + c.textContent.slice(m[0].length); }); }
+  new MutationObserver(emo).observe(document.body, { childList: true, subtree: true }); emo();
   document.head.appendChild(css); lines(); window.BXTD = { state: function () { return { A: A, until: until, busy: busy() }; } };
 })();

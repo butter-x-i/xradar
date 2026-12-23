@@ -348,7 +348,7 @@
   function free() { busy = false; }
   /* 1초마다: 새 분이 되고 3초 뒤에 바로 1분봉을 받아 말함. 순위는 그 뒤에 받고, 새로 뜬 종목이 있으면 그것만 더 받음 */
   function minute() {
-    if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick(); if (BX.histTick) BX.histTick();
+    if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick(); if (BX.histTick) BX.histTick(); if (BX.infoTick) BX.infoTick();
     if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" || z.k === "aft") || k === mAt) return;
     mAt = k; busy = true; S.lastPull = n;
     BX.pull().then(again).then(BX.rank).then(function (ok) { var L = ok ? want().filter(function (s) { return !S.raw[s] || !S.raw[s].day; }) : []; return L.length ? BX.bars(L, "day").then(again) : 0; }).then(free, free);

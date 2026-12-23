@@ -36,6 +36,10 @@ section{margin:0 0 26px}section>h2{font-size:18px;margin:0 0 10px;display:flex;a
 .gauge{height:10px;border-radius:5px;background:var(--box);overflow:hidden;margin:10px 0 6px}.gauge i{display:block;height:100%;background:var(--dn);border-radius:5px}.gauge i.g{background:var(--gold)}.gauge i.e{background:var(--em)}
 /* 대장판 */
 .row{background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 8px;cursor:pointer;display:block}
+/* 종목 정보 줄 (info.js). 등급 색은 본 앱과 같음 */
+.info{margin:3px 0 1px}.bd1{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 3px}.gr,.th{display:inline-block;font-size:13px;line-height:1.5;font-weight:800;border-radius:8px;padding:0 8px;background:#233650;color:#A9B5C9;white-space:nowrap}.gr i{font-style:normal;font-size:12px;margin-left:1px}.gr[data-k="에이스"]{background:#FF9BEF;color:#3A0636}.gr[data-k="킹"]{background:#FFE27A;color:#3A2A00}.gr[data-k="퀸"]{background:#CDA8FF;color:#25074A}.gr[data-k="쟈니"]{background:#86F7D6;color:#03291D}
+.th{background:#12271F;color:#34D399;max-width:100%;overflow:hidden;text-overflow:ellipsis}.th.hot{color:#0B1628;background:#FFE27A;overflow:visible;white-space:normal;box-shadow:0 0 8px 2px rgba(255,226,122,.75)}
+@media (prefers-reduced-motion:no-preference){.th.hot{animation:th 1.6s ease-in-out infinite alternate}@keyframes th{from{box-shadow:0 0 3px 1px rgba(255,226,122,.5)}to{box-shadow:0 0 10px 3px rgba(255,226,122,.95),0 0 18px 4px rgba(255,226,122,.4)}}}
 .row.hot{box-shadow:inset 0 0 0 2px var(--gold)}
 .rt{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center}.rk{font-size:26px;font-weight:800;line-height:1;color:var(--mute);text-align:center}.rk.t{color:var(--gold)}
 .nm{font-size:18px;font-weight:800;letter-spacing:-.2px}.nm small{font-weight:400}.gn{font-size:19px;font-weight:800;text-align:right}.sub{font-size:14px;color:var(--soft);line-height:1.4}

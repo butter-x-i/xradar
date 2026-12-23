@@ -38,7 +38,7 @@
   X.pos = function (t, own) {
     var v = X.live(t.s), last = own ? v.l : (T.by[t.s] || {}).last || v.l, lo = t.stop, hi = t.tp2, f = function (p) { return Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)); }, half = (t.legs || []).some(function (l) { return l[2] === "tp1"; });
     return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(t.s) + "</b>" + (t.led ? '<span class="tag">대장</span>' : "") + (half ? '<span class="tag g">절반 팔았어요</span>' : "") + '<b class="gn ' + X.cls(t.won) + '" style="margin-left:auto">' + X.won(t.won) + "</b></div>" +
-      '<div class="sub">' + t.q + "주를 " + X.px(t.e) + "에 " + X.mt(t.m, t.d) + " · 지금 " + X.px(last) + ' <b class="' + X.cls(last / t.e - 1) + '">' + X.pct(last / t.e - 1, 1) + "</b></div>" + X.gapBox(t.s, 1) +
+      '<div class="sub">' + t.q + "주를 " + X.px(t.e) + "에 " + X.mt(t.m, t.d) + " · 지금 " + X.px(last) + ' <b class="' + X.cls(last / t.e - 1) + '">' + X.pct(last / t.e - 1, 1) + "</b></div>" + (X.histBox ? X.histBox(t.s) : "") + X.gapBox(t.s, 1) +
       '<div class="pos" style="--e:' + f(t.e).toFixed(1) + '%"><i class="tr"></i><i class="t1" style="left:' + f(t.tp1).toFixed(1) + '%"></i><i class="cu" style="left:' + f(last).toFixed(1) + '%"></i><em style="left:0">손절 ' + X.px(t.stop) + '</em><em style="left:' + f(t.tp1).toFixed(1) + '%;transform:translateX(-50%)">1차 ' + X.px(t.tp1) + '</em><em style="right:0">2차</em></div>' +
       (own ? '<button class="go b" style="margin-top:12px" data-a="msell" data-id="' + X.esc(t.id) + '">가상으로 지금 팔기</button>' : "") + "</div>";
   };
