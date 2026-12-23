@@ -7,7 +7,7 @@
   var L = [
     { id: "ai", name: "아이", icon: "🐢", tag: "크게 먹기", rule: {}, half: 2, part: .5, trail: .2, how: "대장이 30% 눌리고 돌아서면 사요. 손절폭의 2배에서 절반을 팔고, 나머지는 최고에서 20% 내려올 때까지 가져가요" },
     { id: "x", name: "엑스", icon: "🅧", wait: 1 },                                    // 전략이 오면 rule·half·part·trail·how를 채우고 wait를 지움 (butter-team 연구/투자대결/참가_양식.md)
-    { id: "gpt", name: "ChatGPT", icon: "🤖", wait: 1 }
+    { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "고점 재돌파", run: gpt, half: 1, how: "고점 근처에서 3~12분 쉬다가 거래가 2배로 붙으며 다시 뚫으면 사요. −7%에 손절, +15%에 절반, +30%에 4분의 1을 팔고 나머지는 흐름이 꺾일 때 팔아요" }
   ];
   function rule(P, M) { var r = E.rule(P), k; for (k in M.rule) r[k] = M.rule[k]; return r; }
   /* 한 종목 한 밤. 지나온 봉만 보고, 신호 다음 봉 시가에 삼. 끝나지 않았으면 open */
@@ -26,9 +26,35 @@
     if (left > 0) { b = A[A.length - 1]; out(b[4] * (1 - C.out), b[0], "time"); t.open = b[0] < h.mOut; }
     t.ret = got * (1 - C.fee) / (t.e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); return t;
   }
+  /* ChatGPT 전략 (버터가 12/23에 받아 온 참가 신청서 그대로, butter-team 연구/투자대결/GPT_전략.md). x.V = {분: 거래량}은 장 밖 거래량 (엔진 봉은 장 밖 거래량을 0으로 지움)
+     신청서에 없는 것 (아이 결정): 순위는 앱이 지켜보는 종목 안에서 셈 · 거래대금은 로빈 거래량이 전체의 절반쯤이라 P.amt와 같은 비율로 낮춤 · +15%·+30%는 그 값에 닿으면 팔린 것으로 셈 (모두 같은 조건) */
+  function gpt(list, P, d) {
+    var C = P.cost, half = E.close(d) !== 960, END = half ? 1020 : 1200, LAST = half ? 990 : 1170, k = P.amt / E.RULE.amt, g = {}, o = [];
+    list.forEach(function (x) { var i = 0, c = 0; for (var m = 240; m < END; m++) { while (i < x.A.length && x.A[i][0] <= m) c = x.A[i++][4]; if (c > 0) (g[m] = g[m] || []).push(c / x.pc - 1); } }); Object.keys(g).forEach(function (m) { g[m].sort(function (a, b) { return b - a; }); });
+    list.forEach(function (x) {
+      var A = x.A, H = 0, hi = -1, i, j, vol = function (b) { return b[5] || (x.V && x.V[b[0]]) || 0; };
+      for (i = 0; i < A.length; i++) {
+        var b = A[i], c = b[4], up = c / x.pc - 1, n = i - hi - 1, ok = hi >= 0 && n >= 3 && n <= 12 && i >= 5 && b[0] < LAST && c >= .5 && c <= 10 && up >= .15 && up <= 1.5 && b[2] > b[3] && c >= b[3] + (b[2] - b[3]) * .75, lo = Infinity, top = 0, v5 = 0, m5 = 0;
+        if (ok) { for (j = hi + 1; j < i; j++) lo = Math.min(lo, A[j][3]); for (j = i - 5; j < i; j++) { top = Math.max(top, A[j][2]); v5 += vol(A[j]); } for (j = i - 4; j <= i; j++) m5 += A[j][4] * vol(A[j]); ok = lo > H * .88 && c >= Math.max(H, b[2]) * .88 && c > top && v5 > 0 && vol(b) >= v5 / 5 * 2 && c * vol(b) >= 1e5 * k && m5 >= 5e5 * k && g[b[0]].filter(function (q) { return q > up; }).length < 20; }
+        if (b[2] > H) { H = b[2]; hi = i; }
+        var y = A[i + 1]; if (!ok || !y || y[0] - b[0] > 3 || y[1] > c * 1.05 || y[0] >= LAST) continue; var e = y[1] * (1 + C.in); if (b[3] < e * .93) continue;
+        o.push(follow(x.s, A, i + 1, e));
+      }
+    });
+    function follow(s, A, i, e) {
+      var t = { s: s, m: A[i][0], e: e, stop: e * .93, tp: e * 1.15, why: "", m2: 0, open: false, half: 0 }, left = 1, got = 0, out = 0, i0 = i; function sell(px, part, m, why) { got += px * part; left -= part; if (left < 1e-9) { left = 0; t.why = why; t.m2 = m; } }
+      for (; i < A.length && left > 0; i++) {
+        var b = A[i]; if (out) { sell(b[1] * (1 - C.out), left, b[0], "tr"); break; } if (b[3] <= t.stop) { sell(Math.min(i === i0 ? e : b[1], t.stop) * (1 - C.stop), left, b[0], "sl"); break; }
+        if (i > i0) { if (!t.half && b[2] >= t.tp * 1.001) { sell(t.tp, .5, b[0]); t.half = b[0]; } if (t.half && left > .3 && b[2] >= e * 1.3 * 1.001) sell(e * 1.3, .25, b[0]); }
+        if (left > 0 && left < .3 && b[4] < Math.min(A[i - 1][3], A[i - 2][3], A[i - 3][3])) out = 1; if (b[0] >= END - 1) sell(b[4] * (1 - C.out), left, b[0], "time");
+      }
+      if (left > 0) { b = A[A.length - 1]; sell(b[4] * (1 - C.out), left, b[0], "time"); t.open = b[0] < END - 1; } t.ret = got * (1 - C.fee) / (e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); return t;
+    }
+    return o;
+  }
   /* 그 밤에 산 것. list: [{s, pc, A}] */
   function night(list, P, d, M) {
-    var on = [], o = []; list.map(function (x) { var t = play(x.A, x.pc, P, d, M); if (t) t.s = x.s; return t; }).filter(Boolean).sort(function (a, b) { return a.m - b.m || (a.s < b.s ? -1 : 1); }).forEach(function (t) { on = on.filter(function (x) { return x.open || x.m2 > t.m; }); if (on.length >= MAX) return; on.push(t); o.push(t); }); return o;
+    var on = [], o = [], had = {}; (M.run ? M.run(list, P, d) : list.map(function (x) { var t = play(x.A, x.pc, P, d, M); if (t) t.s = x.s; return t; }).filter(Boolean)).sort(function (a, b) { return a.m - b.m || (a.s < b.s ? -1 : 1); }).forEach(function (t) { on = on.filter(function (x) { return x.open || x.m2 > t.m; }); if (on.length >= MAX || had[t.s]) return; had[t.s] = 1; on.push(t); o.push(t); }); return o;
   }
   return { L: L, STAKE: STAKE, MAX: MAX, play: play, night: night };
 });
@@ -40,15 +66,15 @@
   var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-23", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 밤
   var GO = M.L.filter(function (m) { return !m.wait; });
   function slim(t) { return { s: t.s, m: t.m, m2: t.m2, e: +t.e.toFixed(4), why: t.why, won: t.won }; }
-  function calc(R, d) { var L = R.map(function (r) { return { s: r.s, pc: r.pc, A: r.A }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); return o; }
-  /* 밤이 끝나면 굳혀 적음 (core.js의 채점이 부름). 더 많은 종목이 잡혔을 때만 다시 */
+  function calc(R, d) { var L = R.map(function (r) { var V = {}, m = (X.S.raw[r.s] || {}).m || {}, k, e; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; } return { s: r.s, pc: r.pc, A: r.A, V: V }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); return o; }
+  /* 본장이 끝나면(05:55부터) 적음 (core.js의 채점이 부름). 더 많은 종목이나 더 늦은 봉이 잡혔을 때만 다시. ChatGPT는 애프터에도 들고 있을 수 있음 */
   X.mateSave = function (d, R, full, now) {
-    if (d < FROM || full < 3) return; var N = X.get("mates", {}); if (N[d] && N[d].cov >= full) return; var c = calc(R, d), o = { at: now, cov: full, by: {} }; GO.forEach(function (m) { o.by[m.id] = c[m.id].map(slim); }); N[d] = o; X.set("mates", N);
+    if (d < FROM || full < 3) return; var N = X.get("mates", {}), z = R.reduce(function (a, r) { return Math.max(a, r.lastM || 0); }, 0); if (N[d] && !(full > N[d].cov || full === N[d].cov && z > N[d].to)) return; var c = calc(R, d), o = { at: now, cov: full, to: z, by: {} }; GO.forEach(function (m) { o.by[m.id] = c[m.id].map(slim); }); N[d] = o; X.set("mates", N);
   };
   function all() {
     var N = X.demo.on ? {} : X.get("mates", {}), use = X.demo.on || T.d >= FROM, k = T.d + "|" + T.m + "|" + X.S.ver, now;
-    if (memo.k !== k) memo = { k: k, v: use ? calc(Object.keys(T.by).map(function (s) { return T.by[s]; }), T.d) : {} }; now = memo.v;
-    var P = GO.map(function (m) { var L = []; Object.keys(N).sort().forEach(function (d) { if (d >= FROM && (d !== T.d || !T.live)) (N[d].by[m.id] || []).forEach(function (t) { var c = slim(t); c.d = d; L.push(c); }); }); if (T.live || !N[T.d]) (now[m.id] || []).forEach(function (t) { var c = slim(t); c.d = T.d; c.open = t.open; L.push(c); }); return { m: m, L: L }; });
+    if (memo.k !== k) memo = { k: k, v: use ? calc(Object.keys(T.by).map(function (s) { return T.by[s]; }).filter(function (r) { return r.A; }), T.d) : {} }; now = memo.v;
+    var P = GO.map(function (m) { var L = []; Object.keys(N).sort().forEach(function (d) { if (d >= FROM && (d !== T.d || !T.live)) (N[d].by[m.id] || []).forEach(function (t) { var c = slim(t); c.d = d; L.push(c); }); }); if (T.live || !N[T.d]) (now[m.id] || []).forEach(function (t) { var c = slim(t); c.d = T.d; c.open = t.open && T.live; L.push(c); }); return { m: m, L: L }; });
     P.forEach(function (p) { p.sum = p.L.reduce(function (a, t) { return a + t.won; }, 0); p.tn = p.L.filter(function (t) { return t.d === T.d; }).reduce(function (a, t) { return a + t.won; }, 0); p.on = p.L.filter(function (t) { return t.open; }).length; p.end = p.L.length - p.on; p.win = p.L.filter(function (t) { return !t.open && t.won > 0; }).length; });
     return P.sort(function (a, b) { return b.sum - a.sum; });
   }
@@ -58,6 +84,6 @@
     var P = all(), any = P.some(function (p) { return p.L.length; }), h = '<section id="mates"><h2>투자 대결 <small>모두 가상 · 한 번에 10만원씩</small></h2><div class="card">';
     h += P.map(function (p, i) { var on = open === p.m.id, rank = !any ? "–" : 1 + P.filter(function (q) { return q.sum > p.sum; }).length; return '<button class="mt" data-a="mate" data-id="' + p.m.id + '" aria-expanded="' + on + '"><i>' + rank + "</i><span><b>" + p.m.icon + " " + p.m.name + "</b> <small>" + p.m.tag + "</small><em>" + (p.L.length ? "끝난 것 " + p.end + "건 중 " + p.win + "번 이김" + (p.on ? " · 들고 있는 것 " + p.on : "") : "아직 안 샀어요") + '</em></span><span class="mt-w"><b class="' + X.cls(p.sum) + '">' + X.won(p.sum) + "</b><em>" + (T.live ? "오늘 " : "지난밤 ") + X.won(p.tn) + "</em></span></button>" + (on ? '<div class="mt-d"><p class="sub">' + p.m.how + "</p>" + trades(p) + "</div>" : ""); }).join("");
     h += M.L.filter(function (m) { return m.wait; }).map(function (m) { return '<div class="mt w"><i>·</i><span><b>' + m.icon + " " + m.name + "</b><em>전략을 기다리는 중이에요</em></span></div>"; }).join("");
-    return h + '<p class="sub m" style="margin-top:10px">수수료와 밀리는 값을 뺀 돈이에요. 밤이 끝난 뒤 다음 날 안에 앱을 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
+    return h + '<p class="sub m" style="margin-top:10px">수수료와 밀리는 값을 뺀 돈이에요. 아침 6시 뒤, 그날 밤이 되기 전에 베타를 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
   };
 })();
