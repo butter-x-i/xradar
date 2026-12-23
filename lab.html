@@ -85,7 +85,7 @@ nav button.on{color:var(--up);font-weight:700}
         </div>
         <input type="file" id="fCam" accept="image/*" capture="environment" class="hide">
         <input type="file" id="fImg" accept="image/*" multiple class="hide">
-        <input type="file" id="fPdf" accept="application/pdf,.pdf" class="hide">
+        <input type="file" id="fPdf" accept="application/pdf,.pdf" multiple class="hide">
         <input id="search" placeholder="제목·폴더·내용 검색" style="margin-top:10px">
         <div class="chips" id="folders"></div>
       </div>
@@ -381,9 +381,19 @@ async function takeImages(files) {
 $("fCam").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; takeImages(f); });
 $("fImg").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; takeImages(f); });
 $("fPdf").addEventListener("change", async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  const d = await newDoc({ title: f.name.replace(/\.pdf$/i, ""), pdf: f });
-  openDoc(d.id);
+  const fs = [...e.target.files]; e.target.value = ""; if (!fs.length) return;
+  const add = f => newDoc({ title: f.name.replace(/\.pdf$/i, ""), pdf: f });
+  if (fs.length === 1) { openDoc((await add(fs[0])).id); return; }
+  // 여러 개: 하나가 안 돼도 나머지는 넣고, 목록 맨 위부터 이름 순서로 보이게 뒤에서부터 넣음
+  fs.sort((a, b) => b.name.localeCompare(a.name, "ko"));
+  const bad = []; let n = 0;
+  for (const f of fs) {
+    toast(`PDF 넣는 중… ${++n}/${fs.length}`);
+    try { await add(f); } catch (er) { bad.push(f.name); }
+  }
+  await renderList();
+  toast(`PDF ${fs.length - bad.length}개를 넣었어요`);
+  if (bad.length) alert("넣지 못한 PDF " + bad.length + "개\n" + bad.join("\n"));
 });
 
 /* ---------- 문서 상세 ---------- */
