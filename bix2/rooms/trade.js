@@ -91,7 +91,7 @@
     id: "trade", name: "매매", icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>',
     draw: function () {
       var n = T.sig.filter(function (g) { return !g.why; }).length, k = T.on.length + X.mine().filter(function (o) { return !o.done; }).length + ((S.sa && S.sa.pos) || []).filter(function (x) { return !x.train; }).length;
-      return '<div class="chips" style="margin-top:8px">' + [["all", "대장판"]].concat(X.boards || [], [["sig", "살 자리" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.board(X.tab) : { all: vAll, sig: vSig, hold: vHold, form: vForm }[X.tab]());
+      return X.boardBox() + '<div class="chips">' + [].concat([["sig", "살 자리" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.guide(X.tab) + X.board(X.tab) : { all: function () { return X.guide("all") + vAll(); }, sig: vSig, hold: vHold, form: vForm }[X.tab]());
     },
     after: function () { if (X.tab === "form") calc(); }
   });

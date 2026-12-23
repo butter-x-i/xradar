@@ -111,10 +111,36 @@
   }
   X.board = function (id) {
     var b = B[id], L = (id === "tm" ? Object.keys(T.by) : cand()), R = L.map(function (s) { return run(id, s); }).filter(Boolean).filter(function (r) { return r.step > 0 || r.sig || X.open === r.s || own(r.s) || id !== "tm" && r.why !== "up"; }).sort(function (x, y) { return (y.sig ? 9 : y.step) - (x.sig ? 9 : x.step) || y.g - x.g; }).slice(0, 15), h;
-    h = '<section class="card"><small>' + b.t + '</small><p style="margin:4px 0 10px">' + b.one + '</p><p class="w">' + b.test + ' 수수료와 밀리는 값까지 뺀 숫자예요.</p><p class="sub" style="margin-top:4px">그대로 사면 손해였던 방법이라 <b>가상으로만</b> 열어 뒀어요. 진짜 주문 단추는 없어요.</p><details id="pg-' + id + '"><summary>처음부터 끝까지 따라 하기</summary><ol class="how">' + b.how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></details></section>";
-    h += "<section><h2>지금 종목 <small>앞의 숫자는 몇 단계까지 왔는지</small></h2>" + (R.length ? R.map(function (r) { return row(id, r); }).join("") : '<div class="card s">' + (X.demo.on && id !== "tm" ? "연습 자료에는 1주 최저가가 없어서 진짜 앱에서만 보여요." : !T.live ? "장이 열리면 여기에 떠요." : id === "tm" ? "지금 급락한 종목이 없어요." : names().some(function (s) { return wk(s) > 0; }) ? "지금 1주 최저가 근처에 온 종목이 없어요." : "1주 최저가를 받는 중이에요.") + "</div>") + "</section>"; return h;
+    var top = '<section class="card"><small>' + b.t + '</small><p style="margin:4px 0 10px">' + b.one + '</p><p class="w">' + b.test + ' 수수료와 밀리는 값까지 뺀 숫자예요.</p><p class="sub" style="margin-top:4px">그대로 사면 손해였던 방법이라 <b>가상으로만</b> 열어 뒀어요. 진짜 주문 단추는 없어요.</p><details id="pg-' + id + '"><summary>처음부터 끝까지 따라 하기</summary><ol class="how">' + b.how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></details></section>";
+    h = "<section><h2>지금 종목 <small>앞의 숫자는 몇 단계까지 왔는지</small></h2>" + (R.length ? R.map(function (r) { return row(id, r); }).join("") : '<div class="card s">' + (X.demo.on && id !== "tm" ? "연습 자료에는 1주 최저가가 없어서 진짜 앱에서만 보여요." : !T.live ? "장이 열리면 여기에 떠요." : id === "tm" ? "지금 급락한 종목이 없어요." : names().some(function (s) { return wk(s) > 0; }) ? "지금 1주 최저가 근처에 온 종목이 없어요." : "1주 최저가를 받는 중이에요.") + "</div>") + "</section>"; return h + top;
   };
   X.boards = [["tm", "투매판"], ["bd", "바닥판"], ["lo", "5🧡판"]];
+  /* ── 판 상자와 판마다 튜터 ── 버터 12/23 "박스 안에 하나하나의 판들이 다 들어가게 하고, 판을 바꾸면 각각의 튜터가 매수와 매도 가이드를"
+     ways = 살 때 · 손절 · 팔 때 · 시험. 대장판은 규칙 그대로, 나머지는 살 값·손절·파는 배수를 바꿔 가며 앞 절반 밤에서 고르고 뒤 절반에서 확인했지만 남는 조합이 없었음 (연구/대장조건/최고수익_결과.txt) */
+  var WAY = {
+    all: ["대장이 고점에서 30% 넘게 눌리고, 바닥을 지키고, 돌아설 때", "바닥에서 8% 아래", "손절폭의 2배에서 절반, 3배에서 나머지", "27밤 103번 평균 +6.4%, 이긴 것 58%. 네 판 가운데 벌었던 곳은 여기예요", 1],
+    tm: ["첫 반등을 보내고, 두 번째 바닥에서 돌아설 때 바닥 +1%", "두 번째 바닥에서 3% 아래", "손절폭의 1.5배에서 절반, 3배에서 나머지", "864가지로 바꿔 봐도 뒤 절반 밤에서는 평균 −2%였어요. 사기보다 대장판의 눌림을 먼저 봐요", 0],
+    bd: ["1주 최저 근처가 조용해지고 10분 지킨 뒤, 바닥 +1%", "바닥에서 3% 아래", "손절폭의 2배에서 절반, 3배에서 나머지", "168가지로 바꿔 봐도 앞뒤 밤 모두 남는 값이 없었어요. 관심 종목 찾기로 써요", 0],
+    lo: ["1주 최저를 찍고 30분 지킨 뒤, 최저 +2%", "최저에서 5% 아래", "손절폭의 3배에서 절반, 5배에서 나머지", "288가지로 바꿔 봐도 앞뒤 밤 모두 남는 값이 없었어요. 관심 종목 찾기로 써요", 0]
+  };
+  function rows(id) { return (id === "tm" ? Object.keys(T.by) : cand()).map(function (s) { return run(id, s); }).filter(function (r) { return r && (r.sig || r.step > 0); }).sort(function (x, y) { return (y.sig ? 9 : y.step) - (x.sig ? 9 : x.step) || y.g - x.g; }); }
+  /* 상자에 적을 한마디: [글, 색] */
+  function brief(id) {
+    if (id === "all") { var g = T.sig.filter(function (x) { return !x.why; })[0], n = T.rows.filter(function (r) { return r.k.step >= 3 && !r.k.block.length && !r.play; }).length; return g ? [g.s + " 살 자리", "g"] : n ? [n + "종목 바닥 지킴", "e"] : T.rows.length ? ["1등 " + T.rows[0].s, "s"] : ["아직 없음", "m"]; }
+    var R = rows(id), a = R.filter(function (r) { return r.sig; })[0], k = R.filter(function (r) { return r.step === 3; }).length; return a ? [a.s + " 신호", "w"] : k ? [k + "종목 준비", "s"] : R.length ? [R.length + "종목 보는 중", "s"] : ["지금 없음", "m"];
+  }
+  X.boardBox = function () {
+    return '<div class="bds" role="group" aria-label="판 고르기">' + [["all", "대장판"]].concat(X.boards).map(function (b) { var on = X.tab === b[0], t = brief(b[0]); return '<button data-a="tab" data-t="' + b[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '"><b>' + b[1] + '</b><span class="' + t[1] + '">' + X.esc(t[0]) + "</span></button>"; }).join("") + "</div>";
+  };
+  X.guide = function (id) {
+    var w = WAY[id], nm = id === "all" ? "대장판" : B[id].t, c, r, p, t, h, kv = ""; function line(a, b, k) { return "<div><dt>" + a + '</dt><dd class="' + (k || "") + '">' + b + "</dd></div>"; }
+    if (id === "all") {
+      var g = T.sig.filter(function (x) { return !x.why; })[0], L = (T.say || []).filter(function (x) { return !x.own && x.u >= 5; }); c = g ? (T.say || []).filter(function (x) { return x.s === g.s && !x.own; })[0] || L[0] : L[0];
+      if (c) t = { s: c.s, a: c.a, b: c.b, nx: c.nx, c: c.u >= 50 ? "g" : "s" }; if (g) { p = g.p; kv = line("사기", X.px(g.px)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.tp1), "u") + line("나머지 팔기", X.px(p.tp2), "u"); }
+    } else { r = rows(id)[0]; if (r) { p = plan(id, r); c = say(id, r, p); t = { s: r.s, a: c.a, b: c.b, nx: c.nx, c: c.c }; if (p && (r.step > 2 || r.sig)) kv = line("사기", X.px(p.lim)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.t1), "u") + line("나머지 팔기", X.px(p.t2), "u"); } }
+    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "장이 열리면 말할게요") + "</b></div>");
+    w = '<dl class="way"><dt class="g">매수</dt><dd>' + w[0] + '</dd><dt class="d">손절</dt><dd>' + w[1] + '</dd><dt class="u">매도</dt><dd>' + w[2] + "</dd><dt>시험</dt><dd class=\"" + (w[4] ? "e" : "w") + '">' + w[3] + "</dd></dl>"; return h + (kv ? '<details id="way-' + id + '"><summary>이 판의 사고파는 법</summary>' + w + "</details>" : w) + "</section>";
+  };
   /* 차트에 그릴 것: 봉은 같고 선만 이 판의 값 */
   X.boardRun = function (id, s) {
     var r = run(id, s), t = T.by[s], p, l = [], o; if (!r) return null; p = plan(id, r); o = own(s);
