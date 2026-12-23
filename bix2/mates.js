@@ -63,7 +63,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || !window.BX || !window.BXM) return;
-  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-23", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 밤
+  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-23", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 날, 그날 18:00 프리장부터 (버터 12/23 "시작은 오늘 프리장부터"). 언제 사는지는 저마다의 전략대로
   var GO = M.L.filter(function (m) { return !m.wait; });
   function slim(t) { return { s: t.s, m: t.m, m2: t.m2, e: +t.e.toFixed(4), why: t.why, won: t.won }; }
   function calc(R, d) { var L = R.map(function (r) { var V = {}, m = (X.S.raw[r.s] || {}).m || {}, k, e; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; } return { s: r.s, pc: r.pc, A: r.A, V: V }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); return o; }
@@ -84,6 +84,6 @@
     var P = all(), any = P.some(function (p) { return p.L.length; }), h = '<section id="mates"><h2>투자 대결 <small>모두 가상 · 한 번에 10만원씩</small></h2><div class="card">';
     h += P.map(function (p, i) { var on = open === p.m.id, rank = !any ? "–" : 1 + P.filter(function (q) { return q.sum > p.sum; }).length; return '<button class="mt" data-a="mate" data-id="' + p.m.id + '" aria-expanded="' + on + '"><i>' + rank + "</i><span><b>" + p.m.icon + " " + p.m.name + "</b> <small>" + p.m.tag + "</small><em>" + (p.L.length ? "끝난 것 " + p.end + "건 중 " + p.win + "번 이김" + (p.on ? " · 들고 있는 것 " + p.on : "") : "아직 안 샀어요") + '</em></span><span class="mt-w"><b class="' + X.cls(p.sum) + '">' + X.won(p.sum) + "</b><em>" + (T.live ? "오늘 " : "지난밤 ") + X.won(p.tn) + "</em></span></button>" + (on ? '<div class="mt-d"><p class="sub">' + p.m.how + "</p>" + trades(p) + "</div>" : ""); }).join("");
     h += M.L.filter(function (m) { return m.wait; }).map(function (m) { return '<div class="mt w"><i>·</i><span><b>' + m.icon + " " + m.name + "</b><em>전략을 기다리는 중이에요</em></span></div>"; }).join("");
-    return h + '<p class="sub m" style="margin-top:10px">수수료와 밀리는 값을 뺀 돈이에요. 아침 6시 뒤, 그날 밤이 되기 전에 베타를 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
+    return h + '<p class="sub m" style="margin-top:10px">12/23 18:00 프리장부터 셌어요. 사는 시간은 저마다 달라요. 수수료와 밀리는 값을 뺀 돈이에요. 아침 6시 뒤, 그날 밤이 되기 전에 베타를 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
   };
 })();
