@@ -27,7 +27,7 @@
   X.theme = function (s) { var K = kept(), my = themes(s, K), o = {}; if (!my.length) return []; top().concat(Object.keys(K)).forEach(function (k) { if (k !== s) themes(k, K).forEach(function (t) { o[t] = 1; }); }); return my.filter(function (t) { return o[t]; }); };
   function facts(s) {
     var r = T.by[s], it = item(s) || {}, p = r ? r.last : it.rh, hi = Math.max(r && r.st ? r.st.H : 0, it.hi || 0), w = X.wk ? X.wk(s) : 0, a = it.a || [];
-    return "고점 " + (p > 0 && hi > 0 ? X.pct(Math.min(0, p / hi - 1)) : "—") + " · 1주 최저 " + (p > 0 && w > 0 ? X.pct(p / w - 1) : "—") + " · 알림 " + (it.n || a.length || 0) + "번";
+    return "고점 " + (p > 0 && hi > 0 ? X.pct(Math.min(0, p / hi - 1)) : "—") + " · 1주 최저 " + (p > 0 && w > 0 ? X.pct(p / w - 1) : "—") + " · 🔔" + (it.n || a.length || 0);
   }
   function html(s, full) {
     var k = DB && DB[s] ? DB[s].k : "", h = X.theme(s), more = full && X.histMore ? X.histMore(s) : "";
