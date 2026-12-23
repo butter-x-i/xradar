@@ -167,17 +167,17 @@
 
   /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만. 울리는 동안 카드를 누르면 멈춰요
      버터 12/22 18:43 "더 긴 소리로" · 18:47 "단계별로 소리 울려줘. 오를 때랑 자리 바뀔 때"
-     조짐 낮은 한 음 3초 · 유력 두 음 8초 · 대장 볼레로 20초(12/23) · 1위 바뀜 내려가는 두 음 4초. 종목 이름은 소리가 끝난 뒤에
+     조짐 낮은 한 음 3초 · 유력 두 음 8초 · 대장 볼레로 42초(12/23) · 1위 바뀜 내려가는 두 음 4초. 종목 이름은 소리가 끝난 뒤에
      버터 12/23 16:1x "볼레로 앞에 띠또 떼또 없애, 볼레로로만" → 조짐·유력·1위 바뀜은 소리도 말도 진동도 없음. 종을 켤 때도 볼레로만. 🎯 살 자리만 따로 울림 */
   var SND = [[[660], .95, 3], [[880, 1175], .36, 11], [[880, 1109, 1319], .3, 17], [[1175, 784], .42, 5], [[784, 988, 1319, 1319], .22, 9]], RANK = [0, 2, 3, 1, 4], SAY = ["Early. ", "Watch. ", "Leader. ", "New top. ", "Buy spot. "], BUZZ = [[250], [250, 120, 250], [250, 120, 250, 120, 250], [120, 80, 120], [400, 100, 400, 100, 400]];   // 다섯째 = 🎯 살 자리(spot.js), 올라가는 음 8초. 가장 먼저
   var AC = null, OS = [], VT = [], endAt = 0, cur = -1;
   function ringing() { return !!AC && endAt > AC.currentTime; }
   function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); VT.forEach(clearTimeout); OS = []; VT = []; endAt = 0; cur = -1; }
-  /* 볼레로 (버터 12/23): bolero.mp3 = 첫 주제 8마디 20초, 악보대로 플루트·작은북·뜯는 현. 못 받았을 때만 같은 가락을 여기서 소리로 만듦 [음, 16분음표 몇 개] */
-  var HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587 }, BO = "C6 b1 C1 D1 C1 b1 a1 C2 C1 a1 C6 b1 C1 a1 g1 e1 f1 g9 f1 e1 d1 e1 f1 g1 a1 g9 a1 b1 a1 g1 f1 e1 d1 e1 d1 c4 c1 d1 e2 f2 d4 g18".split(" "), MP = null, mpAsk = 0;
+  /* 볼레로 (버터 12/23): bolero.mp3 = 첫 주제 16마디 전부 42초, 분위기가 바뀌는 둘째 주제 바로 앞까지. 플루트에 이어 오보에, 작은북, 뜯는 현. 못 받았을 때만 같은 가락을 여기서 소리로 만듦 [음, 16분음표 몇 개] */
+  var HZ = { c: 262, d: 294, e: 330, f: 349, g: 392, a: 440, b: 494, C: 523, D: 587 }, BO = "C6 b1 C1 D1 C1 b1 a1 C2 C1 a1 C6 b1 C1 a1 g1 e1 f1 g9 f1 e1 d1 e1 f1 g1 a1 g9 a1 b1 a1 g1 f1 e1 d1 e1 d1 c4 c1 d1 e2 f2 d4 g20 D7 C1 b1 a1 b1 C1 D1 C1 b3 C1 b1 a1 C1 b1 a1 f3 f1 f1 f2 a2 C1 a1 b1 g1 f2 f1 f1 f2 a2 b1 g1 a1 f1 d2 d1 c1 d6 d1 d1 d2 f2 a1 f1 g1 e1 d2 d1 c1 d6 d1 c1 d2 e1 f1 g9 f1 e1 d1 c6".split(" "), MP = null, mpAsk = 0;
   function load(then) {
     var done = 0; function go() { if (!done) { done = 1; then && then(); } } if (MP || !window.fetch) return go(); setTimeout(go, 2500); if (mpAsk && Date.now() - mpAsk < 3000) return; mpAsk = Date.now();
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); fetch("bolero.mp3").then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) { AC.decodeAudioData(b, function (d) { MP = d; go(); }, go); }).catch(go); } catch (e) { go(); }
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); fetch("bolero.mp3?2").then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) { AC.decodeAudioData(b, function (d) { MP = d; go(); }, go); }).catch(go); } catch (e) { go(); }
   }
   function bolero(t, few) {                                                      // 끝나는 시각을 돌려줌. few = 종을 켤 때 앞 두 마디만
     var u = 5 / 24, x = 0, o, g = AC.createGain(), len; g.connect(AC.destination);
@@ -187,7 +187,7 @@
   function beep(k, few) {                                                        // 끝날 때까지 몇 ms인지 돌려줌. 앞 소리가 남아 있으면 그 뒤에 이어서. few = 미리 듣기로 몇 번만
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); var P = SND[k], c = AC.currentTime, t = ringing() ? endAt + .3 : c, n = P[0].length * (few || P[2]), on = Math.min(.6, P[1] * .88);
-      OS = OS.filter(function (o) { return o.__end > c; }); if (t - c > 40) return 0; if (k === 2) { endAt = bolero(t, few); return (endAt - c) * 1000; }
+      OS = OS.filter(function (o) { return o.__end > c; }); if (t - c > 60) return 0; if (k === 2) { endAt = bolero(t, few); return (endAt - c) * 1000; }
       for (var i = 0; i < n; i++) { var o = AC.createOscillator(), g = AC.createGain(), s = t + i * P[1]; o.frequency.value = P[0][i % P[0].length]; g.gain.setValueAtTime(.15, s); g.gain.setValueAtTime(.15, s + on * .85); g.gain.linearRampToValueAtTime(0, s + on); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(o.__end = s + on + .01); OS.push(o); }
       endAt = t + n * P[1]; return (endAt - c) * 1000;
     } catch (e) { return 0; }
@@ -240,7 +240,7 @@
   function why() {
     if (!window.bixRules) return;
     window.bixRules("대장 감지는 이렇게 봐요", ["확률은 오늘 밤 남은 시간의 절반 넘게 오른 폭 3등 안에 있을 가능성이에요", "노란 점은 조짐이에요. 3등 안, +80% 넘음, 4등보다 1.5배 높음, +50% 위에서 30분 버팀", "본장에서 점이 4개면 100번 중 97번, 3개면 84번, 2개면 58번 맞았어요. 프리장은 79번, 58번, 35번이에요", "막 켜진 순간만 보면 조짐 38%, 유력 49%, 대장 74%가 맞았어요",
-      "하루 종일 봐요. 데이장(10:00~18:00)은 레이더 종목을 한투 분봉으로 따로 세고 18:00에 새로 시작해요. 6일 시험에서 데이장에 유력이나 대장으로 켜진 19번 중 13번은 남은 데이장 동안 3등 안을 지켰지만, 본장까지 간 것은 1번이에요", "소리는 대장이 켜질 때 라벨의 볼레로 20초예요. 🎯 살 자리가 뜨면 올라가는 음이 8초 따로 울려요. 조짐, 유력, 1위 바뀜은 카드에만 보이고 소리는 안 나요. 앱을 보고 있을 때만 나고, 카드를 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
+      "하루 종일 봐요. 데이장(10:00~18:00)은 레이더 종목을 한투 분봉으로 따로 세고 18:00에 새로 시작해요. 6일 시험에서 데이장에 유력이나 대장으로 켜진 19번 중 13번은 남은 데이장 동안 3등 안을 지켰지만, 본장까지 간 것은 1번이에요", "소리는 대장이 켜질 때 라벨의 볼레로 첫 주제 전부(42초)예요. 🎯 살 자리가 뜨면 올라가는 음이 8초 따로 울려요. 조짐, 유력, 1위 바뀜은 카드에만 보이고 소리는 안 나요. 앱을 보고 있을 때만 나고, 카드를 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
   }
 
   /* ── 켜기 ── */

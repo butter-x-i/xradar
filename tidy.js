@@ -29,6 +29,9 @@
   addEventListener("scroll", function () { if (busy()) { hand = now(); A = null; } }, { passive: true });                       // 손을 뗀 뒤 미끄러지는 동안도 손으로 침
   function free(o, k) { var f = o[k]; if (f) o[k] = function () { hand = now(); A = null; until = 0; return f.apply(this, arguments); }; }
   free(Element.prototype, "scrollIntoView"); free(window, "scrollTo");                                                            // 알림이나 테마에서 다른 종목으로 데려갈 때는 놓아 줌
+  /* 목록 위의 판(대장 후보·살 자리·대장 감지·지속 급등) 높이가 바뀔 때도 보던 줄을 붙잡음 */
+  var UP = window.ResizeObserver && new ResizeObserver(function () { if (A && !busy()) hold(); }), seenUp = {};
+  if (UP) setInterval(function () { ["bxcd", "bxsp", "bxld", "xt4", "xtt"].forEach(function (k) { var e = document.getElementById(k); if (e && seenUp[k] !== e) { seenUp[k] = e; UP.observe(e); } }); }, 1000);
   setInterval(function () { if (!document.hidden && !busy() && now() > until) mark(); }, 250);
 
   /* ── 옮겨 붙이기 ── */
@@ -39,7 +42,7 @@
     var a = R.querySelector(":scope > .det"), b = N.querySelector(":scope > .det"); if (N.dataset.moved) return; N.dataset.moved = "1"; N.style.minHeight = R.__h ? R.__h + "px" : "";
     [0, 1, 2].forEach(function (i) {                                                                                               // 시각 칸, 이름 칸, 오른쪽 칸
       var o = R.children[i], n = N.children[i]; if (!o || !n || n.className === "det") return;
-      [].slice.call(o.querySelectorAll("*")).forEach(function (x) { var c = LATE.filter(function (k) { return x.classList.contains(k); })[0], y; if (!c) return; y = n.querySelector("." + c); if (y) { if (!y.innerHTML && x.innerHTML) y.innerHTML = x.innerHTML; } else if (x.parentNode === o) n.appendChild(x); else if (c === "bx-ac") { y = n.querySelector(".xtv"); if (y) y.after(x); } });
+      [].slice.call(o.querySelectorAll("*")).forEach(function (x) { var c = LATE.filter(function (k) { return x.classList.contains(k); })[0], y; if (!c) return; y = n.querySelector("." + c); if (y) { if (!y.innerHTML && x.innerHTML) y.innerHTML = x.innerHTML; } else if (x.parentNode === o) { var b4 = x.previousElementSibling, w = null, one; while (b4 && !w) { one = String(b4.getAttribute("class") || "").split(" ")[0]; w = one && n.querySelector(":scope > ." + one); b4 = b4.previousElementSibling; } if (w) w.after(x); else n.appendChild(x); } else if (c === "bx-ac") { y = n.querySelector(".xtv"); if (y) y.after(x); } });
     });
     var g = R.querySelector(".xpl .xgl"), g2 = N.querySelector(".xpl .xgl"); if (g && g2 && /—\s*$/.test(g2.textContent)) g2.innerHTML = g.innerHTML;
     if (!a || !b) return; var F = b.contains(document.activeElement) ? document.activeElement : foc && a.contains(foc) ? foc : null, p, q; if (F) try { p = F.selectionStart; q = F.selectionEnd; } catch (e) {}
