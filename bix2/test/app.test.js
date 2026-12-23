@@ -85,6 +85,7 @@ const TEST = {
     const hit = () => p.evaluate(() => document.querySelector('.det [data-a="kakao"]').click()), n = () => p.evaluate(() => CALLS.filter(c => c[0] === "kakao2").length), url = () => p.evaluate(() => document.querySelector('.det [data-a="kakao"]').getAttribute("href"));
     await p.evaluate(() => { BX.open = "KIMC"; BX.draw(); }); await hit(); await p.waitForTimeout(80); ok("표에 없는 종목은 원래대로 앱이 염", await n() === 1 && !go.length, [await n(), go]);
     await p.clock.runFor(2e3); await p.evaluate(() => { BX.open = "KIMC"; BX.draw(); BXKK.KIMC = "US78574H1041"; }); const u = await url(); await hit(); await p.waitForTimeout(150); ok("표에 있는 종목은 번호를 넣어 카카오 앱 주소로", await n() === 1 && go.length === 1 && go[0].includes("stock_id=KIMC&exchange_id=" + /info\/(\d+)/.exec(u)[1] + "&isin_code=US78574H1041"), [go, u]);
+    ok("카카오 단추는 펼친 칸 맨 위에 하나", await p.evaluate(() => { const d = document.querySelector(".det"), k = d.querySelectorAll('[data-a="kakao"]'); return k.length === 1 && [...d.querySelectorAll("svg,.kv,button.go,.steps,canvas")].every(e => k[0].compareDocumentPosition(e) & 4); })); if (process.env.PIC) { await p.evaluate(() => document.querySelector(".row .det").parentNode.scrollIntoView()); await p.screenshot({ path: process.env.PIC + "/kk.png" }); }
     ok("SOC가 번호표에 있음", await p.evaluate(() => BXKK.SOC) === "US78574H1041"); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
   },
   async "대장판의 초록선"() {

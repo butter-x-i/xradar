@@ -24,7 +24,7 @@
   function steps(k) { return '<ol class="steps">' + ["+30% 찍음", "30% 눌림", "바닥 지킴", "돌아섬"].map(function (t, i) { return '<li class="' + (k.step > i ? "ok" : "") + '">' + t + "</li>"; }).join("") + "</ol>"; }
   function detail(r) {
     var g = T.sig.filter(function (x) { return x.s === r.s; })[0], u = kakao(r.s), t = r.play, b = r.k.block.filter(function (x) { return X.WHY[x]; });
-    return '<div class="det">' + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트와 타점"></svg>' + X.callist(r) + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 살 때가 아니에요." : b.length ? "가상 장부는 이번에 안 사요: " + b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 살 자리예요.") + "</p>") + (u ? '<a class="go b" style="margin-top:8px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + "</div>";
+    return '<div class="det">' + (u ? '<a class="go b" style="margin-bottom:12px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트와 타점"></svg>' + X.callist(r) + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 살 때가 아니에요." : b.length ? "가상 장부는 이번에 안 사요: " + b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 살 자리예요.") + "</p>") + "</div>";
   }
   function row(r, i) {
     var w = X.tell(r), hot = T.sig.some(function (g) { return g.s === r.s && !g.why; }), on = X.open === r.s, it = r.it || item(r.s);

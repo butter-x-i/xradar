@@ -123,12 +123,12 @@
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
   function detail(id, r, p) {
-    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det"><ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
+    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det">' + (u ? '<a class="go b" style="margin-bottom:12px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + '<ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
     h += '<div class="card do"><b class="' + t.c + '">' + X.esc(t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="nx"><b>다음</b> ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>";
     h += '<svg class="ch" data-ch="' + X.esc(r.s) + '" data-pl="' + id + '" role="img" aria-label="' + X.esc(r.s) + " 차트와 " + b.t + ' 값"></svg>';
     if (o) h += '<dl class="kv"><dt>가상으로 산 값</dt><dd>' + X.px(o.e) + " · " + o.q + '주</dd><dt>손절</dt><dd class="d">' + X.px(o.stop) + '</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(o.tp1) + '</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(o.tp2) + "</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + '에 정리</dd></dl><button class="go b" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기</button>';
     else if (p && (r.step || r.sig)) h += (r.sig ? "" : '<p class="sub">지금 바닥으로 미리 본 값이에요. 바닥이 바뀌면 값도 바뀌어요.</p>') + '<dl class="kv"><dt>살 값 (지정가)</dt><dd>' + X.px(p.lim) + " <small>바닥 +" + Math.round((b.buy - 1) * 100) + '%</small></dd><dt>몇 주</dt><dd>' + p.z.q + "주 · " + X.num(p.z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w, 1) + ") · −" + X.num(p.z.risk) + '원</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.t1) + " (" + X.pct(p.w * b.r[0], 1) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.t2) + " (" + X.pct(p.w * b.r[1], 1) + ")</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + "에 정리</dd></dl>" + (p.why ? '<p class="w" style="margin-bottom:10px">' + X.esc(p.why) + "</p>" : "") + '<button class="go" data-a="pbuy" data-id="' + id + '" data-s="' + X.esc(r.s) + '"' + (p.why ? " disabled" : "") + ">가상으로 사 보기</button>";
-    return h + (u ? '<a class="go b" style="margin-top:8px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + "</div>";
+    return h + "</div>";
   }
   function row(id, r) {
     var p = plan(id, r), o = own(r.s), c = o && held(r.s), t = c || say(id, r, p), on = X.open === r.s;
