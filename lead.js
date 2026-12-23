@@ -167,15 +167,21 @@
 
   /* ── 소리 ── 처음엔 꺼져 있고, 카드의 종을 눌러야 켜져요. 앱을 보고 있을 때만. 울리는 동안 카드를 누르면 멈춰요
      버터 12/22 18:43 "더 긴 소리로" · 18:47 "단계별로 소리 울려줘. 오를 때랑 자리 바뀔 때"
-     조짐 낮은 한 음 3초 · 유력 두 음 8초 · 대장 세 음 15초 · 1위 바뀜 내려가는 두 음 4초. 종목 이름은 소리가 끝난 뒤에 */
+     조짐 낮은 한 음 3초 · 유력 두 음 8초 · 대장 볼레로 15초(12/23) · 1위 바뀜 내려가는 두 음 4초. 종목 이름은 소리가 끝난 뒤에 */
   var SND = [[[660], .95, 3], [[880, 1175], .36, 11], [[880, 1109, 1319], .3, 17], [[1175, 784], .42, 5]], RANK = [0, 2, 3, 1], SAY = ["Early. ", "Watch. ", "Leader. ", "New top. "], BUZZ = [[250], [250, 120, 250], [250, 120, 250, 120, 250], [120, 80, 120]];
   var AC = null, OS = [], VT = [], endAt = 0, cur = -1;
   function ringing() { return !!AC && endAt > AC.currentTime; }
   function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); VT.forEach(clearTimeout); OS = []; VT = []; endAt = 0; cur = -1; }
+  /* 버터 12/23 "대장주 알람 소리를 라벨의 볼레로로": 첫 주제 앞부분 [음, 16분음표 몇 개] 18박 15초. 밑에 작은북 장단을 여리게 깖. 다른 세 소리는 그대로 */
+  var HZ = { d: 587, e: 659, f: 698, g: 784, a: 880, b: 988, c: 1047, D: 1175 }, B1 = "c5 b1 c1 D1 c1 b1 a2 ", BO = (B1 + "c2 c1 a1 c5 b1 c1 a1 g1 e1 f1 g6 f1 e1 d1 e1 f1 g1 a1 g8 " + B1 + "c2 c1 a1 c8").split(" "), DR = [0, 2, 2.67, 3.33, 4, 6, 6.67, 7.33, 8, 10];
+  function bolero(t, few) {                                                      // 끝나는 시각을 돌려줌
+    var u = 5 / 24, x = 0, b; function one(f, s, d, v, w) { var o = AC.createOscillator(), g = AC.createGain(); o.type = w; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .015); g.gain.setValueAtTime(v, s + d * .8); g.gain.linearRampToValueAtTime(0, s + d); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(o.__end = s + d + .01); OS.push(o); }
+    (few ? BO.slice(0, 7) : BO).forEach(function (n) { var l = +n.slice(1); one(HZ[n[0]], t + x * u, l * u * .95, .2, "triangle"); x += l; }); for (b = 0; b < x; b += 12) DR.forEach(function (d) { if (b + d < x) one(196, t + (b + d) * u, .06, .07, "triangle"); }); return t + x * u;
+  }
   function beep(k, few) {                                                        // 끝날 때까지 몇 ms인지 돌려줌. 앞 소리가 남아 있으면 그 뒤에 이어서. few = 미리 듣기로 몇 번만
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); var P = SND[k], c = AC.currentTime, t = ringing() ? endAt + .3 : c, n = P[0].length * (few || P[2]), on = Math.min(.6, P[1] * .88);
-      OS = OS.filter(function (o) { return o.__end > c; }); if (t - c > 40) return 0;
+      OS = OS.filter(function (o) { return o.__end > c; }); if (t - c > 40) return 0; if (k === 2) { endAt = bolero(t, few); return (endAt - c) * 1000; }
       for (var i = 0; i < n; i++) { var o = AC.createOscillator(), g = AC.createGain(), s = t + i * P[1]; o.frequency.value = P[0][i % P[0].length]; g.gain.setValueAtTime(.15, s); g.gain.setValueAtTime(.15, s + on * .85); g.gain.linearRampToValueAtTime(0, s + on); o.connect(g); g.connect(AC.destination); o.start(s); o.stop(o.__end = s + on + .01); OS.push(o); }
       endAt = t + n * P[1]; return (endAt - c) * 1000;
     } catch (e) { return 0; }
@@ -228,7 +234,7 @@
   function why() {
     if (!window.bixRules) return;
     window.bixRules("대장 감지는 이렇게 봐요", ["확률은 오늘 밤 남은 시간의 절반 넘게 오른 폭 3등 안에 있을 가능성이에요", "노란 점은 조짐이에요. 3등 안, +80% 넘음, 4등보다 1.5배 높음, +50% 위에서 30분 버팀", "본장에서 점이 4개면 100번 중 97번, 3개면 84번, 2개면 58번 맞았어요. 프리장은 79번, 58번, 35번이에요", "막 켜진 순간만 보면 조짐 38%, 유력 49%, 대장 74%가 맞았어요",
-      "하루 종일 봐요. 데이장(10:00~18:00)은 레이더 종목을 한투 분봉으로 따로 세고 18:00에 새로 시작해요. 6일 시험에서 데이장에 유력이나 대장으로 켜진 19번 중 13번은 남은 데이장 동안 3등 안을 지켰지만, 본장까지 간 것은 1번이에요", "소리는 네 가지예요. 조짐은 낮은 한 음 3초, 유력은 두 음 8초, 대장은 세 음 15초, 1위가 3분 넘게 바뀌면 내려가는 두 음 4초. 울리는 동안 이 칸을 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
+      "하루 종일 봐요. 데이장(10:00~18:00)은 레이더 종목을 한투 분봉으로 따로 세고 18:00에 새로 시작해요. 6일 시험에서 데이장에 유력이나 대장으로 켜진 19번 중 13번은 남은 데이장 동안 3등 안을 지켰지만, 본장까지 간 것은 1번이에요", "소리는 네 가지예요. 조짐은 낮은 한 음 3초, 유력은 두 음 8초, 대장은 라벨의 볼레로 15초, 1위가 3분 넘게 바뀌면 내려가는 두 음 4초. 울리는 동안 이 칸을 누르면 멈춰요", "켜진 순간 바로 사면 손해였어요. 이미 많이 오른 뒤라 마감까지 절반은 10% 넘게 내려왔어요", "11월 11일~12월 18일 27밤 시험이에요. 본장 전에 꺼진 종목이 자료에 적어서 프리장 숫자는 조금 후할 수 있고, 앞으로도 똑같다는 뜻은 아니에요"]);
   }
 
   /* ── 켜기 ── */
