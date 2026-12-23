@@ -207,6 +207,16 @@
     return ["s", k.far ? "바닥에서 이미 멀어졌어요" : k.block[0] === "early" ? "바닥은 지켰어요. " + BX.mt(T.h.mFrom) + "부터 사요" : "바닥을 지키는 중. 돌아서길 기다려요"];
   };
 
+  /* 목록 줄의 한마디 (사요·기다려요·관망해요). 차트 튜터와 같은 함수라 줄과 차트가 다른 말을 안 함. 가상으로 들고 있을 때와 쉬는 때는 전처럼 */
+  var VC = { buy: "g", wait: "w", watch: "m" };
+  BX.tell = function (r) {
+    var G = window.BXGD, w = BX.word(r), z = T.z, t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], c; if (!G || t && t.open || !z || z.k !== "reg" && z.k !== "pre" || !r.A || r.A.length < 21 || !(r.pc > 0)) return { t: w[1], c: w[0] };
+    if (BX.open === r.s && window.__bxGuide && !demo()) c = window.__bxGuide.call(r.s);
+    if (!c && g && !g.why) return { v: "buy", t: BX.px(g.lim || g.px) + "까지 사요", c: "g" }; if (!c) { c = G.rounds(r.A, r.pc, z.k === "reg" ? 570 : 240, z.k === "reg" ? E.close(z.day) - 30 : 570); c.k = z.k; c.now = T.m; c.to = E.close(z.day) - 30; c.reg = E.hm(E.at(z.day, 570)); c = G.verdict(c, function (m) { return E.hm(E.at(z.day, m)); }, null); } return { v: c.v, t: c.a, c: VC[c.v] };
+  };
+  BX.badge = function (v) { return v ? '<span class="bxv ' + v + '">' + { buy: "사요", wait: "기다려요", watch: "관망해요" }[v] + "</span> " : ""; };
+  BX.said = function (s) { var n = $('#main .row[data-s="' + s + '"] .tell[data-d]'), r = T.by[s], w = n && r && BX.tell(r); if (!w) return; n.className = "sub tell " + w.c; w = BX.badge(w.v) + BX.esc(w.t); if (n.innerHTML !== w) n.innerHTML = w; };
+
   /* ── 밤이 끝나면 장부를 굳혀 저장 ── 한 번 굳힌 밤은 더 많은 종목이 잡혔을 때만 다시 */
   function grade() {
     if (demo()) return 0; var now = Date.now(), z = E.zone(now), N = BX.get("nights", {}), ch = 0;
@@ -300,7 +310,7 @@
   BX.whose = function (c) { return c.own ? "내 가상 매매" : /^(hold|soon|half|all|stop|time|done)$/.test(c.k) ? "가상 자동매매" : "튜터"; };
   /* 오늘 방이 아닌 곳에서는 머리 아래 한 줄로 가장 급한 말만 */
   function line() {
-    var n = $("#say"), c = T.top && T.top[0], hide = !c || BX.at === "today", h; n.hidden = hide; if (hide) return;
+    var n = $("#say"), c = (T.top || []).filter(function (x) { return /^(buy|hold|soon|half|all|stop|time|done)$/.test(x.k); })[0], hide = !c || BX.at === "today", h; n.hidden = hide; if (hide) return;
     h = "<b>" + BX.esc(c.s + ", " + c.a) + "</b><span>" + BX.esc(BX.whose(c) + " · " + c.b) + "</span>"; if (n.innerHTML !== h) n.innerHTML = h; n.className = c.u >= 80 ? "hot" : ""; n.dataset.s = c.s;
   }
   BX.act.say = function (a) { BX.open = a.dataset.s; BX.tab = "all"; BX.go("trade"); var r = $('.row[data-s="' + a.dataset.s + '"]'); if (r) r.scrollIntoView({ block: "center" }); };

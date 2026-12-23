@@ -93,7 +93,7 @@
   /* ── 지금 할 말 ── {a 할 일, b 지금 상태, nx 그다음, c 색} */
   function say(id, r, p) {
     var f = X.px, b = B[id], L1 = r.L1, W;
-    if (r.sig) return { c: "g", a: p.why && p.a > p.lim * 1.001 ? "살 값에 걸고 기다려요" : "지금 살 자리예요", b: f(p.lim) + "에 " + p.z.q + "주 · 손절 " + f(p.stop), nx: r.sig.left > 0 ? r.sig.left + "분 안에 " + f(p.lim) + "까지 안 내려오면 그만둬요. 쫓아가지 않아요" : "이번 1분이 마지막이에요. 안 내려오면 그만둬요" };
+    if (r.sig) return { c: "g", a: p.why && p.a > p.lim * 1.001 ? f(p.lim) + "에 걸어요. 내려오면 사져요" : f(p.lim) + "까지 사요", b: f(p.lim) + "에 " + p.z.q + "주 · 손절 " + f(p.stop), nx: r.sig.left > 0 ? r.sig.left + "분 안에 " + f(p.lim) + "까지 안 내려오면 그만둬요. 쫓아가지 않아요" : "이번 1분이 마지막이에요. 안 내려오면 그만둬요" };
     if (!T.live) return { c: "m", a: "지금은 보기만 해요", b: "이 판은 프리장(" + mm(240) + ")부터 애프터까지 봐요", nx: "데이장 거래는 아직 못 받아요" };
     W = ext() ? (T.z.k === "pre" ? "프리장" : "애프터") + "은 시험 성적이 본장보다 나빴어요. " : "";
     if (id === "tm") return [{ c: "m", a: "아직 급락이 없어요", b: "30분 안에 20% 넘게 떨어지면 1단계예요", nx: "" },
@@ -114,6 +114,12 @@
       { c: "s", a: "새 저점이 더 나올 수 있어요. 기다려요", b: "최저 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "30분 동안 새 저점이 없어야 해요. 더 내려가면 다시 세요" },
       { c: "w", a: "준비해요. 최저가를 지키고 있어요", b: "최저 " + f(r.L) + "를 " + hold + "분 지켰어요", nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 안 사요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
   }
+  /* 이 판의 한마디: 사요 · 기다려요 · 관망해요 */
+  function mark(r, p, t) { return r.sig ? (p && !p.why || p && p.a > p.lim * 1.001 && p.a > p.stop ? "buy" : "watch") : t.c === "m" || !r.step || r.step > 3 ? "watch" : "wait"; }
+  X.boardCall = function (id, s) {
+    var r = X.boardRun(id, s), p, t, v, f = X.px; if (!r || !r.A) return null; p = plan(id, r); t = say(id, r, p); if (!t) return null; v = mark(r, p, t);
+    return { v: v, n: { buy: "사요", wait: "기다려요", watch: "관망해요" }[v], a: v === "watch" && r.sig ? "이번엔 안 사요" : X.esc(t.a), b: X.esc(v === "watch" && r.sig ? p.why : t.b), nx: X.esc(t.nx || ""), box: p && v !== "watch" ? [["살 값", f(p.lim), r.sig ? r.sig.left + "분 안에" : "돌아서면"], ["손절", f(p.stop), X.pct(-p.w, 1)], ["절반 팔기", f(p.t1), X.pct(p.w * B[id].r[0], 1)]] : null };
+  };
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
   function detail(id, r, p) {
@@ -126,7 +132,7 @@
   }
   function row(id, r) {
     var p = plan(id, r), o = own(r.s), c = o && held(r.s), t = c || say(id, r, p), on = X.open === r.s;
-    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub ' + (c ? "g" : t.c) + '">' + X.esc(t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + X.ownBox(r.s) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
+    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub tell ' + (c ? "g" : t.c) + '">' + (c || !t || !T.live ? "" : X.badge(mark(r, p, t))) + X.esc(!c && r.sig && mark(r, p, t) === "watch" ? p.why : t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + X.ownBox(r.s) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
   }
   /* 뺀 종목은 이름을 남겨서 무엇이 빠졌는지 보이게 */
   function cut() {

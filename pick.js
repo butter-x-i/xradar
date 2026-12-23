@@ -22,7 +22,7 @@
     if (pc > 0 && A.length >= 5) {
       var w = U.walk(A, pc, P, d), t = E.play(A, pc, P, d), last = A[A.length - 1][4], r = { s: s, pc: pc, A: A, st: w.st, k: E.look(w.st, h), sig: w.sig, last: last }; if (t) t.q = 2;       // q=2: 절반과 나머지로 나눠 파는 것까지 보이게
       v.L = U.calls(w.ready, t); v.t = t; v.last = last;
-      if (!t && z.k === "reg" && w.sig && v.m - w.sig.m <= P.late) { var px = last * (1 + P.cost.in), p = E.plan(px, w.sig.L, P); if (p.ok && px <= w.sig.lim * 1.01 && px > p.stop && px <= P.pmax && px >= P.pmin) v.sig = { p: p, lim: w.sig.lim }; }
+      if (!t && z.k === "reg" && w.sig && v.m - w.sig.m <= P.late) { var px = last * (1 + P.cost.in), p = E.plan(px, w.sig.L, P); if (p.ok && px <= w.sig.lim * 1.01 && px > p.stop && px <= P.pmax && px >= P.pmin) v.sig = { p: p, lim: w.sig.lim, m: w.sig.m }; }
       if (!t && !v.sig && live) {
         v.say = U.say({ s: s, r: r, v: last, m: v.m, h: h, d: d, P: P });
         if (v.say.k === "out" && z.k === "pre" && U.hard(r.k).every(function (b) { return b === "amt" || b === "still"; })) v.say = { a: "아직 몰라요", b: "본장 거래가 쌓여야 타점을 볼 수 있어요", nx: "" };
@@ -99,7 +99,7 @@
     ["touchstart", "touchmove", "pointerdown", "wheel"].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); });
     n.appendChild(b); var i = n.querySelector(".bx-in"); if (i) i.classList.add("on"); place(n); tick();
   }
-  function tick() { document.querySelectorAll(".bx-pick").forEach(function (b) { var h = status(b.dataset.pk), w = b.querySelector(".now"); if (w.__h !== h) { w.innerHTML = h; w.__h = h; } place(b.parentNode); }); }
+  function tick() { document.querySelectorAll(".bx-pick").forEach(function (b) { var h = window.__bxPick.status(b.dataset.pk), w = b.querySelector(".now"); if (w.__h !== h) { w.innerHTML = h; w.__h = h; } place(b.parentNode); }); }
   setInterval(tick, 1000);
   /* 차트가 없는 곳(목록의 📐)에서 누르면 메인의 그 종목을 펼치고 상자를 띄움 */
   function name(n) { var s = ((n.querySelector(".fsn") || {}).textContent || "").trim(), r = n.closest("[data-s]"); return s || (r ? r.dataset.s : ""); }

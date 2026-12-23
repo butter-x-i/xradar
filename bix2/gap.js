@@ -19,7 +19,7 @@
   function text(s, full) {
     if (!X.kis()) return "괴리 — 한투 키가 없어요"; var g = X.gap(s), e = K[s] && K[s].err;
     if (!g) return "괴리 — " + (zone() === "off" ? "쉬는 시간이에요" : !exOf(s) ? "거래소를 몰라요" : e ? "한투: " + X.esc(String(e).slice(0, 40)) : "받는 중이에요");
-    return "괴리 " + num(g.g) + ' <small class="m">(' + X.ago(Date.now() - g.t) + ")</small> · 호가 괴리 " + (g.h == null ? "—" : num(g.h)) + (full ? "<br>로빈 " + X.px(g.r) + " · 한투 " + X.px(g.k) : "");
+    return "<span>괴리 " + num(g.g) + ' <small class="m">(' + X.ago(Date.now() - g.t) + ")</small></span><i> · </i><span>호가 괴리 " + (g.h == null ? "—" : num(g.h)) + "</span>" + (full ? "<br>로빈 " + X.px(g.r) + " · 한투 " + X.px(g.k) : "");
   }
   X.gapBox = function (s, full, fast) { return X.demo.on ? "" : '<div class="sub gapx" data-g="' + X.esc(s) + '"' + (full ? " data-full" : "") + (fast ? " data-fast" : "") + "></div>"; };
   function boxes() { return [].slice.call(document.querySelectorAll("main .gapx[data-g]")).filter(function (n) { return /^[A-Z.]{1,8}$/.test(n.dataset.g); }); }

@@ -85,3 +85,8 @@ body.locked main{visibility:hidden}
 .xlc>.xdb,.xlc>.bx-mk{top:50px!important;width:calc(25% - 4px);padding:0!important;text-align:center;letter-spacing:-.3px}.xlc>.bx-au{left:25%!important}.xlc>.bx-in{left:50%!important}.xlc>.bx-mk{left:75%!important}.xlc:not(.xlc-fs)>.bx-lq{display:none}
 .xlc-fs>.xdb,.xlc-fs>.bx-mk{top:56px!important;width:calc(20% - 7px)}.xlc-fs>.xdb{left:8px!important}.xlc-fs>.bx-au{left:calc(20% + 5px)!important}.xlc-fs>.bx-in{left:calc(40% + 2px)!important}.xlc-fs>.bx-mk{left:calc(60% - 1px)!important}.xlc-fs>.bx-lq{left:calc(80% - 4px)!important}
 .bx-pick .h button{min-height:44px}
+/* 값이 바뀌어도 칸 높이가 안 흔들리게: 줄이 바뀌는 곳을 정해 두고 자리를 미리 비움 */
+.gapx{font-variant-numeric:tabular-nums;min-height:1.5em}.gapx i{font-style:normal}.gapx span{white-space:nowrap}.gapx[data-full]{min-height:3em}.tell .bxv{font-size:13px;padding:1px 9px;margin-right:3px;vertical-align:1px}.tell{min-height:1.9em}
+@media (max-width:379px){.gapx span{display:block}.gapx i,.gapx br{display:none}.gapx{min-height:3em}.gapx[data-full]{min-height:4.5em}}
+/* 판의 한마디는 큰 차트 아래 튜터가 말하므로 위의 같은 상자는 뺌 (가상으로 들고 있을 때는 남김) */
+.det.said>.card.do{display:none}

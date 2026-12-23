@@ -88,9 +88,11 @@
   }
 
   /* 🎯 타점: 베타에서는 이 판이 말한 값과 베타 장부의 타점을 그림 (메인의 타점 셈 대신) */
-  var COL = { ready: "#A9B5C9", buy: "#F5C451", half: "#FF6B6B", all: "#FF6B6B", stop: "#6CA6FF", time: "#C9D3E3", me: "#fff", skip: "#8C9BB4" }, P0 = window.__bxPick.draw, ON = window.__bxPick.on, S0 = window.__bxPick.status;
+  var COL = { ready: "#A9B5C9", buy: "#F5C451", half: "#FF6B6B", all: "#FF6B6B", stop: "#6CA6FF", time: "#C9D3E3", me: "#fff", skip: "#8C9BB4" }, P0 = window.__bxPick.draw, ON = window.__bxPick.on;
   window.__bxPick.draw = function (g, s, q) { var on = ON.pt, r; ON.pt = 0; try { r = P0.apply(this, arguments); } finally { ON.pt = on; } if (on) try { spots(g, s, q); } catch (e) { window.__bxPickErr = e.message; } return r; };
-  window.__bxPick.status = function (s) { var c = (T.say || []).filter(function (x) { return x.s === s && !x.own; })[0]; return c ? "<b>" + X.esc(c.a) + "</b><small>" + X.esc(c.b) + "</small>" + (c.nx ? "<small>" + X.esc(c.nx) + "</small>" : "") : S0(s); };
+  /* 그 판의 규칙이 하는 한마디 (대장판은 guide.js가 말함) */
+  window.__bxCall = function (s) { var pl = (N[s] || {}).__pl; return pl && X.boardCall ? X.boardCall(pl, s) : null; };
+  window.__bxSaid = function (s) { X.said(s); };
   function spots(g, s, q) {
     var pl = (N[s] || {}).__pl, r = pl && X.boardRun ? X.boardRun(pl, s) : T.by[s], t = r && r.play, xe = q.W - q.R, L, BX = []; if (!r) return;
     L = r.lines || (t && t.open ? [[t.e, "#34D399", "산 값(가상)"], [t.stop, "#66A0FF", "손절"]].concat(t.re ? [[t.tp2, "#FF5F61", "다 팔기"]] : [[t.tp1, "#FF5F61", "1차"], [t.tp2, "#FF5F61", "2차"]]) : r.k && r.k.dep > .33 ? [[r.st.L, "#34D399", "바닥"]] : []); g.save(); g.globalAlpha = 1;
@@ -106,10 +108,16 @@
   function place() {
     if (X.demo.on || !S.live || !window.XRN) return; document.querySelectorAll("#main .row[data-s]>.det").forEach(function (d) {
       var s = d.parentNode.dataset.s, n, o = d.querySelector("svg[data-ch]"); if (!/^[A-Z.]{1,8}$/.test(s)) return; n = node(s); n.__pl = o ? o.dataset.pl || "" : ""; load(s); if (n.classList.contains("xlc-fs")) return; if (!LB[s] || LB[s].length < 2) return;
-      if (n.parentNode !== d) { if (o) d.insertBefore(n, o); else d.insertBefore(n, d.firstChild); } if (o && o.style.display !== "none") o.style.display = "none"; draw(s);
+      d.classList.toggle("said", !!n.__pl && !X.mine().some(function (z) { return !z.done && z.s === s; })); if (n.parentNode !== d) { if (o) d.insertBefore(n, o); else d.insertBefore(n, d.firstChild); } if (o && o.style.display !== "none") o.style.display = "none"; draw(s);
     }); var f = document.querySelector(".xlc.xlc-fs"); if (f) draw(f.querySelector(".fsn").textContent);
   }
-  var D0 = X.draw; X.draw = function () { var r = D0.apply(this, arguments); try { place(); } catch (e) { window.__xcErr = e.message; } return r; }; setInterval(place, 1e3); addEventListener("resize", function () { Object.keys(N).forEach(draw); });
+  /* 화면이 튀지 않게: 저절로 다시 그릴 때는 손을 대고 있거나 밀리는 중이면 멈출 때까지 미루고(4초까지), 그린 뒤에는 보던 종목을 같은 자리에 둠 */
+  var hot = 0, down = 0, wait = 0, since = 0, D0 = X.draw; addEventListener("touchstart", function () { down = 1; hot = Date.now(); }, { passive: true, capture: true }); ["touchend", "touchcancel"].forEach(function (k) { addEventListener(k, function (e) { down = e.touches && e.touches.length ? 1 : 0; hot = Date.now(); }, { passive: true, capture: true }); }); addEventListener("scroll", function () { hot = Date.now(); }, { passive: true });
+  function spot() { var L = [].slice.call(document.querySelectorAll("#main .row[data-s]")), o = L.filter(function (n) { var r = n.getBoundingClientRect(); return r.bottom > 110 && r.top < innerHeight; }), n = o.filter(function (n) { return n.dataset.s === X.open; })[0] || o[0]; if (!n) return null; var c = n.querySelector(".xlc") || n; return { s: n.dataset.s, c: c !== n, y: c.getBoundingClientRect().top }; }
+  X.draw = function (soft) {
+    if (soft && !X.demo.on && (down || Date.now() - hot < 600)) { if (!since) since = Date.now(); if (Date.now() - since < 4e3) { if (!wait) wait = setTimeout(function () { wait = 0; X.draw(true); }, 300); return; } } since = 0;
+    var p = soft ? spot() : null, r = D0.apply(this, arguments), n, d; try { place(); if (p && scrollY > 0) { n = document.querySelector('#main .row[data-s="' + p.s + '"]'); if (n && p.c) n = n.querySelector(".xlc") || n; d = n ? n.getBoundingClientRect().top - p.y : 0; if (Math.abs(d) > 1) scrollBy(0, d); } } catch (e) { window.__xcErr = e.message; } return r;
+  }; setInterval(place, 1e3); addEventListener("resize", function () { Object.keys(N).forEach(draw); });
   /* 크게 본 채로 아래 메뉴를 누르면 먼저 닫음 */
   document.addEventListener("click", function (e) { var f = e.target.closest && e.target.closest("#nav button,#bxnav button") && document.querySelector(".xlc.xlc-fs .fsb"); if (f) f.click(); }, true);
   window.__xc = { bars: LB, draw: draw, node: N, view: V };
