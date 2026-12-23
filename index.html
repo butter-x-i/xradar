@@ -59,6 +59,7 @@ const TABS = [["all","전체"],["first","처음 오름"],["run","오르는 중"]
 const SORTS = [["new","최신순"],["hot","급상승순"],["many","많이 울린순"]];
 SORTS.push(["drop","하락순"]);  // 버터 12/18 13:02 · 위 줄은 앱(APK)이 글자 그대로 찾아 괴리·거래대금·상승순을 붙이므로 건드리지 않음
 SORTS.push(["acc","매집순"]);  // 버터 12/23 "매집 흔적 한 시간 전으로 · 거래대금처럼" (acc.js가 재고 cross.js가 줄 세움)
+SORTS.push(["flr","바닥 반등순"]);  // 버터 12/23 "바닥 반등순 만들어줘" (floor.js)
 TABS.splice(1, 3, ["s1","급등 초기"], ["s2","급등 진행"], ["s3","상승 지속"], ["s4","재가속"], ["s5","새 파동"]);  // 버터 12/18 22:25 "보기 5단계로" · 위 TABS 줄은 그대로 두고 여기서 바꿈
 let D = null, tab = "all", sort = "new", view = "alert", open = null, seen = null, etag = "", notify = false;
 const $ = id => document.getElementById(id);
@@ -196,7 +197,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 <script src="kakao.js"></script>
 <script src="tap.js"></script>
 <script src="acc.js"></script>
+<script src="floor.js"></script>
 <script src="cross.js"></script>
+<script src="watch.js"></script>
 <script>/* BiX 베타 여는 단추 (엑스 12/22, 이름은 버터 12/22 17:53) · 앱 안에서만 제목 줄 빈 곳에 하나 · 위 줄은 그대로 */(function () { var h = document.querySelector("header h1"), u = document.getElementById("upd"); if (!window.XRN || !h || !u || document.getElementById("bx2go")) return; var b = document.createElement("button"); b.id = "bx2go"; b.type = "button"; b.textContent = "BiX 베타"; b.style.cssText = "margin-left:8px;padding:3px 11px;border:1px solid #F5C451;border-radius:14px;background:none;color:#F5C451;font-size:12.5px;font-weight:700;line-height:1.5;vertical-align:middle;white-space:nowrap;flex:none"; b.addEventListener("click", function (e) { e.stopPropagation(); location.href = "bix2/index.html"; }); h.insertBefore(b, u); })();</script>
 <script src="nav.js"></script>
 </body>

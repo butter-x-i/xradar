@@ -56,7 +56,7 @@
     /* 정렬 값: 흔적 있는 종목이 먼저, 그 안에서 산 돈이 큰 순. 모르면 null(꼴등) */
     window.__accNow = function (s) { var v = now(s); return !v || v.sc == null ? null : (v.ok ? 1e13 : 0) + v.net; };
     window.__amtNow = function (s) { var v = window.__tvNow ? window.__tvNow(s) : null; return v == null ? AMT[s] : v; };
-    setInterval(tick, 2000); tick();
+    window.BXAC.ask = ask; setInterval(tick, 2000); tick();
   }
   return { score: score, start: start };
 });
