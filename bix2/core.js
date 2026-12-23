@@ -199,7 +199,7 @@
   function grade() {
     if (demo()) return 0; var now = Date.now(), z = E.zone(now), N = BX.get("nights", {}), ch = 0;
     [z.day, E.prevOpen(z.day)].forEach(function (d) {
-      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), quiet = {}, full; if (BX.near && BX.near()) BX.near().L.forEach(function (n) { quiet[n.s] = 1; }); full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3 && !(quiet[r.s] && r.k.up < .2); }).length;   /* 조용한 며칠 전 대장은 "그 밤을 다 봤다"로 안 셈 */ if (full < 3 || (N[d] && (N[d].src === "bot" || N[d].cov >= full))) return;
+      var h = E.hours(d, BX.P); if (now < h.out + 3e5) return; var v = night(d, now, 1199), quiet = {}, full; if (BX.near && BX.near()) BX.near().L.forEach(function (n) { quiet[n.s] = 1; }); full = v.R.filter(function (r) { return r.lastM >= h.mOut - 3 && !(quiet[r.s] && r.k.up < .2); }).length;   /* 조용한 며칠 전 대장은 "그 밤을 다 봤다"로 안 셈 */ if (BX.mateSave) BX.mateSave(d, v.R, full, now); if (full < 3 || (N[d] && (N[d].src === "bot" || N[d].cov >= full))) return;
       var led = {}; v.B.led.forEach(function (r) { led[r.s] = 1; });
       N[d] = { rule: BX.P.id, at: now, cov: full, one: v.B.rows[0] ? v.B.rows[0].s : "", trades: E.night(v.R.filter(function (r) { return r.play; }).map(function (r) { return r.play; }), S.fx, BX.P).map(function (t) { return { s: t.s, led: led[t.s] || 0, m: t.m, m2: t.m2, e: t.e, stop: t.stop, L: t.L, H: t.H, why: t.why, legs: t.legs, ret: t.ret, q: t.q || 0, risk: Math.round(t.risk || 0), won: t.won || 0, skip: t.skip || "" }; }) }; ch++;
     });

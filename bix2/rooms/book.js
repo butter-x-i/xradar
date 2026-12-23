@@ -13,7 +13,7 @@
     el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = '<line x1="0" x2="' + (W - 76) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8C9BB4" stroke-dasharray="3 4"/><polyline fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linejoin="round" points="' + c.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ") + '"/><circle cx="' + x(c.length - 1) + '" cy="' + y(z) + '" r="5" fill="' + col + '"/><text x="' + (W - 68) + '" y="' + (y(z) + 4) + '" fill="' + col + '" font-weight="700">' + X.won(z) + "</text>" + (Math.abs(y(0) - y(z)) > 16 ? '<text x="' + (W - 68) + '" y="' + (y(0) + 4) + '" fill="#8C9BB4">0원</text>' : "");
   }
   X.act.save = function () {
-    var o = { app: "BiX2", v: 1, at: Date.now(), data: {} }; ["nights", "mine", "notes", "links", "orders", "realok"].forEach(function (k) { var v = X.get(k, null); if (v !== null) o.data[k] = v; }); var t = JSON.stringify(o), name = "BiX2_백업_" + E.kst(Date.now()).d + ".json";
+    var o = { app: "BiX2", v: 1, at: Date.now(), data: {} }; ["nights", "mates", "mine", "notes", "links", "orders", "realok"].forEach(function (k) { var v = X.get(k, null); if (v !== null) o.data[k] = v; }); var t = JSON.stringify(o), name = "BiX2_백업_" + E.kst(Date.now()).d + ".json";
     if (X.demo.on) return X.toast("연습 자료는 백업하지 않아요"); try { if (window.XRN && XRN.saveFile) { XRN.saveFile(name, "application/json", X.b64(t)); return X.toast("다운로드 폴더에 저장해요"); } } catch (e) {} X.copy(t).then(function (y) { X.toast(y ? "백업 글을 복사했어요" : "저장이 안 됐어요"); });
   };
   /* 되돌리기: 있는 기록은 지우지 않고 없는 것만 채움 */
@@ -21,7 +21,7 @@
   document.addEventListener("change", function (e) {
     if (e.target.id !== "bk" || !e.target.files[0]) return; var r = new FileReader(); r.onload = function () {
       try {
-        var o = JSON.parse(r.result), n = 0, N, k; if (o.app !== "BiX2") throw 0; N = X.get("nights", {}); for (k in o.data.nights || {}) if (!N[k]) { N[k] = o.data.nights[k]; n++; } X.set("nights", N);
+        var o = JSON.parse(r.result), n = 0, N, k; if (o.app !== "BiX2") throw 0; N = X.get("nights", {}); for (k in o.data.nights || {}) if (!N[k]) { N[k] = o.data.nights[k]; n++; } X.set("nights", N); var MT = X.get("mates", {}); for (k in o.data.mates || {}) if (!MT[k]) { MT[k] = o.data.mates[k]; n++; } X.set("mates", MT);
         ["mine", "notes", "links"].forEach(function (q) { var L = X.get(q, []), has = {}; L.forEach(function (x) { has[x.id] = 1; }); (o.data[q] || []).forEach(function (x) { if (!has[x.id]) { L.push(x); n++; } }); X.set(q, L); }); X.toast(n + "개를 되돌렸어요"); X.draw();
       } catch (z) { X.toast("BiX 백업 파일이 아니에요"); }
     }; r.readAsText(e.target.files[0]);
