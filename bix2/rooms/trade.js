@@ -14,11 +14,10 @@
   function table(s) { var B = window.BXKX || {}, n; for (n in B) if ((" " + B[n] + " ").indexOf(" " + s + " ") >= 0) return "https://stock.kakaopaysec.com/stock/info/" + n + "/" + s + "/X?public=true"; return ""; }        // 레이더에도 순위에도 없으면 거래소 표에서
   var FIRM = ["아직 대장이 없어요", "아직 이른 1등이에요", "1등이 자리를 잡는 중이에요", "굳은 1등이에요"];
 
-  /* 고점에서 얼마나 내려왔는지 자. 왼쪽 끝 = 고점, 금색 = −30%, 초록 = 바닥(−30%를 넘게 내려온 뒤에만 그림. 버터 12/22 23:24 "초록선이 앞에 있는데 금색을 지나고 나서래?"), 흰 점 = 지금.
-     60%보다 더 빠지면 자를 그만큼 늘리고, 초록선은 흰 점 위에 그림 (버터 12/24 "초록선이어딨어": TAOP −71%에서 점 밑에 깔렸음) */
+  /* 고점에서 얼마나 내려왔는지 자. 왼쪽 끝 = 고점, 금색 = −30%, 초록 = 바닥(−30%를 넘게 내려온 뒤에만 그림. 버터 12/22 23:24 "초록선이 앞에 있는데 금색을 지나고 나서래?"), 흰 점 = 지금 */
   function ruler(r, lab) {
-    var top = r.st.H, off = Math.max(0, 1 - r.last / top), end = Math.max(.6, Math.max(off, r.k.dep) / .95), f = function (v) { return Math.min(100, v / end * 100).toFixed(1) + "%"; };
-    return '<div class="rule' + (lab ? " l" : "") + '"><i class="tr"></i><i class="fi" style="width:' + f(off) + '"></i><i class="mk" style="left:' + f(X.P.drop) + '"></i>' + '<i class="cu" style="left:' + f(off) + '"></i>' + (r.k.dep >= X.P.drop ? '<i class="lo" style="left:' + f(r.k.dep) + '"></i>' : "") + (lab ? '<em class="a">고점</em><em class="b" style="left:' + f(X.P.drop) + '">−30%</em>' : "") + "</div>";
+    var top = r.st.H, off = Math.max(0, 1 - r.last / top), f = function (v) { return Math.min(100, v / .6 * 100).toFixed(1) + "%"; };
+    return '<div class="rule' + (lab ? " l" : "") + '"><i class="tr"></i><i class="fi" style="width:' + f(off) + '"></i><i class="mk" style="left:' + f(X.P.drop) + '"></i>' + (r.k.dep >= X.P.drop ? '<i class="lo" style="left:' + f(r.k.dep) + '"></i>' : "") + '<i class="cu" style="left:' + f(off) + '"></i>' + (lab ? '<em class="a">고점</em><em class="b" style="left:' + f(X.P.drop) + '">−30%</em>' : "") + "</div>";
   }
   function plan(g) {
     var p = g.p, z = g.z, real = X.real(), own = X.mine().some(function (o) { return !o.done && o.s === g.s; });
