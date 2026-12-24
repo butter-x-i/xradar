@@ -8,7 +8,7 @@
   Object.keys(X).forEach(function (n) { X[n].split(" ").forEach(function (s) { EX[s] = n; }); });                       // 종목 → 거래소 (200 뉴욕 · 201 나스닥 · 202 아멕스)
   (window.BXKI || "").replace(/([A-Z]+):([A-Z0-9]{12})/g, function (_, s, i) { FIX[s] = i; }); FIX.VBIO = "US9189423018";   // isin.js: 확인된 번호표 (아이 12/22, 버터 "웹으로 열리는게 너무 많다")
   window.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest && e.target.closest('.xk,[data-ks],#lead [data-lu],.xtp-sym,.xtp-k,.xtp-one,.row .btns a[href=""],a[href*="kakaopaysec.com/stock/info/"]'), row, m; if (!t) return;
+    var t = e.target && e.target.closest && e.target.closest('.xk,[data-ks],#lead [data-lu],.xtp-sym,.xtp-k,.xtp-one,.row .btns a[href=""],a[href*="kakaopaysec.com/stock/info/"]'), row, m; if (!t) return; if (e.target.closest(".bx-z,.bx-sa")) return;   // 카드 안의 ⚡📐는 제 할 일을 함 (전에는 카카오가 열렸음)
     var A = e.target.closest("[data-a]"); if (A && A.dataset.a !== "kakao" && !t.classList.contains("xtp-k")) return;   // 기사 링크는 그대로 · data-a="kakao"는 베타의 카카오 단추 (버터 12/22 23:44 "SOC이게 웹으로가")
     row = t.closest("[data-u]"); m = /\/info\/(\d+)\/([A-Z.]{1,8})\//.exec(t.dataset.u || t.dataset.ku || t.dataset.lu || t.href || row && row.dataset.u || "");
     /* 레이더에도 한투 순위에도 없는 종목은 주소가 비어 "카카오 주소가 없어요"가 떴음 → 카카오 단추일 때만 거래소 표로 채움 (버터 12/22 23:55 "cgem주소가 없대") */
