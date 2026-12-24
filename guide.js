@@ -60,7 +60,7 @@
     if (g) return o("buy", fm(g.lim) + "까지 사요", "손절 " + fm(g.stop) + " · " + fm(g.tp1) + "에 절반, " + fm(g.tp2) + "에 나머지", w + t(g.to) + "까지 못 사면 보내요. 쫓아가지 않아요", [["살 값", fm(g.lim) + "까지", t(g.to) + "까지만"], ["손절", fm(g.stop), pc(g.stop / g.lim - 1)], ["절반 팔기", fm(g.tp1), pc(g.tp1 / g.lim - 1)]]);
     var r = v.R[v.R.length - 1], n = v.R.length, L = v.L, H = v.H, cap = Math.min(L * (1 + RR.near), H * (1 - RR.off)), h = v.now - v.Lm, T = v.hi, see = function (x, l, s) { return [["지금", fm(v.last), ""], [l, x, s || ""], ["고점", fm(H), pc(v.last / H - 1)]]; };
     if (r && r.ret == null) {
-      if (v.now - r.m <= RR.late + 1 && v.last > r.L && (aft || r.age <= RR.age || r.n > 1)) { var c = r.c * RR.cap, z = r.m + 1 + RR.late; return o("buy", fm(c) + "까지 사요" + (r.n > 1 ? " (오늘 " + r.n + "번째 자리)" : ""), "손절 " + fm(r.c * (1 - RR.sl)) + " · 팔 값 " + fm(r.c * (1 + RR.tp)), w + "바닥 " + fm(r.L) + "를 지키고 돌아섰어요. " + t(z) + "까지 못 사면 보내요. 쫓아가지 않아요", [["살 값", fm(c) + "까지", t(z) + "까지만"], ["손절", fm(r.c * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(r.c * (1 + RR.tp)), "다 팔아요"]]); }
+      if (v.now - r.m <= RR.late + 1 && v.last > r.L && (aft || r.age <= RR.age || r.n > 1)) { var c = r.c * RR.cap, z = r.m + 1 + RR.late; return o("buy", fm(c) + "까지 사요" + (r.n > 1 ? " (오늘 " + r.n + "번째 자리)" : ""), "손절 " + fm(r.c * (1 - RR.sl)) + " · 팔 값 " + fm(r.c * (1 + RR.tp)), (v.k === "reg" ? REG : w) + "바닥 " + fm(r.L) + "를 지키고 돌아섰어요. " + t(z) + "까지 못 사면 보내요. 쫓아가지 않아요", [["살 값", fm(c) + "까지", t(z) + "까지만"], ["손절", fm(r.c * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(r.c * (1 + RR.tp)), "다 팔아요"]]); }
       if (aft || r.age <= RR.age || r.n > 1) return o("watch", "이번 자리는 지나갔어요. 따라 사지 않아요", t(r.m + 1) + "에 " + fm(r.c) + "에서 나왔던 자리예요", fm((r.e || r.c) * (1 - RR.sl)) + "가 깨지거나 " + fm((r.e || r.c) * (1 + RR.tp)) + "에 닿으면 다음 바닥부터 다시 봐요", see(fm((r.e || r.c) * (1 - RR.sl)), "다시 볼 값", "아래"));
     }
     if (!(v.run >= RR.run)) return o("watch", "아직 덜 올랐어요", "오늘 가장 높이 " + pc(v.run) + "예요. +30%를 넘긴 종목만 노려요", fm(v.pc * (1 + RR.run)) + "를 넘긴 뒤 크게 눌릴 때 봐요", see(fm(v.pc * (1 + RR.run)), "다시 볼 값", "넘으면"));
@@ -72,6 +72,7 @@
     return o("wait", "1분봉이 " + fm(T) + " 위로 끝나면 사요", "바닥 " + fm(L) + "를 " + h + "분 지켰어요. 돌아서는 봉 하나만 남았어요", fm(L) + "가 깨지면 안 사요", [["살 값", fm(T) + " 위", "봉이 끝나면"], ["손절", fm(T * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(T * (1 + RR.tp)), "다 팔아요"]]);
   }
   var WARN = { day: "⚠ 데이장은 시험 자료가 7일뿐이라 남는지 아직 몰라요. ", pre: "⚠ 프리장의 이런 자리는 175번 중 36%만 이겼어요. ", aft: "⚠ 애프터는 시험에서 손해였어요. " };
+  var REG = "⚠ 최근 이틀 밤은 17번 중 3번만 이겼어요. ";   // 이 "사요" 규칙만 (대장판 타점은 다른 규칙이라 안 붙임). 규칙을 만들 때 안 쓴 12/21·12/22 본장: butter-team 연구/차트_튜터/새밤_본장 (버터 12/24 허락)
   var NAME = { buy: "사요", wait: "기다려요", watch: "관망해요" };
   var X = { WARN: WARN, verdict: verdict, NAME: NAME, rounds: rounds, RR: RR, hold: hold, scene: scene, stopOf: stopOf, halfOf: halfOf, fm: fm, pc: pc }; root.BXGD = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
