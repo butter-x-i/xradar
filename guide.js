@@ -101,7 +101,7 @@
   /* 오늘 나온 자리. 거래일 = 데이장 끝(동부 04:00)부터. 전날 종가는 레이더, 없으면 차트 자료 */
   function again(s) {
     var E = window.BXE, B = window.__lcBars && window.__lcBars(s), n = Date.now(), z = E && E.zone(n); if (!B || !B.length || !z || !E.span(z)) return null; var k = Math.floor(n / 6e4) + "|" + B.length; if (AG[s] && AG[s].k === k) return AG[s].v;
-    var it = ((window.__xD && window.__xD.items) || []).filter(function (x) { return x.s === s; })[0], day = z.k === "day", pc0 = day && dayPc(s) || (it && it.pc > 0 ? +it.pc : +B.pc || 0), W = E.span(z), A = E[day ? "dayBars" : "bars"](bars(s).filter(function (b) { return b.t + 6e4 <= n; }), z.day), v = A.length > (day ? 5 : 20) && pc0 > 0 ? G.rounds(A, pc0, W[0], W[1]) : null; if (v) dress(v, z, n);
+    var it = ((window.__xD && window.__xD.items) || []).filter(function (x) { return x.s === s; })[0], day = z.k === "day", pc0 = day && dayPc(s) || (it && it.pc > 0 ? +it.pc : +B.pc || 0), W = E.span(z), A = E[day ? "dayBars" : "bars"](bars(s).filter(function (b) { return b.t + 6e4 <= n; }), z.day), v = A.length > (day ? 5 : 20) && pc0 > 0 ? G.rounds(A, pc0, W[0], W[1]) : null; if (v) { dress(v, z, n); v.A = A; }
     AG[s] = { k: k, v: v }; return v;
   }
   /* 지금 할 한마디. 베타의 투매판·바닥판·5🧡판은 그 판의 규칙이 말함(__bxCall). "모의 신호"는 한 번 나오면 그 시간이 끝나거나 바닥이 깨질 때까지 그대로 (봉이 다시 받아지며 조금 달라져도 말이 안 흔들리게) */
@@ -112,6 +112,8 @@
     m = E.mOf(Date.now(), z); pt = window.__bxPick.points(s); if (pt && pt.sig) g = { m: pt.sig.m, lim: pt.sig.lim, stop: pt.sig.p.stop, tp1: pt.sig.p.tp1, tp2: pt.sig.p.tp2, to: pt.sig.m + 6, sc: G.ENG };
     var sp = !g && window.BXSP && BXSP.now && BXSP.now(s); if (sp && m <= sp.sig + 6 && v.last > sp.stop) g = { m: sp.sig, lim: sp.lim, stop: sp.stop, tp1: sp.tp1, tp2: sp.e + (sp.tp1 - sp.e) * 1.5, to: sp.sig + 6, sc: BXSP.REC[sp.z] };   // 🎯 대장 살 자리(모든 장)와 같은 말을 하게
     var pp = pt && pt.live && pt.t && pt.t.open ? pt.t : null, hm_ = function (x) { return E.hm(E.at(v.day, x)); }; if (!g && pp && m <= pp.sig + 6 && v.last > pp.stop) g = { m: pp.sig, lim: pp.lim, stop: pp.stop, tp1: pp.tp1, tp2: pp.tp2, to: pp.sig + 6, sc: G.ENG };
+    /* 마쯔가 방식으로 말함 (버터 12/24). 베타에서 그 판의 규칙이 신호를 냈을 때(g)만 그 판의 말. 🎯 대장 살 자리는 다른 규칙이라 한 줄로만 알림 */
+    if (window.BXMZ && !(g && window.__bxCall)) { c = BXMZ.say({ A: v.A, pc: v.pc, k: v.k, now: m, c: E.close(v.day), t: hm_ }); if (g && c.v !== "buy") c.past = (c.past ? c.past + " · " : "") + "🎯 대장 규칙은 " + fm(g.lim) + "까지 모의 신호 중"; return c; }
     c = G.verdict(v, hm_, g);
     /* 대장판 규칙이 산 자리가 아직 진행 중이면 따라 사지 않음. 그 사이 새 자리가 나오면 그 말이 먼저 */
     if (pp && !g && c.v !== "buy" && v.k !== "aft") c = { v: "watch", n: G.NAME.watch, a: "이번 자리는 지나갔어요. 따라 사지 않아요", b: hm_(pp.sig + 1) + "에 " + fm(pp.e) + "에서 나왔던 자리예요", nx: fm(pp.stop) + "가 깨지면 다음 바닥부터 다시 봐요", box: [["지금", fm(v.last), ""], ["다시 볼 값", fm(pp.stop), "아래"], ["고점", fm(v.H), pc(v.last / v.H - 1)]] }; c.past = past(v); q = SG[s];
@@ -133,6 +135,7 @@
   function say(s) {
     var avg = avgOf(s), px = price(s), L = lev(s), n = Date.now(); if (!(avg > 0) || !(px > 0)) return null;
     var o = state(s, avg, px), c = G.hold({ px: px, avg: avg, stop: o.stop, p0: o.p0, out: o.out ? hm(o.out) : "", M: L && L.M, left: 60 - Math.floor(n / 1e3) % 60 }), z = o.log[o.log.length - 1];
+    if (window.BXMZ) { var h9 = window.BXE && BXE.zone(n), u; if (!(o.hi >= c.g)) { o.hi = c.g; save(); } u = c.k === "out" || c.k === "warn" ? null : BXMZ.own({ g: c.g, hi: o.hi, pre: !!h9 && h9.k === "pre", day: (n - o.t) / 864e5 }); if (u) { c.k = u.k; c.a = u.a; c.b = u.b; c.nx = "오르는 중에는 더 사지 않아요"; } else if (c.k === "half" && c.g > 0) { c.a = "3분의 1 먼저 팔아요"; c.b = fm(c.res) + "부터 물린 사람이 파는 자리예요. 나머지는 20~30%에서 나눠 팔아요"; } else { c.b = c.b.replace("절반 주문을", "나눠 팔 주문을").replace("절반은 여기서", "3분의 1은 여기서"); c.nx = c.k !== "keep" ? c.nx : c.g > 0 ? "20%부터 나눠 팔아요. 오르는 중에는 더 사지 않아요" : c.nx.replace("절반 챙겨요", "3분의 1 먼저 팔아요"); } }
     if (!z || z[1] !== c.a) { o.log = o.log.concat([[n, c.a]]).slice(-6); save(); } c.o = o; c.px = px; return c;
   }
   var css = document.createElement("style");
@@ -147,7 +150,7 @@
     if (tab === "h" && avg) {
       c = say(s); if (!c) return "";
       top = '<b class="a ' + c.k + '">' + c.a + "</b><p>" + c.b + "</p>";
-      var rh = c.o.out ? call(s) : null; more = (c.nx ? "<p>" + c.nx + "</p>" : "") + (rh ? '<p><b>다시 들어간다면</b> ' + rh.n + " · " + rh.a + "</p>" : "") + '<div class="kv">' + box("산 값", fm(avg), pc(c.g)) + box("손절", fm(c.stop), c.stop ? pc(c.dn) : "기다려요") + box("절반 팔기", fm(c.res), c.up > 0 ? pc(c.up) : "지금") + "</div>" +
+      var rh = c.o.out ? call(s) : null; more = (c.nx ? "<p>" + c.nx + "</p>" : "") + (rh ? '<p><b>다시 들어간다면</b> ' + rh.n + " · " + rh.a + "</p>" : "") + '<div class="kv">' + box("산 값", fm(avg), pc(c.g)) + box("손절", fm(c.stop), c.stop ? pc(c.dn) : "기다려요") + box("나눠 팔기", fm(c.res), c.up > 0 ? pc(c.up) : "지금") + "</div>" +
         (c.o.log.length > 1 ? '<p class="sc">' + c.o.log.slice(-3).map(function (z) { return hm(z[0]) + " " + z[1]; }).join(" → ") + "</p>" : "") +
         '<div class="bt">' + (c.raise ? '<button type="button" data-g="raise">손절을 ' + fm(c.raise) + "로 올리기</button>" : "") + (c.o.out ? '<button type="button" data-g="new">손절 새로 잡기</button>' : "") + (my ? "" : '<button type="button" data-g="sold">다 팔았어요</button>') + "</div>";
     } else if (tab === "h") {
@@ -190,7 +193,7 @@
   /* 차트에도 산 값, 손절, 절반 팔기를 그음 */
   var P0 = window.__bxPick.draw; window.__bxPick.draw = function (g, s, q) {
     var r = P0.apply(this, arguments); try {
-      var avg = avgOf(s), o = ST[s]; if (avg > 0 && TAB[s] !== "n" && o) { var L = lev(s), M = L && L.M; g.save(); [[avg, "산 값", "#F5C451"], [o.stop, "손절", "#6CA6FF"], [G.halfOf(M, o.p0), "절반 팔기", "#FF6B6B"]].forEach(function (z) { if (!(z[0] > q.lo && z[0] < q.hi)) return; var y = q.Y(z[0]); g.strokeStyle = z[2]; g.lineWidth = 1.6; g.setLineDash([6, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(q.W - q.R, y); g.stroke(); q.tag(y, z[1] + " " + fm(z[0]), z[2]); }); g.restore(); }
+      var avg = avgOf(s), o = ST[s]; if (avg > 0 && TAB[s] !== "n" && o) { var L = lev(s), M = L && L.M; g.save(); [[avg, "산 값", "#F5C451"], [o.stop, "손절", "#6CA6FF"], [G.halfOf(M, o.p0), "나눠 팔기", "#FF6B6B"]].forEach(function (z) { if (!(z[0] > q.lo && z[0] < q.hi)) return; var y = q.Y(z[0]); g.strokeStyle = z[2]; g.lineWidth = 1.6; g.setLineDash([6, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(q.W - q.R, y); g.stroke(); q.tag(y, z[1] + " " + fm(z[0]), z[2]); }); g.restore(); }
     } catch (e) { window.__bxGuideErr = e.message; } return r;
   };
   window.__bxGuide = { say: say, call: call, dress: dress, tick: tick, st: function () { return ST; }, lev: lev, again: again }; setInterval(tick, 500); tick();
