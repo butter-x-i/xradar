@@ -50,12 +50,16 @@
     aft: "확실한 종목이 아니면 애프터는 안 했어요"
   };
   function vol(b) { return (b.length > 7 ? b[7] : b[5]) || 0; }   // 데이장 봉은 engine.js가 거래량을 여덟째 칸에 줌
-  function say(x) {
-    var c = say0(x), d = x.k === "day", b = x.A[x.A.length - 1], v = 0, i, l;
+  /* 어느 규칙이 말하든 마쯔가 경험 한 줄을 붙임 */
+  function live(c, x) {
+    var d = x.k === "day", v = 0, i, l;
     for (i = x.A.length - 1; d && i >= 0 && x.A[i][0] >= x.now - 30; i--) v += vol(x.A[i]) * x.A[i][4];
     l = c.life || (d && v < 1000 && x.A.some(vol) ? "quiet" : c.high ? "high" : c.v === "wait" ? "knife" : x.k);
     if (l && LIFE[l]) c.past = "마쯔가 경험: " + LIFE[l] + (c.past ? ". " + c.past : ""); return c;
   }
+  function say(x) { return live(say0(x), x); }
+  /* 데이장 음전배팅 자리일 때만 (버터 12/24 21시 되돌린 뒤 튜터가 쓰는 마쯔가 규칙은 이것 하나). 아니면 null */
+  function fadeSay(x) { if (x.k !== "day") return null; var c = say0(x); return c.life === "fade" ? c : null; }
   /* x = {A 끝난 1분봉, pc 전날 종가, k 장(day·pre·reg·aft), now 지금 분, c 본장 끝 분, t 분을 시각 글자로} */
   function say0(x) {
     var t = x.t, d = x.k === "day", BAD = "증자·워런트·상폐 소식으로 빠진 종목이면 넘겨요", rec = REC[x.k], r, p, past, j, q;
@@ -76,7 +80,7 @@
     return o("wait", fm(r.lim) + "에 오면 봐요", "첫 바닥 " + fm(r.L) + ", 첫 반등 " + fm(r.B) + ". 다시 내려와 안 깨지면 두 번째 바닥이에요", rec + ". " + BAD, [["연습 값", fm(r.lim), pc_(r.lim / r.last - 1)], ["손절", fm(r.stop), "바닥이 깨지면"], ["팔 값", fm(r.tp), "첫 반등 고가 앞"]]);
   }
   /* 오늘 거래가 없거나 장이 쉬는 날에도 볼 값을 말함. p = 마지막 값, w = 다음 장 글자 */
-  function next(p, w) { return { v: "watch", n: N.watch, a: fm(p * (1 - K.drop)) + "까지 빠지면 봐요", b: "마지막 값 " + fm(p) + "에서 30% 빠진 값이에요", nx: w || "", box: [["마지막 값", fm(p), ""], ["다시 볼 값", fm(p * (1 - K.drop)), "아래"], ["그 뒤 반등", fm(p * (1 - K.drop) * (1 + K.reb)), "넘고 되돌아올 때"]], past: "" }; }
+  function next(p, w) { return { v: "watch", n: N.watch, a: fm(p * (1 - K.drop)) + "까지 빠지면 봐요", b: "마지막 값 " + fm(p) + "에서 30% 빠진 값이에요", nx: w || "", box: [["마지막 값", fm(p), ""], ["다시 볼 값", fm(p * (1 - K.drop)), "아래"], ["그 뒤 바닥", "20분", "안 깨져야 봐요"]], past: "" }; }
   /* 들고 있을 때. o = {g 지금 수익, hi 가장 높았던 수익, pre 프리장인지, ds 데이장인지, day 산 지 며칠(24시간=1)} → 할 말이 있을 때만 */
   function own(o) {
     if (o.g >= .3) return { k: "half", a: "여기서 거의 다 팔아요", b: "30% 올랐어요. 남길 것은 20%까지만이에요", t: "지금 5분의 4를 팔아요. 5분의 1만 남겨요" };
@@ -89,5 +93,5 @@
     if (o.day >= 1 && o.g < .1) return { k: "near", a: "하루가 지났어요. 정리해요", b: "하루 지나도 안 오르면 빈손으로 돌아가요", t: "지금 전부 팔아서 정리해요" };
     return null;
   }
-  return { K: K, REC: REC, second: second, fade: fade, LIFE: LIFE, next: next, say: say, own: own };
+  return { K: K, REC: REC, second: second, fade: fade, LIFE: LIFE, next: next, say: say, live: live, fadeSay: fadeSay, own: own };
 });
