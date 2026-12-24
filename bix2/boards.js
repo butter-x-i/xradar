@@ -17,7 +17,7 @@
       how: ["<b>찾기</b> 오늘 1주 최저가와 같거나 더 낮은 값을 찍은 종목만 봐요. 레이더의 5🧡 알림과 같은 종목이에요. 1년 안에 급등 이력이 없는 종목과 25일 평균보다 60% 넘게 빠진 종목은 빼요.", "<b>기다리기</b> 새 저점을 깨고 내려가는 중이면 사지 않아요.", "<b>지키는지 보기</b> 30분 동안 새 저점이 안 나오고, 값이 최저가의 +4% 안에 있어야 해요.", "<b>사기</b> 오르는 5분봉이 앞 봉의 꼭대기를 넘으면, 최저가 +2%에 지정가로 걸어요. 15분 안에 안 오면 그만둬요.", "<b>손절</b> 최저가 −5%예요. 닿으면 바로 다 팔아요.", "<b>팔기</b> 손절폭의 3배에서 절반, 5배에서 나머지를 팔아요. 멀어서 안 닿는 날이 많아요.", "<b>끝내기</b> 05:50에는 남은 것을 모두 정리해요. 다음 장으로 넘기면 거래가 말라요."] }
   };
   /* 버터 12/23 "특정 시간대로 하지 말란 말이야": 세 판의 신호는 프리·본장·애프터 내내 봄 (전에는 00:00~04:30). 대장판의 규칙과 가상 장부 시간은 그대로 */
-  function all() { return { mFrom: 240, mTo: E.close(T.d) === 960 ? 1200 : 1020 }; }
+  function all() { return { mFrom: -240, mTo: E.close(T.d) === 960 ? 1200 : 1020 }; }
   function ext() { return T.live && T.z.k !== "reg"; }
   function item(s) { return S.items.filter(function (x) { return x.s === s; })[0]; }
   function low5(it) { return !!it && (it.a || []).some(function (a) { return String(a.k) === "5"; }); }
@@ -62,20 +62,21 @@
       var n = Date.now(); ((j && j.results) || []).forEach(function (r) { if (!r || !r.symbol) return; var o = { m: {}, pc: +r.previous_close_price || 0 }; (r.historicals || []).forEach(function (x) { var t = Date.parse(x.begins_at), c = +x.close_price; if (!x.interpolated && c > 0 && t + 6e4 <= n) o.m[t] = { t: t, o: +x.open_price, h: +x.high_price, l: +x.low_price, c: c, v: +x.volume || 0 }; }); RAW[r.symbol] = o; }); memo = {};
     });
   }
+  X.boardNames = function () { var a = cand("bd").slice(0, 10), b = cand("lo").slice(0, 10), o = []; b.concat(a).forEach(function (s) { if (o.indexOf(s) < 0) o.push(s); }); return o; };                    // 데이장에 한투 1분봉을 받을 종목 (day.js)
   X.boardTick = function () {
     if (busy || X.demo.on || !S.live || document.hidden || !T.z || X.at !== "trade" && X.at !== "today") return; var n = Date.now(), need = names().filter(function (s) { var w = WK[s]; return !w || w.d !== T.d || !w.v && n - w.t > 6e5; }), L;
     if (need.length && n - wkAt > 3e4) { wkAt = n; busy = 1; return week(need.slice(0, 100)).then(done, done); }
     if (X.at !== "trade" || X.tab !== "bd" && X.tab !== "lo") return;                                                       // 1주 최저는 모든 판의 정보 줄이 씀, 나머지는 이 두 판만
     if (X.tab === "lo" && n - maAt > 2e4) { L = cand("lo").filter(function (s) { var a = MA[s]; return !a || a.d !== T.d || !a.ok && n - a.t > 6e5; }); if (L.length) { maAt = n; busy = 1; return month(L).then(done, done); } }
-    L = cand(X.tab).filter(function (s) { return !S.raw[s]; }); if (T.live && L.length && n - rawAt > 55e3) { rawAt = n; busy = 1; return minute1(L).then(done, done); }
+    L = cand(X.tab).filter(function (s) { return !S.raw[s]; }); if (T.live && T.z.k !== "day" && L.length && n - rawAt > 55e3) { rawAt = n; busy = 1; return minute1(L).then(done, done); }
   };
   function done() { busy = 0; memo = {}; X.draw(true); }
 
   /* ── 한 종목을 이 판의 규칙으로 ── 바닥판과 5🧡판은 시험과 똑같이 5분봉으로 봄 */
   function five(A, m) { var o = [], z = null; A.forEach(function (b) { var k = Math.floor(b[0] / 5) * 5; if (!z || z[0] !== k) o.push(z = [k, b[1], b[2], b[3], b[4], b[5], b[6]]); else { z[2] = Math.max(z[2], b[2]); z[3] = Math.min(z[3], b[3]); z[4] = b[4]; z[5] += b[5]; } }); if (z && z[0] + 5 > m) o.pop(); return o; }
   function run(id, s) {
-    var now = X.now(), k = id + s, key = T.d + "|" + Math.floor(now / 6e4) + "|" + S.ver, src = S.raw[s] || RAW[s], b = B[id], it, pc, A, u, r; if (memo[k] && memo[k].key === key && !X.demo.on) return memo[k].v; if (!src) return null;
-    it = item(s); pc = T.by[s] ? T.by[s].pc : (it && it.pc) || src.pc; A = E.bars(Object.keys(src.m).map(function (t) { return src.m[t]; }).filter(function (x) { return x.t + 6e4 <= now; }).sort(function (x, y) { return x.t - y.t; }), T.d); if (!(pc > 0) || A.length < 5) return null;
+    var now = X.now(), k = id + s, key = T.d + "|" + Math.floor(now / 6e4) + "|" + S.ver, dy = T.z && T.z.k === "day", src = dy ? S.day[s] : S.raw[s] || RAW[s], b = B[id], it, pc, A, u, r; if (memo[k] && memo[k].key === key && !X.demo.on) return memo[k].v; if (!src) return null;
+    it = item(s); pc = T.by[s] ? T.by[s].pc : dy ? X.dayPc(s) : (it && it.pc) || src.pc; A = E[dy ? "dayBars" : "bars"](Object.keys(src.m).map(function (t) { return src.m[t]; }).filter(function (x) { return x.t + 6e4 <= now; }).sort(function (x, y) { return x.t - y.t; }), T.d); if (!(pc > 0) || A.length < 5) return null;
     A.forEach(function (b) { if (!b[6]) { var v = src.m[E.at(T.d, b[0])]; if (v) b[5] = v.v; } });                       // 본장 밖 거래량은 E.bars가 0으로 비우므로 여기서만 다시 채움
     u = b.u > 1 ? five(A, T.live ? T.m : 1200) : A; r = P.scan(id, u, { wk: wk(s), pc: pc, ma: id === "lo" ? ma(s) : 0 }, all()); r.s = s; r.pc = pc; r.A = A; r.last = A[A.length - 1][4]; r.g = r.last / pc - 1; r.wk = wk(s);
     var g = r.sigs[r.sigs.length - 1], i, amt = 0; r.sig = null; for (i = A.length - 1; i >= 0 && A[i][0] >= T.m - 5; i--) amt += A[i][4] * A[i][5]; r.amt = amt / 5;
@@ -86,7 +87,7 @@
   /* 살 값, 손절, 1차, 2차, 주 수. 신호 전에는 '지금 바닥 기준으로 미리 본 값' */
   function plan(id, r) {
     var b = B[id], L = r.sig ? r.sig.L : r.L, lim = L * b.buy, stop = L * b.stop, v = X.live(r.s), a = v.a > 0 ? v.a : r.last * (1 + X.P.cost.in), e = Math.min(lim, a), z = E.size(e, stop, S.fx, X.P), why = "", sp = X.spread(v); if (!(L > 0)) return null;
-    if (!r.sig) why = "아직 네 칸이 다 안 찼어요"; else if (T.m >= T.h.mOut) why = "가상 장부는 " + E.hm(T.h.out) + "에 정리해서, 그 뒤로는 보기만 해요"; else if (v.halt) why = "거래가 멈춰 있어요"; else if (a <= stop) why = "이미 손절 값 아래예요"; else if (a > lim * 1.001) why = "살 값까지 내려오면 눌러요. 지금은 " + X.px(a) + "예요"; else if (e < X.P.pmin || e > X.P.pmax) why = "값이 $" + X.P.pmin + "~$" + X.P.pmax + " 밖이에요"; else if (sp !== null && sp > X.P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (r.amt * S.fx < z.cost * 10) why = "거래가 적어서 팔 때 안 팔릴 수 있어요"; else if (X.mine().filter(function (o) { return !o.done; }).length >= X.P.open) why = "이미 가상으로 " + X.P.open + "종목을 들고 있어요";
+    if (!r.sig) why = "아직 네 칸이 다 안 찼어요"; else if (T.m >= T.oh.mOut) why = E.hm(T.oh.out) + "에 정리하는 때라 새로 사지 않아요"; else if (v.halt) why = "거래가 멈춰 있어요"; else if (a <= stop) why = "이미 손절 값 아래예요"; else if (a > lim * 1.001) why = "살 값까지 내려오면 눌러요. 지금은 " + X.px(a) + "예요"; else if (e < X.P.pmin || e > X.P.pmax) why = "값이 $" + X.P.pmin + "~$" + X.P.pmax + " 밖이에요"; else if (sp !== null && sp > X.P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (r.amt * S.fx < z.cost * 10) why = "거래가 적어서 팔 때 안 팔릴 수 있어요"; else if (X.mine().filter(function (o) { return !o.done; }).length >= X.P.open) why = "이미 가상으로 " + X.P.open + "종목을 들고 있어요";
     return { e: e, lim: lim, stop: stop, t1: e + (e - stop) * b.r[0], t2: e + (e - stop) * b.r[1], z: z, w: (e - stop) / e, why: why, a: a };
   }
 
@@ -94,8 +95,8 @@
   function say(id, r, p) {
     var f = X.px, b = B[id], L1 = r.L1, W;
     if (r.sig) return { c: "g", a: p.why && p.a > p.lim * 1.001 ? f(p.lim) + "에 걸어요. 내려오면 사져요" : f(p.lim) + "까지 사요", b: f(p.lim) + "에 " + p.z.q + "주 · 손절 " + f(p.stop), nx: r.sig.left > 0 ? r.sig.left + "분 안에 " + f(p.lim) + "까지 안 내려오면 그만둬요. 쫓아가지 않아요" : "이번 1분이 마지막이에요. 안 내려오면 그만둬요" };
-    if (!T.live) return { c: "m", a: "지금은 보기만 해요", b: "이 판은 프리장(" + mm(240) + ")부터 애프터까지 봐요", nx: "데이장 거래는 아직 못 받아요" };
-    W = ext() ? (T.z.k === "pre" ? "프리장" : "애프터") + "은 시험 성적이 본장보다 나빴어요. " : "";
+    if (!T.live) return { c: "m", a: "지금은 보기만 해요", b: "장이 쉬는 시간이에요", nx: E.hm(T.z.end) + "에 데이장이 열리면 바로 봐요" };
+    W = !ext() ? "" : T.z.k === "day" ? "데이장은 아직 시험 못 했어요. " : (T.z.k === "pre" ? "프리장은" : "애프터는") + " 시험 성적이 본장보다 나빴어요. ";
     if (id === "tm") return [{ c: "m", a: "아직 급락이 없어요", b: "30분 안에 20% 넘게 떨어지면 1단계예요", nx: "" },
       { c: "s", a: "떨어지는 중이에요. 사지 않아요", b: "고점 " + f(r.H) + "에서 " + pct(1 - L1 / r.H) + " 내려왔어요. 지금까지 바닥은 " + f(L1) + "예요", nx: f(L1 * 1.05) + "까지 튀면 첫 반등이에요. 그때도 따라 사지 않아요" },
       { c: "s", a: "첫 반등이에요. 따라 사지 않아요", b: "첫 바닥 " + f(L1) + "에서 " + f(r.B) + "까지 튀었어요", nx: f(L1 * 1.03) + " 아래로 다시 내려오는지 기다려요" },
@@ -126,8 +127,8 @@
     var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det">' + X.kkHide(r.s, u) + '<ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
     h += '<div class="card do"><b class="' + t.c + '">' + X.esc(t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="nx"><b>다음</b> ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>";
     h += '<svg class="ch" data-ch="' + X.esc(r.s) + '" data-pl="' + id + '" role="img" aria-label="' + X.esc(r.s) + " 차트와 " + b.t + ' 값"></svg>';
-    if (o) h += '<dl class="kv"><dt>가상으로 산 값</dt><dd>' + X.px(o.e) + " · " + o.q + '주</dd><dt>손절</dt><dd class="d">' + X.px(o.stop) + '</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(o.tp1) + '</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(o.tp2) + "</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + '에 정리</dd></dl><button class="go b" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기</button>';
-    else if (p && (r.step || r.sig)) h += (r.sig ? "" : '<p class="sub">지금 바닥으로 미리 본 값이에요. 바닥이 바뀌면 값도 바뀌어요.</p>') + '<dl class="kv"><dt>살 값 (지정가)</dt><dd>' + X.px(p.lim) + " <small>바닥 +" + Math.round((b.buy - 1) * 100) + '%</small></dd><dt>몇 주</dt><dd>' + p.z.q + "주 · " + X.num(p.z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w, 1) + ") · −" + X.num(p.z.risk) + '원</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.t1) + " (" + X.pct(p.w * b.r[0], 1) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.t2) + " (" + X.pct(p.w * b.r[1], 1) + ")</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + "에 정리</dd></dl>" + (p.why ? '<p class="w" style="margin-bottom:10px">' + X.esc(p.why) + "</p>" : "") + '<button class="go" data-a="pbuy" data-id="' + id + '" data-s="' + X.esc(r.s) + '"' + (p.why ? " disabled" : "") + ">가상으로 사 보기</button>";
+    if (o) h += '<dl class="kv"><dt>가상으로 산 값</dt><dd>' + X.px(o.e) + " · " + o.q + '주</dd><dt>손절</dt><dd class="d">' + X.px(o.stop) + '</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(o.tp1) + '</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(o.tp2) + "</dd><dt>안 팔리면</dt><dd>" + E.hm(o.out ? E.at(o.d, o.out) : T.h.out) + '에 정리</dd></dl><button class="go b" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기</button>';
+    else if (p && (r.step || r.sig)) h += (r.sig ? "" : '<p class="sub">지금 바닥으로 미리 본 값이에요. 바닥이 바뀌면 값도 바뀌어요.</p>') + '<dl class="kv"><dt>살 값 (지정가)</dt><dd>' + X.px(p.lim) + " <small>바닥 +" + Math.round((b.buy - 1) * 100) + '%</small></dd><dt>몇 주</dt><dd>' + p.z.q + "주 · " + X.num(p.z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w, 1) + ") · −" + X.num(p.z.risk) + '원</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.t1) + " (" + X.pct(p.w * b.r[0], 1) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.t2) + " (" + X.pct(p.w * b.r[1], 1) + ")</dd><dt>안 팔리면</dt><dd>" + E.hm(T.oh.out) + "에 정리</dd></dl>" + (p.why ? '<p class="w" style="margin-bottom:10px">' + X.esc(p.why) + "</p>" : "") + '<button class="go" data-a="pbuy" data-id="' + id + '" data-s="' + X.esc(r.s) + '"' + (p.why ? " disabled" : "") + ">가상으로 사 보기</button>";
     return h + "</div>";
   }
   function row(id, r) {
@@ -143,7 +144,7 @@
   X.board = function (id) {
     var b = B[id], L = (id === "tm" ? Object.keys(T.by) : cand(id)), R = L.map(function (s) { return run(id, s); }).filter(Boolean).filter(function (r) { return r.step > 0 || r.sig || X.open === r.s || own(r.s) || id !== "tm" && r.why !== "up" && r.why !== "deep"; }).sort(function (x, y) { return (y.sig ? 9 : y.step) - (x.sig ? 9 : x.step) || y.g - x.g; }).slice(0, 15), h;
     var top = '<section class="card"><small>' + b.t + '</small><p style="margin:4px 0 10px">' + b.one + '</p><p class="w">' + b.test + ' 수수료와 밀리는 값까지 뺀 숫자예요.</p><p class="sub" style="margin-top:4px">그대로 사면 손해였던 방법이라 <b>가상으로만</b> 열어 뒀어요. 진짜 주문 단추는 없어요.</p><details id="pg-' + id + '"><summary>처음부터 끝까지 따라 하기</summary><ol class="how">' + b.how.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></details></section>";
-    h = "<section><h2>지금 종목 <small>앞의 숫자는 몇 단계까지 왔는지</small></h2>" + (R.length ? R.map(function (r) { return row(id, r); }).join("") : '<div class="card s">' + (X.demo.on && id !== "tm" ? "연습 자료에는 1주 최저가가 없어서 진짜 앱에서만 보여요." : !T.live ? "장이 열리면 여기에 떠요." : id === "tm" ? "지금 급락한 종목이 없어요." : names().some(function (s) { return wk(s) > 0; }) ? "지금 1주 최저가 근처에 온 종목이 없어요." : "1주 최저가를 받는 중이에요.") + "</div>") + (id === "lo" ? cut() : "") + "</section>"; return h + top;
+    h = "<section><h2>지금 종목 <small>앞의 숫자는 몇 단계까지 왔는지</small></h2>" + (R.length ? R.map(function (r) { return row(id, r); }).join("") : '<div class="card s">' + (X.demo.on && id !== "tm" ? "연습 자료에는 1주 최저가가 없어서 진짜 앱에서만 보여요." : !T.live ? "쉬는 시간이에요. " + E.hm(T.z.end) + "에 데이장이 열리면 여기에 떠요." : T.z.k === "day" && !X.kis() ? "데이장은 한투 키가 있어야 봐요. 메인의 🔑 한투 호가에서 넣어요." : T.z.k === "day" && !X.dayTried() ? "한투 1분봉을 받는 중이에요." : id === "tm" ? "지금 급락한 종목이 없어요." : names().some(function (s) { return wk(s) > 0; }) ? "지금 1주 최저가 근처에 온 종목이 없어요." : "1주 최저가를 받는 중이에요.") + "</div>") + (id === "lo" ? cut() : "") + "</section>"; return h + top;
   };
   X.boards = [["tm", "투매판"], ["bd", "바닥판"], ["lo", "5🧡판"]];
   /* ── 판 상자와 판마다 튜터 ── 버터 12/23 "박스 안에 하나하나의 판들이 다 들어가게 하고, 판을 바꾸면 각각의 튜터가 매수와 매도 가이드를"
@@ -169,7 +170,7 @@
       var g = T.sig.filter(function (x) { return !x.why; })[0], L = (T.say || []).filter(function (x) { return !x.own && x.u >= 5; }); c = g ? (T.say || []).filter(function (x) { return x.s === g.s && !x.own; })[0] || L[0] : L[0];
       if (c) t = { s: c.s, a: c.a, b: c.b, nx: c.nx, relay: c.relay, c: c.u >= 50 ? "g" : "s" }; if (g) { p = g.p; kv = line("사기", X.px(g.px)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.tp1), "u") + line("나머지 팔기", X.px(p.tp2), "u"); }
     } else { r = rows(id)[0]; if (r) { p = plan(id, r); c = say(id, r, p); t = { s: r.s, a: c.a, b: c.b, nx: c.nx, c: c.c }; if (p && (r.step > 2 || r.sig)) kv = line("사기", X.px(p.lim)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.t1), "u") + line("나머지 팔기", X.px(p.t2), "u"); } }
-    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "장이 열리면 말할게요") + "</b></div>");
+    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "쉬는 시간이에요. " + E.hm(T.z.end) + "에 다시 봐요") + "</b></div>");
     w = '<dl class="way"><dt class="g">매수</dt><dd>' + w[0] + '</dd><dt class="d">손절</dt><dd>' + w[1] + '</dd><dt class="u">매도</dt><dd>' + w[2] + "</dd><dt>시험</dt><dd class=\"" + (w[4] ? "e" : "w") + '">' + w[3] + "</dd></dl>"; return h + (kv ? '<details id="way-' + id + '"><summary>이 판의 사고파는 법</summary>' + w + "</details>" : w) + "</section>";
   };
   /* 차트에 그릴 것: 봉은 같고 선만 이 판의 값 */

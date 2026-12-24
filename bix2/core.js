@@ -90,8 +90,8 @@
     Object.keys(H).forEach(function (d) { var n = H[d]; if (!/^20\d\d-\d\d-\d\d$/.test(d) || !n || !Array.isArray(n.trades) || !n.trades.every(whole) || !(n.since <= BX.P.from)) return; if (N[d] && N[d].src === "bot" && N[d].at >= n.at) return; N[d] = { rule: n.rule, src: "bot", at: n.at, cov: n.cov || 0, one: "", trades: n.trades }; ch = true; });
     if (ch) BX.set("nights", N);
   }
-  function botBook() {
-    if (!BX.hb() || S.hb.d !== T.d || !(S.hb.since <= BX.P.from)) return null;                                          // 밤 중간에 켰으면 앱의 계산이 더 온전함
+  function botBook(d) {
+    if (!BX.hb() || S.hb.d !== (d || T.d) || !(S.hb.since <= BX.P.from)) return null;                                          // 밤 중간에 켰으면 앱의 계산이 더 온전함
     return S.hb.end.concat(S.hb.on.map(function (t) { var x = {}, k; for (k in t) x[k] = t[k]; x.open = true; x.legs = t.legs.concat([[t.last > 0 ? t.last : t.e, T.m, "time"]]); x.why = "time"; x.m2 = T.m; x.won = Math.round(E.pay(x, x.q, S.fx, BX.P)); x.ret = E.pay(x, 2, 1, BX.P) / (2 * x.e); return x; })).sort(function (a, b) { return a.m - b.m; });
   }
   /* 봇은 한 종목을 한 번만 사고팖. 그 매매가 끝난 뒤 다시 들어간 것은 앱이 셈해서 봇 장부 뒤에 붙임. 한도는 봇이 적은 매매까지 합쳐서 봄 */
@@ -138,28 +138,31 @@
       ((d && d.results) || []).forEach(function (q) { if (!q || !q.symbol) return; S.q[q.symbol] = { b: +q.bid_price || 0, a: +q.ask_price || 0, l: (reg && +q.last_trade_price) || +q.last_non_reg_trade_price || +q.last_extended_hours_trade_price || +q.last_trade_price || 0, halt: !!q.trading_halted, t: Date.now() }; });
     });
   };
-  /* 지금 값: 한투(봇이 60초 안에 받은 것) → 로빈후드 호가 → 마지막 봉 */
+  /* 지금 값: 한투(봇이 60초 안에 받은 것) → 로빈후드 호가 → 마지막 봉. 데이장은 로빈후드 값이 한투와 달라서 한투 봉만 */
   BX.live = function (s) {
     var k = S.kk[s], q = S.q[s], r = T.by[s], it;
     if (k && k.px > 0 && BX.now() / 1e3 - k.t < 60) return { l: k.px, b: k.bid || 0, a: k.ask || 0, src: "한투" };
-    if (q && (demo() || Date.now() - q.t < 6e4)) return { l: q.l, b: q.b, a: q.a, src: "로빈후드", halt: q.halt };
+    if (q && !(T.z && T.z.k === "day") && (demo() || Date.now() - q.t < 6e4)) return { l: q.l, b: q.b, a: q.a, src: "로빈후드", halt: q.halt };
     it = S.items.filter(function (x) { return x.s === s; })[0]; return { l: (r && r.last) || (it && it.rh) || 0, b: 0, a: 0, src: "마지막 봉" };
   };
   BX.spread = function (v) { return v.a > 0 && v.b > 0 ? (v.a - v.b) / v.a : null; };
 
   /* ── 규칙 돌리기 ── 저장해 둔 결과가 아니라 1분봉에서 매번 다시 계산하므로, 앱을 꺼 뒀다 켜도 같은 답이 나와요 */
   function list(s, upto) { var o = S.raw[s]; if (!o) return []; return Object.keys(o.m).map(function (k) { return o.m[k]; }).filter(function (b) { return b.t + 6e4 <= upto; }).sort(function (a, b) { return a.t - b.t; }); }
+  function isDay(d, t) { var z = E.zone(t); return z.k === "day" && z.day === d; }
+  BX.dayPc = function (s) { var it = S.items.filter(function (x) { return x.s === s; })[0]; return (S.pcd || {})[s] || (it && it.pc) || (S.raw[s] || {}).pc || 0; };
   BX.run = function (s, d, upto) {                                                                                    // 한 종목, 한 밤
-    var it = S.items.filter(function (x) { return x.s === s; })[0], P = BX.P, h = E.hours(d, P), pc = (BX.get("pc", {})[d] || {})[s] || (it && it.pc) || (S.raw[s] || {}).pc, A = E.bars(list(s, upto), d);
+    var it = S.items.filter(function (x) { return x.s === s; })[0], P = BX.P, h = E.hours(d, P), pc = (BX.get("pc", {})[d] || {})[s] || (it && it.pc) || (S.raw[s] || {}).pc, dy = isDay(d, upto), A = dy ? E.dayBars(dlist(s, upto), d) : E.bars(list(s, upto), d); if (dy) pc = BX.dayPc(s);
     if (!(pc > 0) || A.length < 5) return null;
     var w = U.walk(A, pc, P, d), p = E.play(A, pc, P, d); if (p) { p.s = s; p.d = d; }
     return { s: s, d: d, it: it, pc: pc, A: A, st: w.st, k: E.look(w.st, h), sig: w.sig, ready: w.ready, play: p, calls: U.calls(w.ready, p), last: A[A.length - 1][4], lastM: A[A.length - 1][0] };
   };
-  var memo = { k: "" };
+  var memos = [];
+  function dlist(s, upto) { var o = (S.day || {})[s]; return !o ? [] : Object.keys(o.m).map(function (k) { return o.m[k]; }).filter(function (b) { return b.t + 6e4 <= upto; }); }
   function night(d, upto, m) {                                                                                         // 그 밤 전체. 같은 분, 같은 자료면 다시 세지 않음
-    var k = d + "|" + Math.floor(upto / 6e4) + "|" + S.ver + "|" + S.items.length; if (memo.k === k) return memo.v;
-    var R = Object.keys(S.raw).map(function (s) { return BX.run(s, d, upto); }).filter(Boolean), v = { R: R, B: E.board(R, Math.min(m, 1199), BX.P) }; R.forEach(function (r) { r.plays = r.play ? [r.play] : []; });
-    v.B.led.forEach(function (x) { var r = x.x; r.ledm = x.led; if (r.play && !r.play.open) r.plays = r.plays.concat(more(r, r.play.m2)); }); R.forEach(function (r) { r.own = r.plays[r.plays.length - 1] || null; }); memo = { k: k, v: v }; return v;
+    var k = d + "|" + Math.floor(upto / 6e4) + "|" + S.ver + "|" + S.items.length; var old = memos.filter(function (x) { return x.k === k; })[0]; if (old) return old.v;
+    var R = Object.keys((isDay(d, upto) ? S.day : S.raw) || {}).map(function (s) { return BX.run(s, d, upto); }).filter(Boolean), v = { R: R, B: E.board(R, Math.min(m, 1199), BX.P) }; R.forEach(function (r) { r.plays = r.play ? [r.play] : []; });
+    v.B.led.forEach(function (x) { var r = x.x; r.ledm = x.led; if (r.play && !r.play.open) r.plays = r.plays.concat(more(r, r.play.m2)); }); R.forEach(function (r) { r.own = r.plays[r.plays.length - 1] || null; }); memos = [{ k: k, v: v }].concat(memos).slice(0, 2); return v;
   }
   /* 앞 매매가 끝난 뒤 다시 들어간 것들 (engine.js again). 대장이었던 종목만 */
   function more(r, from) { return r.ledm == null ? [] : E.again(r.A, r.pc, BX.P, r.d, from, r.ledm).map(function (t) { t.s = r.s; t.d = r.d; return t; }); }
@@ -169,33 +172,47 @@
     if (ch) { if (all[E.prevOpen(d)]) keep[E.prevOpen(d)] = all[E.prevOpen(d)]; keep[d] = o; BX.set("pc", keep); }
   }
   BX.think = function () {
-    var now = BX.now(), z = E.zone(now), live = z.k === "reg" || z.k === "pre" || z.k === "aft", P = BX.P; if (z.k === "reg" || z.k === "pre") lock(z.day);
-    T.z = z; T.live = live; T.d = live ? z.day : E.prevOpen(z.day); T.m = live ? E.et(now).m : 1199; T.h = E.hours(T.d, P); T.next = E.hours(z.k === "aft" || z.k === "reg" && now >= T.h.out ? E.nextOpen(z.day) : z.day, P);
+    var now = BX.now(), z = E.zone(now), live = z.k !== "off", P = BX.P; if (z.k === "reg" || z.k === "pre") lock(z.day);
+    T.z = z; T.live = live; T.d = live ? z.day : E.prevOpen(z.day); T.m = live ? E.mOf(now, z) : 1199; T.h = E.hours(T.d, P); T.last = z.k === "day" ? past(E.prevOpen(z.day), now) : null; T.next = E.hours(z.k === "aft" || z.k === "reg" && now >= T.h.out ? E.nextOpen(z.day) : z.day, P);
     var N = night(T.d, now, T.m); T.board = N.B; T.by = {}; N.R.forEach(function (r) { T.by[r.s] = r; r.led = false; r.rank = 0; r.play = r.own; });
     N.B.led.forEach(function (r) { T.by[r.s].led = true; }); T.rows = N.B.rows.map(function (r) { var x = T.by[r.s]; x.rank = r.rank; x.g = r.g; x.off = r.off; return x; });
+    /* 애프터에 새로 튄 종목은 본장 거래가 적어 위 목록에서 빠짐 → 화면 목록에만 넣음. 장부·1등 기록은 그대로 (버터 12/24 모든 장) */
+    if (z.k === "aft") { N.R.forEach(function (r) { if (T.rows.indexOf(r) < 0 && r.last >= 0.1) { r.g = r.last / r.pc - 1; r.off = r.st.H > 0 ? 1 - r.last / r.st.H : 0; T.rows.push(r); } }); T.rows.sort(function (a, b) { return b.g - a.g; }).forEach(function (r, i) { r.rank = i + 1; }); }
     T.book = E.night(N.R.reduce(function (a, r) { return a.concat(r.plays); }, []), S.fx, P);
     var bot = botBook(); T.bot = !!bot; if (bot) { bot = rejoin(bot, N.R, P); T.book = bot; N.R.forEach(function (r) { r.play = null; }); bot.forEach(function (t) { if (!t.skip && T.by[t.s]) T.by[t.s].play = t; }); } T.book.forEach(function (t) { t.led = !!T.by[t.s] && T.by[t.s].led; });
     var used = T.book.filter(function (t) { return !t.skip; }); T.on = used.filter(function (t) { return t.open; }); T.end = used.filter(function (t) { return !t.open; });
     T.real = T.end.reduce(function (a, t) { return a + t.won; }, 0); T.run = T.on.reduce(function (a, t) { return a + t.won; }, 0);
+    /* 모든 장 (버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로"): 가상 자동매매가 사는 시간 밖에서도 살 자리를 봄. 셈은 본 앱의 🎯 대장 살 자리(spot.js)와 같은 것. 장부와 졸업 시험에는 안 섞임 */
+    T.free = live && !(z.k === "reg" && T.m >= T.h.mFrom && T.m < T.h.mTo); T.oh = T.free ? { mFrom: -240, mTo: 1200, mOut: z.k === "aft" ? E.span(z)[1] - 10 : T.h.mOut } : T.h; if (T.free) T.oh.out = E.at(T.d, T.oh.mOut); var wk = {};
+    if (T.free) { var SP = window.BXSP, ld = SP ? SP.leds(N.R, T.m - 1, P.amt) : {}; N.R.forEach(function (r) { r.k = E.look(r.st, T.oh); if (z.k !== "reg") r.k.block = r.k.block.filter(function (b) { return b !== "pre" && b !== "amt" && b !== "still" && !(z.k === "aft" && b === "old"); }); if (z.k === "day" && ld[r.s] != null) r.led = true;
+      var L = ld[r.s] == null ? [] : SP.run({ A: r.A, pc: r.pc, led: ld[r.s], d: T.d }, P, 0).T, t = L[L.length - 1], G = window.BXGD, v, q; if (t && !t.why && !t.legs.length && SP.zone(t.sig, E.close(T.d)) === z.k && T.m - t.sig <= P.late) { wk[r.s] = t; return; }
+      /* 줄과 차트의 한마디(guide.js)가 "사요"인 자리도 같이 띄움. 위 튜터와 줄이 다른 말을 하지 않게 */
+      if (!G || !r.A.length) return; v = G.rounds(r.A, r.pc, E.span(z)[0], E.span(z)[1]); q = v.R[v.R.length - 1]; if (q && q.ret == null && T.m - q.m <= P.late && v.last > q.L && (z.k === "aft" || q.age <= G.RR.age || q.n > 1)) wk[r.s] = { sig: q.m, lim: q.c * G.RR.cap, L: q.L, re: q.n, c: q.c }; }); }
     /* 살 자리: 몇 분 안에 나온 신호만 */
-    N.R.forEach(function (r) { r.now = r.play ? { m: r.play.sig, lim: r.play.lim, L: r.play.L } : r.sig; });                // 가상 장부가 산 신호가 있으면 그 신호, 없으면 마지막 신호
-    T.sig = z.k !== "reg" ? [] : N.R.filter(function (r) { return r.now && T.m - r.now.m <= P.late; }).map(ready).sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.r.led ? 1 : 0) - (a.r.led ? 1 : 0); });
+    N.R.forEach(function (r) { r.now = r.play ? { m: r.play.sig, lim: r.play.lim, L: r.play.L } : r.sig; if (T.free && !(r.play && r.play.open)) { var t = wk[r.s]; r.now = t ? { m: t.sig, lim: t.lim, L: t.L, re: t.re || 0, c: t.c, warn: BX.warn(z.k) } : null; } });                // 가상 장부가 산 신호가 있으면 그 신호, 없으면 마지막 신호
+    T.sig = !live ? [] : N.R.filter(function (r) { return r.now && T.m - r.now.m <= P.late; }).map(ready).sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || (b.r.led ? 1 : 0) - (a.r.led ? 1 : 0); });
     tutor(N.R); if (BX.nearTick) BX.nearTick(); return T;
   };
+  /* 데이장에는 지난밤 장부를 따로 들고 있음 (오늘 방) */
+  function past(d, now) {
+    var N = night(d, now, 1199), B = E.night(N.R.reduce(function (a, r) { return a.concat(r.plays); }, []), S.fx, BX.P), bot = botBook(d), u; if (bot) B = rejoin(bot, N.R, BX.P); u = B.filter(function (t) { return !t.skip; });
+    return { d: d, book: B, on: u.filter(function (t) { return t.open; }), end: u.filter(function (t) { return !t.open; }) };
+  }
+  BX.warn = function (k) { return { day: "데이장은 시험 자료가 7일뿐이라 남는지 아직 몰라요", pre: "프리장의 이런 자리는 시험에서 손해였어요", reg: "이 시간대는 시험에서 손해였어요", aft: "애프터는 시험에서 손해였어요" }[k]; };
   /* 튜터: 종목마다 지금 할 말 하나와, 오늘 밤 한 말 모두(차트에 찍는 타점). 말의 내용은 tutor.js에 있음 */
   function tutor(R) {
     var B = {}, G = {}, M = {}; T.book.forEach(function (t) { B[t.s] = t; }); T.sig.forEach(function (g) { G[g.s] = g; }); BX.mine().forEach(function (o) { if (o.d === T.d) M[o.s] = o; });      // 같은 종목을 두 번 샀으면 나중 것
     R.forEach(function (r) { var L = T.book.filter(function (t) { return t.s === r.s; }); r.calls = L.length ? L.reduce(function (a, t, i) { return a.concat(U.calls(i ? [] : r.ready, t)); }, []) : U.calls(r.ready, null); r.mycalls = M[r.s] ? U.calls([], M[r.s], 1) : []; });
-    T.say = !T.live ? [] : U.top(R.map(function (r) { return U.say({ s: r.s, r: r, g: G[r.s], t: B[r.s], own: M[r.s], v: BX.live(r.s).l, m: T.m, h: T.h, d: T.d, P: BX.P }); }));
+    T.say = !T.live ? [] : U.top(R.map(function (r) { return U.say({ s: r.s, r: r, g: G[r.s], t: B[r.s], own: M[r.s], v: BX.live(r.s).l, m: T.m, h: M[r.s] && M[r.s].out ? { mFrom: T.oh.mFrom, mTo: T.oh.mTo, mOut: M[r.s].out } : T.oh, d: T.d, P: BX.P }); }));
     T.top = T.say.filter(function (c) { return c.u >= U.SHOW; });
   }
   /* 신호 → 지금 값으로 다시 계산한 주문 계획. why가 있으면 사면 안 됨 */
   function ready(r) {
-    var P = BX.P, g = r.now, v = BX.live(r.s), px = v.a > 0 ? v.a : r.last * (1 + P.cost.in), p = r.play && r.play.re ? { px: px, stop: px * (1 - E.RE.sl), tp1: px * (1 + E.RE.tp), tp2: px * (1 + E.RE.tp), R: px * E.RE.sl, w: E.RE.sl, ok: true, re: r.play.re } : E.plan(px, g.L, P), z = E.size(px, p.stop, S.fx, P), sp = BX.spread(v), why = "";
+    var P = BX.P, g = r.now, v = BX.live(r.s), px = v.a > 0 ? v.a : r.last * (1 + P.cost.in), p = g.warn && g.re ? { px: px, stop: g.c * (1 - E.RE.sl), tp1: g.c * (1 + E.RE.tp), tp2: g.c * (1 + E.RE.tp), R: px - g.c * (1 - E.RE.sl), w: 1 - g.c * (1 - E.RE.sl) / px, ok: true, re: g.re } : !g.warn && r.play && r.play.re ? { px: px, stop: px * (1 - E.RE.sl), tp1: px * (1 + E.RE.tp), tp2: px * (1 + E.RE.tp), R: px * E.RE.sl, w: E.RE.sl, ok: true, re: r.play.re } : E.plan(px, g.L, P), z = E.size(px, p.stop, S.fx, P), sp = BX.spread(v), why = "";
     var on = T.on.filter(function (t) { return t.s !== r.s; }), ok = E.guard({ open: on.map(function (t) { return t.risk; }), real: T.real, add: z.risk }, P);
-    if (v.halt) why = "거래가 멈춰 있어요"; else if (r.play && !r.play.open) why = "이 자리는 이미 끝났어요"; else if (px > g.lim * 1.01) why = "신호 뒤에 너무 올랐어요. 쫓지 않아요"; else if (px <= p.stop) why = "이미 손절 값 아래예요"; else if (px > P.pmax) why = "값이 $" + P.pmax + "를 넘어요"; else if (px < P.pmin) why = "값이 $" + P.pmin + "보다 싸요";
+    if (v.halt) why = "거래가 멈춰 있어요"; else if (!g.warn && r.play && !r.play.open) why = "이 자리는 이미 끝났어요"; else if (px > g.lim * 1.01) why = "신호 뒤에 너무 올랐어요. 쫓지 않아요"; else if (px <= p.stop) why = "이미 손절 값 아래예요"; else if (px > P.pmax) why = "값이 $" + P.pmax + "를 넘어요"; else if (px < P.pmin) why = "값이 $" + P.pmin + "보다 싸요";
     else if (sp !== null && sp > P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (!ok.ok) why = ok.why === "open" ? "이미 " + P.open + "종목을 들고 있어요" : "오늘 밤 손실 한도에 걸려요";
-    return { r: r, s: r.s, px: px, p: p, z: z, sp: sp, src: v.src, left: Math.max(0, g.m + 1 + P.late - T.m), why: why };
+    return { r: r, s: r.s, px: px, p: p, z: z, sp: sp, src: v.src, left: Math.max(0, g.m + 1 + P.late - T.m), why: why, warn: g.warn || "" };
   }
   BX.WHY = { pre: "본장 전에 이미 무너졌어요", old: "고점이 2시간 넘게 지났어요", amt: "거래가 아직 적어요", still: "본장에서 크게 안 움직였어요", cheap: "값이 $0.2보다 싸요", dear: "값이 $5를 넘어요", early: "00시부터 사요", late: "사는 시간이 끝났어요" };
   /* 한 종목의 지금 상태를 한마디로: [색, 글] */
@@ -210,9 +227,9 @@
   /* 목록 줄의 한마디 (사요·기다려요·관망해요). 차트 튜터와 같은 함수라 줄과 차트가 다른 말을 안 함. 가상으로 들고 있을 때와 쉬는 때는 전처럼 */
   var VC = { buy: "g", wait: "w", watch: "m" };
   BX.tell = function (r) {
-    var G = window.BXGD, w = BX.word(r), z = T.z, t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], c; if (!G || t && t.open || !z || z.k !== "reg" && z.k !== "pre" || !r.A || r.A.length < 21 || !(r.pc > 0)) return { t: w[1], c: w[0] };
+    var G = window.BXGD, w = BX.word(r), z = T.z, t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], c; if (!G || t && t.open || !z || !E.span(z) || !r.A || r.A.length < (z.k === "day" ? 6 : 21) || !(r.pc > 0)) return { t: w[1], c: w[0] };
     if (BX.open === r.s && window.__bxGuide && !demo()) c = window.__bxGuide.call(r.s);
-    if (!c && g && !g.why) return { v: "buy", t: BX.px(g.lim || g.px) + "까지 사요", c: "g" }; if (!c) { c = G.rounds(r.A, r.pc, z.k === "reg" ? 570 : 240, z.k === "reg" ? E.close(z.day) - 30 : 570); c.k = z.k; c.now = T.m; c.to = E.close(z.day) - 30; c.reg = E.hm(E.at(z.day, 570)); c = G.verdict(c, function (m) { return E.hm(E.at(z.day, m)); }, null); } return { v: c.v, t: c.a, c: VC[c.v] };
+    if (!c && g && !g.why) return { v: "buy", t: BX.px(g.lim || g.px) + "까지 사요", c: "g" }; if (!c) { c = G.rounds(r.A, r.pc, E.span(z)[0], E.span(z)[1]); c.k = z.k; c.now = T.m; c.to = E.close(z.day) - 30; c.reg = E.hm(E.at(z.day, 570)); c = G.verdict(c, function (m) { return E.hm(E.at(z.day, m)); }, null); } return { v: c.v, t: c.a, c: VC[c.v] };
   };
   BX.badge = function (v) { return v ? '<span class="bxv ' + v + '">' + { buy: "사요", wait: "기다려요", watch: "관망해요" }[v] + "</span> " : ""; };
   BX.said = function (s) { var n = $('#main .row[data-s="' + s + '"] .tell[data-d]'), r = T.by[s], w = n && r && BX.tell(r); if (!w) return; n.className = "sub tell " + w.c; w = BX.badge(w.v) + BX.esc(w.t); if (n.innerHTML !== w) n.innerHTML = w; };
@@ -237,17 +254,18 @@
   BX.buy = function (o) {                                                                                              // {s, px, stop, tp1, tp2}
     var z = E.size(o.px, o.stop, S.fx, BX.P), L = BX.get("mine", []), e = E.et(BX.now()); if (z.q < 1) { BX.toast("한 건 한도로 1주도 못 사요"); return false; }
     if (L.some(function (x) { return !x.done && x.s === o.s; })) { BX.toast("이미 가상으로 들고 있어요"); return false; }
-    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: e.m, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk), bd: o.bd || "" }); BX.set("mine", L.slice(-300)); BX.think(); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
+    L.push({ id: BX.now() + "", s: o.s, d: E.zone(BX.now()).day, m: E.mOf(BX.now(), E.zone(BX.now())), out: T.z && T.z.k === "aft" ? T.oh.mOut : 0, t: BX.now(), e: o.px, stop: o.stop, tp1: o.tp1, tp2: o.tp2, q: z.q, risk: Math.round(z.risk), bd: o.bd || "" }); BX.set("mine", L.slice(-300)); BX.think(); BX.toast(o.s + " " + z.q + "주를 가상으로 샀어요"); return true;
   };
   BX.mine = function () {
     var L = BX.get("mine", []), ch = false; L.forEach(function (o) {
-      if (o.done) return; var now = BX.now(), A = E.bars(list(o.s, now), o.d).filter(function (b) { return b[0] > o.m; }), h = E.hours(o.d, BX.P), v = BX.live(o.s), x = { e: o.e, legs: [], why: "" }; o.last = v.l; o.lost = !A.length && now > h.out;
+      if (o.done) return; var now = BX.now(), A = (o.m < 240 ? E.dayBars(dlist(o.s, now), o.d) : []).concat(E.bars(list(o.s, now), o.d)).filter(function (b) { return b[0] > o.m; }), h = E.hours(o.d, BX.P), v = BX.live(o.s), x = { e: o.e, legs: [], why: "" }; o.last = v.l; o.lost = !A.length && now > h.out;
+      if (o.out) { h.mOut = o.out; h.out = E.at(o.d, o.out); o.lost = !A.length && now > h.out; }
       if (A.length) { E.follow(x, o, A, 0, h, BX.P); o.won = Math.round(E.pay(x, o.q, S.fx, BX.P)); o.legs = x.legs; if (!x.open) { o.done = 1; o.why = x.why; o.m2 = x.m2; ch = true; } else o.legs = x.legs.slice(0, -1); } else { o.won = v.l > 0 ? Math.round((v.l - o.e) * o.q * S.fx) : 0; o.legs = []; }
     }); if (ch) BX.set("mine", L); return L;
   };
   BX.sell = function (id) {
     var L = BX.mine(), o = L.filter(function (x) { return x.id === id && !x.done; })[0]; if (!o) return; var v = BX.live(o.s), px = v.b > 0 ? v.b : v.l * (1 - BX.P.cost.out); if (!(px > 0)) return BX.toast("지금 값을 못 받았어요");
-    o.legs = (o.legs || []).concat([[px, E.et(BX.now()).m, "me"]]); o.won = Math.round(E.pay({ e: o.e, legs: o.legs }, o.q, S.fx, BX.P)); o.done = 1; o.why = "me"; o.m2 = E.et(BX.now()).m; BX.set("mine", L); BX.think(); BX.toast(o.s + " 가상으로 팔았어요 " + BX.won(o.won)); BX.draw();
+    o.legs = (o.legs || []).concat([[px, E.mOf(BX.now(), E.zone(BX.now())), "me"]]); o.won = Math.round(E.pay({ e: o.e, legs: o.legs }, o.q, S.fx, BX.P)); o.done = 1; o.why = "me"; o.m2 = E.mOf(BX.now(), E.zone(BX.now())); BX.set("mine", L); BX.think(); BX.toast(o.s + " 가상으로 팔았어요 " + BX.won(o.won)); BX.draw();
   };
 
   /* ── 주문 문장 ── 지금 앱(sa.js)과 같은 모양 */
@@ -370,12 +388,13 @@
   function free() { busy = false; }
   /* 1초마다: 새 분이 되고 3초 뒤에 바로 1분봉을 받아 말함. 순위는 그 뒤에 받고, 새로 뜬 종목이 있으면 그것만 더 받음 */
   function minute() {
-    if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick(); if (BX.histTick) BX.histTick(); if (BX.infoTick) BX.infoTick();
+    if (BX.dayTick) BX.dayTick(); if (BX.gapTick) BX.gapTick(); if (BX.boardTick) BX.boardTick(); if (BX.histTick) BX.histTick(); if (BX.infoTick) BX.infoTick();
     if (document.hidden || demo() || !S.live || busy || !S.rankAt && BX.kis()) return; var n = Date.now(), z = E.zone(n), k = Math.floor((n - 3e3) / 6e4); if (!(z.k === "reg" || z.k === "pre" || z.k === "aft") || k === mAt) return;
     mAt = k; busy = true; S.lastPull = n;
     BX.pull().then(again).then(BX.rank).then(function (ok) { var L = ok ? want().filter(function (s) { return !S.raw[s] || !S.raw[s].day; }) : []; return L.length ? BX.bars(L, "day").then(again) : 0; }).then(free, free);
   }
   function again() { BX.think(); BX.draw(true); }
+  BX.again = again;
   function loop() {
     if (document.hidden || demo() || !S.live) return; var n = Date.now(), z = E.zone(n), act = z.k === "reg" || z.k === "pre" || z.k === "aft"; S.tick++;
     if (S.tick % 3 === 0) BX.radar().then(again);

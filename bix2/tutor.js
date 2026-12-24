@@ -87,7 +87,7 @@
   function buy(x) {
     var g = x.g, r = x.r, H = g.r && g.r.play ? g.r.play.H : r.sig ? r.sig.H : r.st.H, L = g.r.now.L, m0 = g.r.now.m, lm = m0, i, lim = g.r.now.lim;
     /* 1.01: core.js의 ready()가 실제로 막는 값과 같게 */ for (i = 0; i < r.A.length && r.A[i][0] <= m0; i++) if (r.A[i][3] === L) lm = r.A[i][0];
-    return mk(x, 85, "buy", "지금 사요", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), px(lim * 1.01) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요", [
+    return mk(x, 85, "buy", "지금 사요", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), px(lim * 1.01) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요" + (g.warn ? ". ⚠ " + g.warn : ""), [
       "오늘 " + pct(H / r.pc - 1) + "까지 올랐던 종목이에요", "고점 " + px(H) + "에서 " + pc(1 - L / H) + " 내려왔어요", "바닥 " + px(L) + "를 " + Math.max(1, m0 - lm) + "분 지켰어요", "방금 오르는 1분봉이 앞 봉의 꼭대기를 넘었어요",
       (g.p.re ? g.p.re + "번째로 들어가는 자리예요. 사면 " + px(g.p.tp2) + "에서 다 팔아요" : "사면 " + px(g.p.tp1) + "에서 절반, " + px(g.p.tp2) + "에서 나머지를 팔아요") + ". 틀리면 약 " + num(g.z.risk) + "원 잃어요"], m0);
   }
@@ -100,7 +100,7 @@
     if (just === "tp" || !end && half && v >= t.tp2) return put(92 + base, "all", "나머지도 다 팔아요", "2차 값 " + px(t.tp2) + "에 왔어요. 남은 " + rest + "주예요", NEXT(x), ["손절까지 거리의 " + mult(t, t.tp2) + "배를 벌었어요. 더 욕심내지 않아요"]);
     if (just === "tp1" || !end && !half && v >= t.tp1) return q === 1 ? put(92 + base, "all", "다 팔아요", "1차 값 " + px(t.tp1) + "에 왔어요. 1주라서 다 팔아요", NEXT(x), ["한 주는 나눌 수 없어서 1차에서 모두 팔아요"]) :
       put(90 + base, "half", "절반 팔아요", "1차 값 " + px(t.tp1) + "에 왔어요. " + q + "주 가운데 " + one + "주예요", "나머지는 " + px(t.tp2) + "에서 팔아요. " + px(t.stop) + "까지 내려오면 바로 팔아요", ["손절까지 거리의 " + mult(t, t.tp1) + "배를 벌었어요. 절반을 챙기면 나머지가 틀려도 마음이 편해요"]);
-    if (just === "time" || !end && !zone) return put(96 + base, "time", "지금 정리해요", out + "이에요. 남은 " + rest + "주를 다 팔아요", "애프터로 넘기지 않아요", ["장이 끝나면 거래가 말라서 원하는 값에 팔기 어려워요"]);
+    if (just === "time" || !end && !zone) return put(96 + base, "time", "지금 정리해요", out + "이에요. 남은 " + rest + "주를 다 팔아요", x.h.mOut < 960 ? "애프터로 넘기지 않아요" : "다음 장으로 넘기지 않아요", ["장이 끝나면 거래가 말라서 원하는 값에 팔기 어려워요"]);
     if (just === "me") return put(20, "done", "직접 팔았어요", px(z[0]) + "에 팔았어요. " + pct(z[0] / t.e - 1), "", []);
     if (end) return put(3, "done", x.r.led && zone ? "이번 자리는 끝났어요" : "오늘 밤 끝났어요", (t.won > 0 ? "+" : t.won < 0 ? "−" : "") + num(Math.abs(t.won)) + "원이에요", x.r.led && zone ? NEXT(x) : "", []);
     if (x.h.mOut - x.m <= 10) return put(60 + base, "soon", "곧 정리해요", x.h.mOut - x.m + "분 뒤 " + out + "에 남은 " + rest + "주를 다 팔아요", "지금 " + px(v) + ", " + pct(v / t.e - 1), ["장이 끝나면 거래가 말라서 원하는 값에 팔기 어려워요"]);
