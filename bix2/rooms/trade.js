@@ -35,7 +35,7 @@
   }
   /* 며칠 전 대장 한 줄 (near.js). 누르면 대장판과 똑같이 펼쳐짐 */
   X.nearRow = function (r, n, sub) {
-    var on = X.open === n.s, g = r && r.pc > 0 ? r.last / r.pc - 1 : null, w = r ? X.tell(r) : { c: "m", t: T.live ? "1분 시세를 기다려요" : E.hm(T.z.end) + "에 다시 지켜봐요" };
+    var on = X.open === n.s, g = r && r.pc > 0 ? r.last / r.pc - 1 : null, w = r ? X.tell(r) : { c: "m", t: T.live ? "시세를 못 받았어요. 사지 않아요" : E.hm(T.z.end) + "에 다시 지켜봐요" };
     return '<div class="row" data-a="row" data-s="' + X.esc(n.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(n.s) + '" aria-expanded="' + on + '"><div class="rk">·</div><div><span class="nm">' + X.esc(n.s) + X.kkIcon(n.s) + " <small>" + (r ? X.px(r.last) : "") + '</small></span><div class="sub">' + X.esc(sub) + '</div><div class="sub tell ' + w.c + '"' + (r ? " data-d" : "") + ">" + X.badge(w.v) + X.esc(w.t) + "</div>" + hist(n.s, on) + X.gapBox(n.s, on, on) + X.ownBox(n.s) + '</div><div class="gn ' + X.cls(g) + '">' + X.pct(g) + "</div></div>" + (on ? (r ? detail(r) : '<div class="det"><p class="s">아직 시세가 없어요.</p>' + X.kkHide(n.s, kakao(n.s)) + "</div>") : "") + "</div>";
   };
   function plain(it) {                                                                                                   // 대장판에는 없지만 레이더에 뜬 종목
@@ -48,14 +48,14 @@
     rows.forEach(function (r) { seen[r.s] = 1; }); var rest = S.items.filter(function (it) { return !seen[it.s]; });
     h += '<section class="card"><small>' + (T.live ? "지금 1등" : X.nite(T.d) + " 마지막 1등") + '</small><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big">' + (firm ? X.esc(B.one) : "없음") + "</span>" + (firm ? '<span class="s">' + X.left(Math.max(1, B.held) * 6e4) + "째 · 2등과 " + Math.round(B.gap * 100) + "%p 차이</span>" : "") + '</div><div style="display:flex;gap:4px;margin:12px 0 8px" aria-hidden="true">';
     for (i = 1; i < 4; i++) h += '<i style="flex:1;height:8px;border-radius:4px;background:' + (firm >= i ? "var(--gold)" : "var(--box)") + '"></i>';
-    h += "</div><b>" + FIRM[firm] + '</b><p class="sub" style="margin-top:2px">' + ["+30%를 넘긴 종목이 아직 없어요.", E.hm(E.at(T.d, E.LEAD.firm)) + "이 지나야 등수가 잘 안 바뀌어요.", "2등과 " + Math.round(E.LEAD.gap * 100) + "%p 넘게 벌어지면 굳은 1등이에요.", "등수는 이어져도 값은 자주 내려와요. 바로 사지 말고 30% 눌림을 기다려요."][firm] + "</p></section>";
+    h += "</div><b>" + FIRM[firm] + '</b><p class="sub" style="margin-top:2px">' + ["+30%를 넘긴 종목이 아직 없어요.", E.hm(E.at(T.d, E.LEAD.firm)) + "이 지나야 등수가 잘 안 바뀌어요.", "2등과 " + Math.round(E.LEAD.gap * 100) + "%p 넘게 벌어지면 굳은 1등이에요.", "등수는 이어져도 값은 자주 내려와요. 바로 사지 말고 30% 눌릴 때 봐요."][firm] + "</p></section>";
     h += "<section><h2>대장판 <small>" + (T.z.k === "day" ? "데이장 · 한투 1분봉" : X.kis() ? "한투 순위 + 레이더" : "레이더에 뜬 종목 안에서") + "</small></h2>" + (rows.length ? '<p class="sub" style="margin-bottom:10px">흰 점은 지금 값이에요. 고점에서 내려올수록 오른쪽으로 가요. <b class="g">금색(−30%)</b>을 넘으면 가장 낮았던 곳에 <b class="e">초록선</b>이 생겨요. 거기서 버티고 다시 오르면 연습 신호를 봐요.</p>' + rows.map(row).join("") : '<div class="card s">' + (T.z.k === "off" ? "쉬는 시간이에요. " + E.hm(T.z.end) + "에 데이장이 열리면 여기에 순위가 떠요." : T.z.k === "day" ? (!X.kis() ? "데이장은 한투 키가 있어야 봐요. 메인의 🔑 한투 호가에서 넣어요." : X.dayTried() ? "아직 크게 오른 종목이 없어요." : "한투 1분봉을 받는 중이에요.") : S.rhAt || X.demo.on ? "아직 크게 오른 종목이 없어요." : "1분 시세를 받는 중이에요.") + "</div>") + "</section>";
     if (rest.length) h += "<section><h2>레이더에 뜬 다른 종목</h2>" + rest.map(plain).join("") + "</section>"; return h;
   }
   function vSig() {
     var h = T.sig.map(function (g) { return '<section class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(g.s) + "</b>" + (g.r.led ? '<span class="tag">대장</span>' : "") + '<span class="tag ' + (g.why ? "w" : "g") + '" style="margin-left:auto">' + (g.why ? "사지 않아요" : g.left + "분 남음") + "</span></div>" + hist(g.s, 1) + X.gapBox(g.s, 1, 1) + '<svg class="ch" data-ch="' + X.esc(g.s) + '" role="img" aria-label="' + X.esc(g.s) + ' 차트와 타점"></svg>' + X.callist(g.r) + plan(g) + "</section>"; }).join("");
     var near = T.rows.filter(function (r) { return r.k.step >= 1 && !r.play && !r.k.block.some(function (b) { return b !== "early"; }); }).sort(function (a, b) { return b.k.step - a.k.step || b.k.dep - a.k.dep; }).slice(0, 5);
-    if (!h) h = '<section class="card"><h3>지금은 연습 신호가 없어요</h3><p class="s" style="margin-top:6px">' + (T.z.k === "aft" ? "애프터는 신호를 껐어요. " + X.esc(X.warn("aft", { re: 1 })) : "없는 날은 없는 게 맞아요. 30% 넘게 눌린 대장이 바닥을 지키고 돌아서면 바로 떠요.") + '</p></section>';
+    if (!h) h = '<section class="card"><h3>지금은 연습 신호가 없어요</h3><p class="s" style="margin-top:6px">' + (T.z.k === "aft" ? "애프터는 손해라 자동매매를 꺼 뒀어요. " + X.esc(X.warn("aft", { re: 1 })) : "없는 날은 없는 게 맞아요. 30% 넘게 눌린 대장이 바닥을 지키고 돌아서면 바로 떠요.") + '</p></section>';
     return h + "<section><h2>가까운 후보</h2>" + (near.length ? near.map(row).join("") : '<div class="card s">조건에 가까운 종목이 없어요.</div>') + "</section>";
   }
   function vHold() {

@@ -34,7 +34,7 @@
     var v = points(s), z0 = E && E.zone(Date.now()), n0 = z0 && E.mOf(Date.now(), z0), H0 = z0 && E.hours(z0.day, E.rule()), g0;
     /* 본장의 정해진 시간 밖(데이·프리·애프터)에서는 튜터와 같은 한마디 (버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로") */
     if (z0 && z0.k !== "off" && !(z0.k === "reg" && n0 >= H0.mFrom && n0 < H0.mTo) && !(v && (v.sig || v.t && v.t.open)) && window.__bxGuide && (g0 = window.__bxGuide.call(s))) return "<b>" + esc(g0.n + " · " + g0.a) + "</b>" + (g0.todo ? "<small><b>지금 할 일</b> " + esc(g0.todo) + "</small>" : "") + "<small>" + esc(g0.b) + "</small>" + (g0.nx ? "<small>" + esc(g0.nx) + "</small>" : "");
-    if (!v) return "<b>봉을 받는 중</b>"; var t = v.t, c = v.L[v.L.length - 1];
+    if (!v) return "<b>시세를 못 받았어요. 사지 않아요</b>"; var t = v.t, c = v.L[v.L.length - 1];
     if (v.sig) return "<b>사지 말고 보기 · " + fm(v.sig.p.px) + "</b><small><b>지금 할 일</b> 사지 마세요. " + fm(v.sig.p.tp1) + "에 먼저 닿는지, " + fm(v.sig.p.stop) + "가 먼저 깨지는지 지켜보기만 해요</small><small>" + (window.BXGD ? BXGD.ENG : "") + "</small><small>손절 " + fm(v.sig.p.stop) + " · 절반 " + fm(v.sig.p.tp1) + " · 나머지 " + fm(v.sig.p.tp2) + "</small><small>" + fm(v.sig.lim * 1.01) + "보다 비싸지면 넘겨요</small>";
     if (t && t.open) return "<b>규칙은 " + fm(t.e) + "에 샀어요 (가상)</b><small>손절 " + fm(t.stop) + " · 절반 " + fm(t.tp1) + " · 나머지 " + fm(t.tp2) + "</small>";
     if (t) return "<b>오늘 밤 타점은 끝났어요</b><small>" + esc(c.name) + " " + fm(c.px) + " · 규칙이 산 값 " + fm(t.e) + "</small>";

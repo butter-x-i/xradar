@@ -10,11 +10,11 @@
     if (S.live && !X.demo.on && b[0] === "bad") return { h: "봇 폰을 봐 주세요", p: "봇이 보내는 자료가 끊겼어요. 마지막 자료는 " + (S.upd ? X.ago(n - S.upd) : "없음") + "이에요.", b: ["연결 상태 보기", "link"] };
     if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 열리면 바로 연습 신호를 봐요." };
     if (c && c.k === "buy") return tell(c);
-    if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤 자동매매는 끝났어요", p: (z.k === "aft" ? "애프터는 신호를 껐어요. " : "") + "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
+    if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤 자동매매는 끝났어요", p: (z.k === "aft" ? "애프터 자동매매는 꺼 뒀어요. " : "") + "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
     if (c) return tell(c);
     if (n < h.from) { var k = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length; }).length; return { h: "연습 신호를 지켜보는 중이에요", p: z.name + (k ? " 후보 " + k + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "에 아직 조건에 맞는 종목이 없어요. 나오면 여기에 바로 떠요.") + " 가상 자동매매는 " + E.hm(h.from) + "부터예요.", b: ["대장판 보기", "trade", "all"] }; }
-    if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "연습 신호를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
-    return { h: "연습 신호를 지켜보는 중이에요", p: T.on.length ? "가상 자동매매는 이제 팔 때만 기다려요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "가상 자동매매는 내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
+    if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "맞는 자리가 없으면 사지 않아요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
+    return { h: "연습 신호를 지켜보는 중이에요", p: T.on.length ? "가상 자동매매는 이제 팔기만 해요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "가상 자동매매는 내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
   }
 
   /* 튜터의 말 → 첫 칸 */

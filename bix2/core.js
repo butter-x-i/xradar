@@ -215,24 +215,24 @@
     else if (sp !== null && sp > P.spread) why = "살 값과 팔 값이 " + (sp * 100).toFixed(1) + "% 벌어졌어요"; else if (z.q < 1) why = "한 건 한도로 1주도 못 사요"; else if (!ok.ok) why = ok.why === "open" ? "이미 " + P.open + "종목을 들고 있어요" : "오늘 밤 손실 한도에 걸려요";
     return { r: r, s: r.s, px: px, p: p, z: z, sp: sp, src: v.src, left: Math.max(0, g.m + 1 + P.late - T.m), why: why, warn: g.warn || "", sc: window.BXGD ? BXGD.ENG : "" };
   }
-  BX.WHY = { pre: "본장 전에 이미 무너졌어요", old: "고점이 2시간 넘게 지났어요", amt: "거래가 아직 적어요", still: "본장에서 크게 안 움직였어요", cheap: "값이 $0.2보다 싸요", dear: "값이 $5를 넘어요", early: "00시부터 봐요", late: "연습 신호 시간이 끝났어요" };
+  BX.WHY = { pre: "본장 전에 이미 무너졌어요", old: "고점이 2시간 넘게 지났어요", amt: "거래가 아직 적어요", still: "본장에서 크게 안 움직였어요", cheap: "값이 $0.2보다 싸요", dear: "값이 $5를 넘어요", early: "자동매매는 00시부터예요", late: "오늘 자동매매는 끝났어요" };
   /* 한 종목의 지금 상태를 한마디로: [색, 글] */
   BX.word = function (r) {
     var t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], k = r.k, hard = k.block.filter(function (b) { return b !== "early" && b !== "late"; })[0];
     if (t && t.open) return ["g", "가상으로 들고 있어요 " + BX.pct(r.last / t.e - 1)]; if (g && !g.why) return ["g", "연습 신호가 떴어요"]; if (t) return [t.won >= 0 ? "u" : "d", (t.re ? t.re + "번째 매매 끝 " : "첫 매매 끝 ") + BX.won(t.won) + (r.led && T.live && T.m < T.h.mOut - 20 ? ". 다음 자리를 봐요" : "")];
     if (g) return g.why ? ["w", g.why] : ["g", "연습 신호가 떴어요"]; if (k.step < 1) return ["m", "아직 +30%를 못 찍었어요"]; if (hard) return ["m", BX.WHY[hard]];
     if (k.step === 1) return ["s", "고점에서 " + Math.round(k.dep * 100) + "%까지만 내렸어요"]; if (k.block[0] === "late") return ["m", BX.WHY.late]; if (k.step === 2) return ["s", "아직 바닥을 찾는 중이에요"];
-    return ["s", k.far ? "바닥에서 이미 멀어졌어요" : k.block[0] === "early" ? "바닥은 지켰어요. " + BX.mt(T.h.mFrom) + "부터 봐요" : "바닥을 지키는 중. 돌아서길 기다려요"];
+    return ["s", k.far ? "바닥에서 이미 멀어졌어요" : k.block[0] === "early" ? "바닥은 지켰어요. " + BX.mt(T.h.mFrom) + "부터 봐요" : "바닥을 지키는 중. 돌아서는지 봐요"];
   };
 
   /* 목록 줄의 한마디 (사요·기다려요·관망해요). 차트 튜터와 같은 함수라 줄과 차트가 다른 말을 안 함. 가상으로 들고 있을 때와 쉬는 때는 전처럼 */
   var VC = { buy: "g", wait: "w", watch: "m" };
   BX.tell = function (r) {
-    var G = window.BXGD, w = BX.word(r), z = T.z, t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], c; if (!G || t && t.open || !z || !E.span(z) || !r.A || r.A.length < (z.k === "day" ? 6 : 21) || !(r.pc > 0)) return { t: w[1], c: w[0] };
+    var G = window.BXGD, w = BX.word(r), z = T.z, t = T.book.filter(function (x) { return x.s === r.s && !x.skip; }).pop(), g = T.sig.filter(function (x) { return x.s === r.s; })[0], c; if (!G || t && t.open || !z || !E.span(z) || !r.A || !r.A.length || !(r.pc > 0)) return { t: w[1], c: w[0] };
     if (BX.open === r.s && window.__bxGuide && !demo()) c = window.__bxGuide.call(r.s);
     if (!c && g && !g.why) return { v: "buy", t: BX.px(g.lim || g.px) + "에서 연습 중이에요", c: "g" }; if (!c && window.BXMZ) c = BXMZ.say({ A: r.A, pc: r.pc, k: z.k, now: T.m, c: E.close(z.day), t: function (m) { return E.hm(E.at(z.day, m)); } }); if (!c) { c = G.rounds(r.A, r.pc, E.span(z)[0], E.span(z)[1]); c.k = z.k; c.now = T.m; c.to = E.close(z.day) - 30; c.reg = E.hm(E.at(z.day, 570)); c = G.verdict(c, function (m) { return E.hm(E.at(z.day, m)); }, null); } return { v: c.v, t: c.a, c: VC[c.v] };
   };
-  BX.badge = function (v) { return v ? '<span class="bxv ' + v + '">' + { buy: "사지 말고 보기", wait: "기다려요", watch: "관망해요" }[v] + "</span> " : ""; };
+  BX.badge = function (v) { return v ? '<span class="bxv ' + v + '">' + { buy: "사지 말고 보기", wait: "볼 값 있음", watch: "관망해요" }[v] + "</span> " : ""; };
   BX.said = function (s) { var n = $('#main .row[data-s="' + s + '"] .tell[data-d]'), r = T.by[s], w = n && r && BX.tell(r); if (!w) return; n.className = "sub tell " + w.c; w = BX.badge(w.v) + BX.esc(w.t); if (n.innerHTML !== w) n.innerHTML = w; };
 
   /* ── 밤이 끝나면 장부를 굳혀 저장 ── 한 번 굳힌 밤은 더 많은 종목이 잡혔을 때만 다시 */

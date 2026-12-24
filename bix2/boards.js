@@ -95,13 +95,13 @@
   function say(id, r, p) {
     var f = X.px, b = B[id], L1 = r.L1, W;
     if (r.sig) return { c: "g", a: p.why && p.a > p.lim * 1.001 ? f(p.lim) + "까지 내려오는지 봐요" : f(p.lim) + "에서 연습 중이에요", b: f(p.lim) + "에 " + p.z.q + "주 · 손절 " + f(p.stop), nx: r.sig.left > 0 ? r.sig.left + "분 안에 " + f(p.lim) + "까지 안 내려오면 그만둬요. 쫓아가지 않아요" : "이번 1분이 마지막이에요. 안 내려오면 그만둬요" };
-    if (!T.live) return { c: "m", a: "지금은 보기만 해요", b: "장이 쉬는 시간이에요", nx: E.hm(T.z.end) + "에 데이장이 열리면 바로 봐요" };
+    if (!T.live) return { c: "m", a: f(r.last * .7) + "까지 빠지면 봐요", b: "마지막 값 " + f(r.last) + "에서 30% 빠진 값이에요", nx: E.hm(T.z.end) + " 데이장부터 바로 볼 수 있어요" };
     W = !ext() ? "" : T.z.k === "day" ? "데이장은 아직 시험 못 했어요. " : (T.z.k === "pre" ? "프리장은" : "애프터는") + " 시험 성적이 본장보다 나빴어요. ";
     if (id === "tm") return [{ c: "m", a: "아직 급락이 없어요", b: "30분 안에 20% 넘게 떨어지면 1단계예요", nx: "" },
       { c: "s", a: "떨어지는 중이에요. 사지 않아요", b: "고점 " + f(r.H) + "에서 " + pct(1 - L1 / r.H) + " 내려왔어요. 지금까지 바닥은 " + f(L1) + "예요", nx: f(L1 * 1.05) + "까지 튀면 첫 반등이에요. 그때도 따라 사지 않아요" },
-      { c: "s", a: "첫 반등이에요. 따라 사지 않아요", b: "첫 바닥 " + f(L1) + "에서 " + f(r.B) + "까지 튀었어요", nx: f(L1 * 1.03) + " 아래로 다시 내려오는지 기다려요" },
+      { c: "s", a: "첫 반등이에요. 따라 사지 않아요", b: "첫 바닥 " + f(L1) + "에서 " + f(r.B) + "까지 튀었어요", nx: f(L1 * 1.03) + " 아래로 다시 내려오면 봐요" },
       { c: "w", a: "준비해요. 두 번째 바닥을 보는 중이에요", b: "첫 바닥 " + f(L1) + " · 두 번째 바닥 " + f(r.L), nx: W + "오르는 1분봉이 앞 봉의 꼭대기를 넘으면 " + f(r.L * b.buy) + "에 걸어요. " + f(L1 * .97) + "가 깨지면 처음부터 다시 봐요" },
-      { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리에서 다시 봐요" }][r.step];
     if (r.why === "wk") return { c: "m", a: "1주 최저가를 몰라요", b: "지난 5거래일 값을 아직 못 받았어요", nx: "" };
     if (r.why === "deep") return { c: "m", a: "이 판에서는 빼요", b: "25일 평균 " + f(ma(r.s)) + "보다 60% 넘게 빠진 종목이에요", nx: "" };
     if (r.why === "up") return { c: "m", a: "이 판에서는 빼요", b: "오늘 10% 넘게 올랐던 종목이에요", nx: "" };
@@ -109,17 +109,17 @@
     if (id === "bd") return [{ c: "m", a: "아직 멀어요", b: "1주 최저 " + f(r.wk) + "보다 " + pct(off) + (off < 0 ? " 아래예요" : " 위예요"), nx: f(r.wk * 1.04) + " 아래로 와야 봐요" },
       { c: "s", a: "바닥 근처예요. 아직 시끄러워요", b: "1주 최저 " + f(r.wk) + " · 지금 " + f(r.last), nx: "최근 30분 거래가 앞 2시간의 절반 밑으로 줄어야 해요" },
       { c: "s", a: "조용해졌어요. 지키는지 봐요", b: "오늘 바닥 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "10분 동안 새 저점이 없어야 해요" },
-      { c: "w", a: "준비해요. 바닥을 지키고 있어요", b: "오늘 바닥 " + f(r.L), nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "w", a: "준비해요. 바닥을 지키고 있어요", b: "오늘 바닥 " + f(r.L), nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리에서 다시 봐요" }][r.step];
     return [{ c: "m", a: "아직 1주 최저를 안 찍었어요", b: "1주 최저 " + f(r.wk) + " · 지금 " + f(r.last), nx: f(r.wk) + "를 찍으면 1단계예요" },
       { c: "s", a: "바닥에서 멀어졌어요. 쫓지 않아요", b: "최저 " + f(r.L) + "에서 " + pct(r.last / r.L - 1) + " 올라왔어요", nx: f(r.L * 1.04) + " 아래로 다시 와야 봐요" },
-      { c: "s", a: "새 저점이 더 나올 수 있어요. 기다려요", b: "최저 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "30분 동안 새 저점이 없어야 해요. 더 내려가면 다시 세요" },
-      { c: "w", a: "준비해요. 최저가를 지키고 있어요", b: "최저 " + f(r.L) + "를 " + hold + "분 지켰어요", nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리를 기다려요" }][r.step];
+      { c: "s", a: "새 저점이 더 나올 수 있어요. 사지 않아요", b: "최저 " + f(r.L) + "가 나온 지 " + hold + "분 됐어요", nx: "30분 동안 새 저점이 없어야 해요. 더 내려가면 다시 세요" },
+      { c: "w", a: "준비해요. 최저가를 지키고 있어요", b: "최저 " + f(r.L) + "를 " + hold + "분 지켰어요", nx: W + "오르는 5분봉이 앞 봉의 꼭대기를 넘으면 " + f(base) + "에 걸어요" }, { c: "s", a: "돌아섰지만 지금은 빼요", b: "걸어 둘 시간이 지났어요", nx: "다음 자리에서 다시 봐요" }][r.step];
   }
   /* 이 판의 한마디: 사요 · 기다려요 · 관망해요 */
   function mark(r, p, t) { return r.sig ? (p && !p.why || p && p.a > p.lim * 1.001 && p.a > p.stop ? "buy" : "watch") : t.c === "m" || !r.step || r.step > 3 ? "watch" : "wait"; }
   X.boardCall = function (id, s) {
     var r = X.boardRun(id, s), p, t, v, f = X.px; if (!r || !r.A) return null; p = plan(id, r); t = say(id, r, p); if (!t) return null; v = mark(r, p, t);
-    return { v: v, n: { buy: "사지 말고 보기", wait: "기다려요", watch: "관망해요" }[v], a: v === "watch" && r.sig ? "이번엔 빼요" : X.esc(t.a), b: X.esc(v === "watch" && r.sig ? p.why : t.b), nx: X.esc((t.nx || "") + (v === "buy" ? " · " + B[id].test : "")), box: p && v !== "watch" ? [["연습 값", f(p.lim), r.sig ? r.sig.left + "분 안에" : "돌아서면"], ["손절", f(p.stop), X.pct(-p.w, 1)], ["절반 팔기", f(p.t1), X.pct(p.w * B[id].r[0], 1)]] : null };
+    return { v: v, n: { buy: "사지 말고 보기", wait: "볼 값 있음", watch: "관망해요" }[v], a: v === "watch" && r.sig ? "이번엔 빼요" : X.esc(t.a), b: X.esc(v === "watch" && r.sig ? p.why : t.b), nx: X.esc((t.nx || "") + (v === "buy" ? " · " + B[id].test : "")), box: p && v !== "watch" ? [["연습 값", f(p.lim), r.sig ? r.sig.left + "분 안에" : "돌아서면"], ["손절", f(p.stop), X.pct(-p.w, 1)], ["절반 팔기", f(p.t1), X.pct(p.w * B[id].r[0], 1)]] : null };
   };
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
@@ -170,7 +170,7 @@
       var g = T.sig.filter(function (x) { return !x.why; })[0], L = (T.say || []).filter(function (x) { return !x.own && x.u >= 5; }); c = g ? (T.say || []).filter(function (x) { return x.s === g.s && !x.own; })[0] || L[0] : L[0];
       if (c) t = { s: c.s, a: c.a, b: c.b, nx: c.nx, relay: c.relay, c: c.u >= 50 ? "g" : "s" }; if (g) { p = g.p; kv = line("연습 값", X.px(g.px)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.tp1), "u") + line("나머지 팔기", X.px(p.tp2), "u"); }
     } else { r = rows(id)[0]; if (r) { p = plan(id, r); c = say(id, r, p); t = { s: r.s, a: c.a, b: c.b, nx: c.nx, c: c.c }; if (p && (r.step > 2 || r.sig)) kv = line("연습 값", X.px(p.lim)) + line("손절", X.px(p.stop), "d") + line("절반 팔기", X.px(p.t1), "u") + line("나머지 팔기", X.px(p.t2), "u"); } }
-    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "지금은 기다려요" : "쉬는 시간이에요. " + E.hm(T.z.end) + "에 다시 봐요") + "</b></div>");
+    h = '<section class="card tut" data-tut="' + id + '"><small>' + nm + " 튜터</small>" + (t ? '<div class="now"><b class="' + t.c + '">' + X.esc(t.s + ", " + t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="sub">다음 · ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>" + (kv ? '<dl class="kv q">' + kv + "</dl>" : "") : '<div class="now"><b class="m">' + (T.live ? "맞는 자리가 없어요. 사지 않아요" : "쉬는 시간이에요. " + E.hm(T.z.end) + "에 다시 봐요") + "</b></div>");
     w = '<dl class="way"><dt class="g">매수</dt><dd>' + w[0] + '</dd><dt class="d">손절</dt><dd>' + w[1] + '</dd><dt class="u">매도</dt><dd>' + w[2] + "</dd><dt>시험</dt><dd class=\"" + (w[4] ? "e" : "w") + '">' + w[3] + "</dd></dl>"; return h + (kv ? '<details id="way-' + id + '"><summary>이 판의 사고파는 법</summary>' + w + "</details>" : w) + "</section>";
   };
   /* 차트에 그릴 것: 봉은 같고 선만 이 판의 값 */

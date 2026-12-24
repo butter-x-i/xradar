@@ -35,7 +35,7 @@
     return { k: H >= pc * (1 + K.spike) && now <= 185 ? (V >= K.val ? "hold" : "thin") : "no", H: H, Hm: Hm, V: V };
   }
   /* 성적: 비용 3% 뺌. 걸어 둔 값에 닿으면 산 것으로 셈 (1% 더 내려와야 산 것으로 치면 더 나쁨) */
-  var REC = { day: "시험 101번 중 16% 이김, 평균 −3.1%", pre: "시험 262번 중 23% 이김, 평균 −2.7%", reg: "시험 890번 중 27% 이김, 평균 −1.9%", fade: "시험 12번 중 7번 이김, 평균 +7.0%. 10번은 규칙을 만든 날이라 아직 못 믿어요" }, N = { buy: "사지 말고 보기", wait: "기다려요", watch: "관망해요" }, LATE = 3;
+  var REC = { day: "시험 101번 중 16% 이김, 평균 −3.1%", pre: "시험 262번 중 23% 이김, 평균 −2.7%", reg: "시험 890번 중 27% 이김, 평균 −1.9%", aft: "시험 280번 중 22% 이김, 평균 −2.5%", fade: "시험 12번 중 7번 이김, 평균 +7.0%. 10번은 규칙을 만든 날이라 아직 못 믿어요" }, N = { buy: "사지 말고 보기", wait: "볼 값 있음", watch: "관망해요" }, LATE = 3;
   function fm(p) { return !(p > 0) ? "-" : p >= 1 ? "$" + p.toFixed(2) : "$" + p.toFixed(4); }
   function pc_(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%"; }
   /* 마쯔가 경험: butter-team 자료/마쯔가 체결 256줄(12/10~12/21)과 본인 글 */
@@ -47,21 +47,21 @@
     knife: "허브를 세 번 나눠 받다가 −27%쯤 물렸어요. 한 번만 받아요",
     pre: "프리장은 어려워했어요. CDT를 6분 만에 −18%에 잘랐어요",
     reg: "매도벽이 두꺼우면 조금만 먹고 바로 물러났어요",
-    aft: ""
+    aft: "확실한 종목이 아니면 애프터는 안 했어요"
   };
   function vol(b) { return (b.length > 7 ? b[7] : b[5]) || 0; }   // 데이장 봉은 engine.js가 거래량을 여덟째 칸에 줌
   function say(x) {
     var c = say0(x), d = x.k === "day", b = x.A[x.A.length - 1], v = 0, i, l;
     for (i = x.A.length - 1; d && i >= 0 && x.A[i][0] >= x.now - 30; i--) v += vol(x.A[i]) * x.A[i][4];
-    l = c.life || (x.k === "aft" ? "" : d && v < 1000 && x.A.some(vol) ? "quiet" : c.high ? "high" : c.v === "wait" ? "knife" : x.k);
+    l = c.life || (d && v < 1000 && x.A.some(vol) ? "quiet" : c.high ? "high" : c.v === "wait" ? "knife" : x.k);
     if (l && LIFE[l]) c.past = "마쯔가 경험: " + LIFE[l] + (c.past ? ". " + c.past : ""); return c;
   }
   /* x = {A 끝난 1분봉, pc 전날 종가, k 장(day·pre·reg·aft), now 지금 분, c 본장 끝 분, t 분을 시각 글자로} */
   function say0(x) {
     var t = x.t, d = x.k === "day", BAD = "증자·워런트·상폐 소식으로 빠진 종목이면 넘겨요", rec = REC[x.k], r, p, past, j, q;
     function o(k, a, b, nx, box) { return { v: k, n: N[k], a: a, b: b, nx: nx || "", box: box || null, past: past || "" }; }
-    if (x.k === "aft") return o("watch", "애프터는 신호를 껐어요", "마쯔가도 확실한 종목이 아니면 애프터는 안 해요", "데이장부터 다시 봐요");
-    r = second(x.A, x.pc, d ? { from: -240, to: 210, out: 230 } : { from: 240, to: x.c - 30, out: x.c - 10 });
+    var aft = x.k === "aft", ae = x.c === 960 ? 1200 : 1020;   // 애프터도 같은 규칙으로 말함 (버터 12/24 "모든 장에서 대응할 수 있도록")
+    r = second(x.A, x.pc, d ? { from: -240, to: 210, out: 230 } : aft ? { from: x.c, to: ae - 30, out: ae - 10 } : { from: 240, to: x.c - 30, out: x.c - 10 });
     past = r.T.length ? "오늘 두 번째 바닥: " + r.T.slice(-3).map(function (q) { return t(q.m) + " " + fm(q.e) + (q.why === "tp" ? " 반등 " + pc_(q.x / q.e - 1) : q.why === "sl" ? " 바닥 깨짐" : q.why ? " 시간 정리" : " 진행 중"); }).join(", ") : "";
     p = r.open;
     if (d) { j = fade(x.A.map(function (b) { return [b[0] + 240, b[1], b[8] || b[2], b[3], b[4], vol(b)]; }), x.pc, x.now + 240); var n = x.now + 240;
@@ -73,9 +73,10 @@
     var top = r.H > x.pc ? "고점 " : "전날 종가 ";
     if (r.dep < K.drop) { q = o("watch", r.H >= x.pc * 1.3 ? "이미 떴어요. 늦었으니 안 쫓아요" : "아직 덜 빠졌어요", top + fm(r.H) + "에서 " + Math.max(0, Math.round(r.dep * 100)) + "%만 빠졌어요", fm(r.H * (1 - K.drop)) + "까지 던지는 물량이 나오면 그때부터 바닥을 봐요", [["지금", fm(r.last), ""], ["다시 볼 값", fm(r.H * (1 - K.drop)), "아래"], [top.trim(), fm(r.H), pc_(r.last / r.H - 1)]]); q.high = r.H >= x.pc * 1.3; return q; }
     if (!r.armed) return o("wait", "첫 바닥은 보내요", "바닥 " + fm(r.L) + ". " + fm(r.L * (1 + K.reb)) + "까지 한 번 튀는지 봐요", "튄 뒤 같은 바닥으로 다시 내려올 때가 자리예요", [["첫 바닥", fm(r.L), t(r.Lm)], ["첫 반등", fm(r.L * (1 + K.reb)), "넘어야 해요"], ["지금", fm(r.last), pc_(r.last / r.L - 1)]]);
-    if (d ? x.now >= 210 : x.now >= x.c - 30) return o("watch", "오늘은 새로 안 사요", "장이 끝나 가요. 들고 있는 것만 정리해요", "다음 장에서 바닥을 다시 봐요");
-    return o("wait", fm(r.lim) + "에 올 때까지 기다려요", "첫 바닥 " + fm(r.L) + ", 첫 반등 " + fm(r.B) + ". 다시 내려와 안 깨지면 두 번째 바닥이에요", rec + ". " + BAD, [["연습 값", fm(r.lim), pc_(r.lim / r.last - 1)], ["손절", fm(r.stop), "바닥이 깨지면"], ["팔 값", fm(r.tp), "첫 반등 고가 앞"]]);
+    return o("wait", fm(r.lim) + "에 오면 봐요", "첫 바닥 " + fm(r.L) + ", 첫 반등 " + fm(r.B) + ". 다시 내려와 안 깨지면 두 번째 바닥이에요", rec + ". " + BAD, [["연습 값", fm(r.lim), pc_(r.lim / r.last - 1)], ["손절", fm(r.stop), "바닥이 깨지면"], ["팔 값", fm(r.tp), "첫 반등 고가 앞"]]);
   }
+  /* 오늘 거래가 없거나 장이 쉬는 날에도 볼 값을 말함. p = 마지막 값, w = 다음 장 글자 */
+  function next(p, w) { return { v: "watch", n: N.watch, a: fm(p * (1 - K.drop)) + "까지 빠지면 봐요", b: "마지막 값 " + fm(p) + "에서 30% 빠진 값이에요", nx: w || "", box: [["마지막 값", fm(p), ""], ["다시 볼 값", fm(p * (1 - K.drop)), "아래"], ["그 뒤 반등", fm(p * (1 - K.drop) * (1 + K.reb)), "넘고 되돌아올 때"]], past: "" }; }
   /* 들고 있을 때. o = {g 지금 수익, hi 가장 높았던 수익, pre 프리장인지, ds 데이장인지, day 산 지 며칠(24시간=1)} → 할 말이 있을 때만 */
   function own(o) {
     if (o.g >= .3) return { k: "half", a: "여기서 거의 다 팔아요", b: "30% 올랐어요. 남길 것은 20%까지만이에요", t: "지금 5분의 4를 팔아요. 5분의 1만 남겨요" };
@@ -88,5 +89,5 @@
     if (o.day >= 1 && o.g < .1) return { k: "near", a: "하루가 지났어요. 정리해요", b: "하루 지나도 안 오르면 빈손으로 돌아가요", t: "지금 전부 팔아서 정리해요" };
     return null;
   }
-  return { K: K, REC: REC, second: second, fade: fade, LIFE: LIFE, say: say, own: own };
+  return { K: K, REC: REC, second: second, fade: fade, LIFE: LIFE, next: next, say: say, own: own };
 });

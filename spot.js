@@ -81,7 +81,7 @@
       if (!t.why) return half ? [70, "h", "샀다면 나머지는 끝까지", "절반은 " + px(t.tp1) + "에 팔았어요. 최고 " + px(t.hi) + "에서 20% 내려온 " + px(Math.max(t.tr, t.stop)) + "에 오면 다 팔아요"] : [60, "h", "샀다면 들고 있어요", px(t.tp1) + "에 절반 팔기 · " + px(t.stop) + "에 손절"];
       return [10, "e", t.why === "sl" ? "손절했어요" : t.why === "tr" ? "나머지까지 팔았어요" : "시간이 돼서 정리했어요", "신호 값 대비 " + pct(SP.ret(t, P.cost)) + " · 이 장에서는 다시 안 봐요"];
     }
-    if (k.step < 2) return [5, "w", "눌림 기다려요", px(S.H * .7) + "까지 내려와야 봐요 (고점 −30%)"];
+    if (k.step < 2) return [5, "w", "아직 비싸요", px(S.H * .7) + "까지 내려와야 봐요 (고점 −30%)"];
     if (k.block.indexOf("old") >= 0 && N.k !== "aft") return [2, "w", "지나갔어요", "고점이 2시간 넘게 지났어요"]; if (r.last > P.pmax) return [2, "w", "값이 비싸요", "$5 아래만 봐요"]; if (r.last < P.pmin) return [2, "w", "값이 너무 싸요", "$0.2 위만 봐요"];
     if (N.k === "reg" && k.block.indexOf("pre") >= 0) return [2, "w", "본장 전에 무너졌어요", "시험에서 뺀 모양이에요"]; if (N.k === "reg" && (k.block.indexOf("amt") >= 0 || k.block.indexOf("still") >= 0)) return [3, "w", "아직 약해요", "본장 거래나 움직임이 모자라요"];
     if (k.step === 2) return [20, "w", "바닥 찾는 중", "아직 사지 않아요. 지금까지 바닥 " + px(S.L)]; if (k.far) return [15, "w", "쫓지 않아요", px(S.L * (1 + P.near)) + " 아래로 다시 와야 봐요"];
@@ -95,7 +95,7 @@
   }
   function html() {
     var N = D.state().N, L = R.map(function (r) { return [word(r), r]; }).sort(function (a, b) { return b[0][0] - a[0][0]; }), a = L.filter(function (x) { return x[0][0] >= 10; }).slice(0, 4), h = '<div class="sp-h"><b>🎯 대장 연습 신호</b><small>' + (N && N.k ? ZN[N.k] + " · 대장 " + R.length + "종목" : "쉬는 날") + '</small><button type="button" data-spw>왜 30%?</button></div>', off = N && N.k && !SP.live(N.m, E.close(N.d));
-    if (off) return h + L.filter(function (x) { return x[0][1] === "h"; }).slice(0, 4).map(function (x) { return row(x[1], x[0]); }).join("") + '<div class="sp-e"><b>신호를 껐어요.</b> ' + OFF[N.k] + "</div>";
+    if (off) { a = L.filter(function (x) { return x[0][1] !== "b" && x[0][1] !== "e" && x[0][0] >= 5; }).slice(0, 4); return h + a.map(function (x) { var w = x[0].slice(); w[3] = w[3].replace("위에서 끝나면 신호가 떠요", "위에서 끝나면 돌아선 거예요"); return row(x[1], w); }).join("") + '<div class="sp-e"><b>지금 할 일</b> 사지 말고 볼 값만 봐요. ' + OFF[N.k] + "</div>"; }   // 신호는 끈 그대로, 볼 값은 모든 장에서 보임
     if (a.length) return h + a.map(function (x) { return row(x[1], x[0]); }).join(""); var n = L.filter(function (x) { return x[0][0] === 5; })[0];
     return h + '<div class="sp-e">' + (n ? "<b>" + esc(n[1].s) + "</b> " + n[0][3] : "없음. 지금은 볼 대장이 없어요") + "</div>";
   }
