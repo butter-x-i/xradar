@@ -53,7 +53,7 @@
     if (x.own && fresh(x, x.own, 1)) return held(x, x.own, 1);
     if (x.g && !x.g.why) return buy(x);
     if (x.t && !x.t.skip) return held(x, x.t, 0);
-    if (x.g) return mk(x, SHOW, "no", "이번엔 빼요", x.g.why, "없는 자리는 만들지 않아요. 다음 자리를 기다려요", ["모의 신호의 모양은 나왔지만 이 까닭 때문에 넘겨요"], x.g.r ? x.g.r.now.m : 0);
+    if (x.g) return mk(x, SHOW, "no", "이번엔 빼요", x.g.why, "없는 자리는 만들지 않아요. 다음 자리를 기다려요", ["연습 신호의 모양은 나왔지만 이 까닭 때문에 넘겨요"], x.g.r ? x.g.r.now.m : 0);
     if (x.off) return mk(x, 1, "out", "신호를 껐어요", x.off);                                              // 애프터 (버터 12/24 1단계)
     return stage(x);
   }
@@ -88,7 +88,7 @@
   function buy(x) {
     var g = x.g, r = x.r, H = g.r && g.r.play ? g.r.play.H : r.sig ? r.sig.H : r.st.H, L = g.r.now.L, m0 = g.r.now.m, lm = m0, i, lim = g.r.now.lim;
     /* 1.01: core.js의 ready()가 실제로 막는 값과 같게 */ for (i = 0; i < r.A.length && r.A[i][0] <= m0; i++) if (r.A[i][3] === L) lm = r.A[i][0];
-    return mk(x, 85, "buy", "모의 신호", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), px(lim * 1.01) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요" + (g.warn || g.sc ? ". " + (g.warn || g.sc) : ""), [
+    return mk(x, 85, "buy", "사지 말고 보기", px(g.px) + "에 " + g.z.q + "주 · 손절 " + px(g.p.stop), "진짜 돈으로는 사지 말고 지켜보기만 해요. " + px(lim * 1.01) + "보다 비싸지면 넘겨요. " + g.left + "분 남았어요" + (g.warn || g.sc ? ". " + (g.warn || g.sc) : ""), [
       "오늘 " + pct(H / r.pc - 1) + "까지 올랐던 종목이에요", "고점 " + px(H) + "에서 " + pc(1 - L / H) + " 내려왔어요", "바닥 " + px(L) + "를 " + Math.max(1, m0 - lm) + "분 지켰어요", "방금 오르는 1분봉이 앞 봉의 꼭대기를 넘었어요",
       (g.p.re ? g.p.re + "번째로 들어가는 자리예요. 사면 " + px(g.p.tp2) + "에서 다 팔아요" : "사면 " + px(g.p.tp1) + "에서 절반, " + px(g.p.tp2) + "에서 나머지를 팔아요") + ". 틀리면 약 " + num(g.z.risk) + "원 잃어요"], m0);
   }
@@ -119,7 +119,7 @@
     if (k.step === 1) return mk(x, 5, "wait", "아직 기다려요", "고점 " + px(st.H) + "에서 " + pc(Math.max(0, dep)) + " 내려왔어요", px(st.H * (1 - P.drop)) + "까지 내려와야 봐요", ["크게 오른 뒤 " + pc(P.drop) + " 넘게 눌린 것만 봐요. 얕게 눌린 데서 사면 손해가 많았어요"]);
     if (k.step === 2) return mk(x, early ? 8 : 28, "watch", "지켜봐요", "고점 " + px(st.H) + "에서 " + pc(dep) + " 내려왔어요. 바닥은 아직 몰라요", (wait ? from : "") + "새 바닥이 안 나오면 준비하라고 말할게요", [pc(P.drop) + " 빠졌다고 바로 사면 더 빠지는 일이 많았어요", "먼저 바닥을 지키는지 봐요"], st.Hm);
     if (k.far) return mk(x, early ? 8 : 27, "far", "쫓지 않아요", "바닥 " + px(st.L) + "에서 " + pc(b[4] / st.L - 1) + " 올라왔어요", px(top) + " 아래로 다시 와야 봐요", ["바닥에서 멀어지면 손절 값도 멀어져서 틀렸을 때 많이 잃어요"], st.Hm);
-    return mk(x, early ? 9 : 55, "ready", "준비해요", "바닥 " + px(st.L) + "를 지키고 있어요. 아직 사지 않아요", (wait ? from : "") + (b[2] < top ? "1분봉이 " + px(b[2]) + " 위에서 끝나면 모의 신호를 띄울게요" : px(top) + " 아래에서 돌아서면 모의 신호를 띄울게요"), ["바닥을 지켜도 돌아서기 전에는 몰라요", "오르는 1분봉이 앞 봉의 꼭대기를 넘는 순간을 기다려요"], st.Hm);
+    return mk(x, early ? 9 : 55, "ready", "준비해요", "바닥 " + px(st.L) + "를 지키고 있어요. 아직 사지 않아요", (wait ? from : "") + (b[2] < top ? "1분봉이 " + px(b[2]) + " 위에서 끝나면 연습 신호를 띄울게요" : px(top) + " 아래에서 돌아서면 연습 신호를 띄울게요"), ["바닥을 지켜도 돌아서기 전에는 몰라요", "오르는 1분봉이 앞 봉의 꼭대기를 넘는 순간을 기다려요"], st.Hm);
   }
   /* 급한 것부터 */
   function top(L) { return L.slice().sort(function (a, b) { return b.u - a.u || b.id - a.id || (a.s < b.s ? -1 : 1); }); }

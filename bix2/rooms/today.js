@@ -8,13 +8,13 @@
     var n = X.now(), z = T.z, h = T.next, b = X.bot(), c = T.top[0], hot = c && c.own && c.u >= 80;
     if (hot) return tell(c);                                                                                             // 내 것을 팔 때는 무엇보다 먼저. 사는 말은 봇이 살아 있을 때만
     if (S.live && !X.demo.on && b[0] === "bad") return { h: "봇 폰을 봐 주세요", p: "봇이 보내는 자료가 끊겼어요. 마지막 자료는 " + (S.upd ? X.ago(n - S.upd) : "없음") + "이에요.", b: ["연결 상태 보기", "link"] };
-    if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 열리면 바로 모의 신호를 봐요." };
+    if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 열리면 바로 연습 신호를 봐요." };
     if (c && c.k === "buy") return tell(c);
     if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤 자동매매는 끝났어요", p: (z.k === "aft" ? "애프터는 신호를 껐어요. " : "") + "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
     if (c) return tell(c);
-    if (n < h.from) { var k = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length; }).length; return { h: "모의 신호를 지켜보는 중이에요", p: z.name + (k ? " 후보 " + k + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "에 아직 조건에 맞는 종목이 없어요. 나오면 여기에 바로 떠요.") + " 가상 자동매매는 " + E.hm(h.from) + "부터예요.", b: ["대장판 보기", "trade", "all"] }; }
-    if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "모의 신호를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
-    return { h: "모의 신호를 지켜보는 중이에요", p: T.on.length ? "가상 자동매매는 이제 팔 때만 기다려요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "가상 자동매매는 내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
+    if (n < h.from) { var k = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length; }).length; return { h: "연습 신호를 지켜보는 중이에요", p: z.name + (k ? " 후보 " + k + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "에 아직 조건에 맞는 종목이 없어요. 나오면 여기에 바로 떠요.") + " 가상 자동매매는 " + E.hm(h.from) + "부터예요.", b: ["대장판 보기", "trade", "all"] }; }
+    if (n < T.h.to) { var c = T.rows.filter(function (r) { return r.k.step >= 2 && !r.k.block.length && !r.play; }).length; return { h: "연습 신호를 기다리는 중이에요", p: c ? "후보 " + c + "종목이 바닥을 찾고 있어요. 돌아서면 여기에 바로 떠요." : "아직 조건에 맞는 종목이 없어요. 없는 날은 안 사는 게 맞아요.", b: ["대장판 보기", "trade", "all"] }; }
+    return { h: "연습 신호를 지켜보는 중이에요", p: T.on.length ? "가상 자동매매는 이제 팔 때만 기다려요. 남은 종목은 " + E.hm(T.h.out) + "에 모두 정리해요." : "가상 자동매매는 내일 " + E.hm(E.hours(E.nextOpen(z.day), X.P).from) + "에 다시 시작해요." };
   }
 
   /* 튜터의 말 → 첫 칸 */
@@ -32,7 +32,7 @@
     var out = '<div class="day" role="img" aria-label="하루 시간표. 가상 자동매매가 사는 시간은 ' + E.hm(h.from) + "부터 " + E.hm(h.to) + '까지"><div class="bar">' + P.map(function (p, i) { return '<i class="' + (z.k === p[3] ? "on" : "") + (i === 3 ? " last" : "") + '" style="width:' + x(a + p[2] - p[1]) + '">' + p[0] + "</i>"; }).join("");
     out += '<b class="buy" style="left:' + x(h.from) + ";width:" + x(a + h.to - h.from) + '"></b>' + (n >= a && n < e ? '<b class="now" style="left:' + x(n) + '"></b>' : "") + "</div>";
     out += '<div class="tm">' + [a, P[1][1], P[2][1], P[3][1], e].map(function (t) { return '<span style="left:' + x(t) + '">' + E.hm(t).replace(":00", "시").replace(/^0/, "") + "</span>"; }).join("") + "</div>";
-    return out + '<p class="s" style="margin-top:8px">모의 신호는 데이·프리·본장에서 봐요. <b class="g">금색</b>은 가상 자동매매가 사는 시간이에요 · ' + E.hm(h.from) + "~" + E.hm(h.to) + (z.half ? ' · <b class="w">이날은 ' + E.hm(E.at(d, c)) + "에 일찍 닫아요</b>" : "") + "</p></div>";
+    return out + '<p class="s" style="margin-top:8px">연습 신호는 데이·프리·본장에서 봐요. <b class="g">금색</b>은 가상 자동매매가 사는 시간이에요 · ' + E.hm(h.from) + "~" + E.hm(h.to) + (z.half ? ' · <b class="w">이날은 ' + E.hm(E.at(d, c)) + "에 일찍 닫아요</b>" : "") + "</p></div>";
   }
 
   /* 들고 있는 종목 한 줄: 손절 ─ 산 값 ─ 1차 ─ 2차 사이 어디쯤인지 */
@@ -45,7 +45,7 @@
   };
 
   function ladder() {
-    var x = X.exam(), real = X.real(), st = [["자료 모으기", "레이더와 1분 시세를 받아요", "ok"], ["알림 받기", "레이더 알림이 폰으로 와요", "ok"], ["가상 자동매매", (X.hb() ? "봇이 밤새" : "앱이") + " 규칙대로 사고판 척하며 기록해요 · " + x.s.n + "/" + E.EXAM.n + "건", x.pass ? "ok" : "on"], ["내가 눌러야 나가는 주문", x.pass ? (real.ok ? "열려 있어요. 모의 신호에서 누르면 문장이 만들어져요" : "시험을 통과했어요. 연결 방에서 직접 켜면 열려요") : "졸업 시험을 통과하고 직접 켜야 열려요", x.pass ? "on" : ""], ["한도 안에서 자동으로", "진짜 주문이 충분히 좋았을 때 의논해요", ""]];
+    var x = X.exam(), real = X.real(), st = [["자료 모으기", "레이더와 1분 시세를 받아요", "ok"], ["알림 받기", "레이더 알림이 폰으로 와요", "ok"], ["가상 자동매매", (X.hb() ? "봇이 밤새" : "앱이") + " 규칙대로 사고판 척하며 기록해요 · " + x.s.n + "/" + E.EXAM.n + "건", x.pass ? "ok" : "on"], ["내가 눌러야 나가는 주문", x.pass ? (real.ok ? "열려 있어요. 연습 신호에서 누르면 문장이 만들어져요" : "시험을 통과했어요. 연결 방에서 직접 켜면 열려요") : "졸업 시험을 통과하고 직접 켜야 열려요", x.pass ? "on" : ""], ["한도 안에서 자동으로", "진짜 주문이 충분히 좋았을 때 의논해요", ""]];
     return '<ol class="lad">' + st.map(function (s, i) { return '<li class="' + s[2] + '"><i>' + (s[2] === "ok" ? "✓" : i + 1) + "</i><div><b>" + s[0] + "</b><span class='sub'>" + s[1] + "</span></div></li>"; }).join("") + "</ol>";
   }
 

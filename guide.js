@@ -57,26 +57,33 @@
   function verdict(v, t, g) {
     function o(k, a, b, nx, box) { return { v: k, n: NAME[k], a: a, b: b, nx: nx || "", box: box }; }
     if (v.k === "aft") return OFF(); var w = WARN[v.k] || "";                                        // 버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로": 어느 장이든 같은 규칙으로 말하고, 시험이 나빴거나 모르는 장은 그 말을 붙임
-    if (g) return o("buy", fm(g.lim) + "까지만 봐요", "손절 " + fm(g.stop) + " · " + fm(g.tp1) + "에 절반, " + fm(g.tp2) + "에 나머지", (g.sc ? g.sc + ". " : w) + t(g.to) + " 지나면 보내요. 쫓아가지 않아요", [["모의로 살 값", fm(g.lim) + "까지", t(g.to) + "까지만"], ["손절", fm(g.stop), pc(g.stop / g.lim - 1)], ["절반 팔기", fm(g.tp1), pc(g.tp1 / g.lim - 1)]]);
+    if (g) return o("buy", fm(g.lim) + "에서 연습 중이에요", "손절 " + fm(g.stop) + " · " + fm(g.tp1) + "에 절반, " + fm(g.tp2) + "에 나머지", (g.sc ? g.sc + ". " : w) + t(g.to) + " 지나면 보내요. 쫓아가지 않아요", [["연습 값", fm(g.lim) + "까지", t(g.to) + "까지만"], ["손절", fm(g.stop), pc(g.stop / g.lim - 1)], ["절반 팔기", fm(g.tp1), pc(g.tp1 / g.lim - 1)]]);
     var r = v.R[v.R.length - 1], n = v.R.length, L = v.L, H = v.H, cap = Math.min(L * (1 + RR.near), H * (1 - RR.off)), h = v.now - v.Lm, T = v.hi, see = function (x, l, s) { return [["지금", fm(v.last), ""], [l, x, s || ""], ["고점", fm(H), pc(v.last / H - 1)]]; };
     if (r && r.ret == null) {
-      if (v.now - r.m <= RR.late + 1 && v.last > r.L && (r.age <= RR.age || r.n > 1)) { var c = r.c * RR.cap, z = r.m + 1 + RR.late; return o("buy", fm(c) + "까지만 봐요" + (r.n > 1 ? " (오늘 " + r.n + "번째 자리)" : ""), "손절 " + fm(r.c * (1 - RR.sl)) + " · 팔 값 " + fm(r.c * (1 + RR.tp)), w + "바닥 " + fm(r.L) + "를 지키고 돌아섰어요. " + t(z) + " 지나면 보내요. 쫓아가지 않아요", [["모의로 살 값", fm(c) + "까지", t(z) + "까지만"], ["손절", fm(r.c * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(r.c * (1 + RR.tp)), "다 팔아요"]]); }
+      if (v.now - r.m <= RR.late + 1 && v.last > r.L && (r.age <= RR.age || r.n > 1)) { var c = r.c * RR.cap, z = r.m + 1 + RR.late; return o("buy", fm(c) + "에서 연습 중이에요" + (r.n > 1 ? " (오늘 " + r.n + "번째 자리)" : ""), "손절 " + fm(r.c * (1 - RR.sl)) + " · 팔 값 " + fm(r.c * (1 + RR.tp)), w + "바닥 " + fm(r.L) + "를 지키고 돌아섰어요. " + t(z) + " 지나면 보내요. 쫓아가지 않아요", [["연습 값", fm(c) + "까지", t(z) + "까지만"], ["손절", fm(r.c * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(r.c * (1 + RR.tp)), "다 팔아요"]]); }
       if (r.age <= RR.age || r.n > 1) return o("watch", "이번 자리는 지나갔어요. 따라 사지 않아요", t(r.m + 1) + "에 " + fm(r.c) + "에서 나왔던 자리예요", fm((r.e || r.c) * (1 - RR.sl)) + "가 깨지거나 " + fm((r.e || r.c) * (1 + RR.tp)) + "에 닿으면 다음 바닥부터 다시 봐요", see(fm((r.e || r.c) * (1 - RR.sl)), "다시 볼 값", "아래"));
     }
     if (!(v.run >= RR.run)) return o("watch", "아직 덜 올랐어요", "오늘 가장 높이 " + pc(v.run) + "예요. +30%를 넘긴 종목만 노려요", fm(v.pc * (1 + RR.run)) + "를 넘긴 뒤 크게 눌릴 때 봐요", see(fm(v.pc * (1 + RR.run)), "다시 볼 값", "넘으면"));
     if (v.dep < RR.drop) return o("watch", "아직 비싸요. 떨어질 때 받아요", "고점 " + fm(H) + "에서 " + Math.round(v.dep * 100) + "%만 빠졌어요", fm(H * (1 - RR.drop)) + "까지 내려오면 그때부터 바닥을 봐요", see(fm(H * (1 - RR.drop)), "다시 볼 값", "아래"));
     if ((!n && v.now - v.Hm > RR.age || n === 1 && r.ret == null)) return o("watch", "늦은 자리예요. 규칙에서 빼요", "고점이 2시간 넘게 지났어요. 이런 첫 자리는 124번 중 43%만 이겼어요", "고점 " + fm(H) + "을 새로 넘으면 처음부터 다시 봐요", see(fm(H), "다시 볼 값", "넘으면"));
     if (h >= RR.h1) return o("watch", "힘이 빠졌어요. 규칙에서 빼요", "바닥 " + fm(L) + "에서 90분 넘게 못 올라왔어요", fm(L) + "가 깨지고 새 바닥이 생기면 다시 봐요", see(fm(L), "다시 볼 값", "깨지면"));
-    if (h < RR.h0) return o("wait", t(v.Lm + RR.h0) + "까지 바닥을 지키는지 봐요", "바닥 " + fm(L) + "를 " + Math.max(0, h) + "분 지켰어요. 20분은 지켜야 모의 신호가 떠요", fm(L) + "가 깨지면 처음부터 다시 세요", [["바닥", fm(L), "안 깨져야 해요"], ["볼 때", t(v.Lm + RR.h0), "부터 봐요"], ["모의로 살 값", fm(cap), "아래에서만"]]);
-    if (v.last > cap || T >= cap) return o("wait", fm(cap) + " 아래로 내려오는지 봐요", "바닥 " + fm(L) + "에서 멀어졌어요. 여기서는 신호가 안 떠요", "내려와서 다시 돌아서는 봉이 나와야 해요", [["바닥", fm(L), h + "분 지킴"], ["모의로 살 값", fm(cap), "아래에서만"], ["지금", fm(v.last), pc(cap / v.last - 1) + " 남음"]]);
-    return o("wait", "1분봉이 " + fm(T) + " 위로 끝나면 모의 신호", "바닥 " + fm(L) + "를 " + h + "분 지켰어요. 돌아서는 봉 하나만 남았어요", fm(L) + "가 깨지면 신호가 안 떠요", [["모의로 살 값", fm(T) + " 위", "봉이 끝나면"], ["손절", fm(T * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(T * (1 + RR.tp)), "다 팔아요"]]);
+    if (h < RR.h0) return o("wait", t(v.Lm + RR.h0) + "까지 바닥을 지키는지 봐요", "바닥 " + fm(L) + "를 " + Math.max(0, h) + "분 지켰어요. 20분은 지켜야 연습 신호가 떠요", fm(L) + "가 깨지면 처음부터 다시 세요", [["바닥", fm(L), "안 깨져야 해요"], ["볼 때", t(v.Lm + RR.h0), "부터 봐요"], ["연습 값", fm(cap), "아래에서만"]]);
+    if (v.last > cap || T >= cap) return o("wait", fm(cap) + " 아래로 내려오는지 봐요", "바닥 " + fm(L) + "에서 멀어졌어요. 여기서는 신호가 안 떠요", "내려와서 다시 돌아서는 봉이 나와야 해요", [["바닥", fm(L), h + "분 지킴"], ["연습 값", fm(cap), "아래에서만"], ["지금", fm(v.last), pc(cap / v.last - 1) + " 남음"]]);
+    return o("wait", "1분봉이 " + fm(T) + " 위로 끝나면 연습 신호", "바닥 " + fm(L) + "를 " + h + "분 지켰어요. 돌아서는 봉 하나만 남았어요", fm(L) + "가 깨지면 신호가 안 떠요", [["연습 값", fm(T) + " 위", "봉이 끝나면"], ["손절", fm(T * (1 - RR.sl)), "깨지면 나와요"], ["팔 값", fm(T * (1 + RR.tp)), "다 팔아요"]]);
   }
   /* 성적 나란히 (버터 12/24 "타점 전면 재검토" 1단계: 사요 → 모의 신호, 애프터는 끔). 만든 밤 = 규칙을 만들 때 쓴 27밤, 새 밤 = 12/21·12/22·12/23. 비용 뺀 숫자: butter-team 자료/아이/보고/타점_매매로그_1224.csv */
   var WARN = { day: "만든 자료 17번 중 35% 이김, 평균 +1.0% · 새 자료 없음. ", pre: "만든 27밤 156번 중 39% 이김, 평균 +0.7% · 새 사흘 밤 9번 중 44%, 평균 +2.3%. ", reg: "만든 27밤 274번 중 55% 이김, 평균 +3.7% · 새 사흘 밤 21번 중 24%, 평균 −3.6%. ", aft: "만든 27밤 125번 중 30% 이김, 평균 −1.6% · 새 사흘 밤 21번 중 14%, 평균 −5.0%" };
   function OFF() { return { v: "watch", n: NAME.watch, a: "애프터는 신호를 껐어요", b: WARN.aft, nx: "여기서 돈이 남는다는 근거가 없어요. 데이장부터 다시 봐요", box: null }; }
-  var NAME = { buy: "모의 신호", wait: "기다려요", watch: "관망해요" };
+  var NAME = { buy: "사지 말고 보기", wait: "기다려요", watch: "관망해요" };
   var ENG = "만든 27밤 102번 중 58% 이김, 평균 +6.4% · 새 사흘 밤 10번 중 30%, 평균 −4.4%";                 // 대장판(확인 바닥) 규칙
-  var X = { WARN: WARN, ENG: ENG, verdict: verdict, NAME: NAME, rounds: rounds, RR: RR, hold: hold, scene: scene, stopOf: stopOf, halfOf: halfOf, fm: fm, pc: pc }; root.BXGD = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+  /* 지금 할 일 한 줄 (버터 12/24 "행동가이드를 같이 띄워"). 안 들고 있을 때는 v로, 들고 있을 때는 k로. 신호는 다시 켜는 조건을 채울 때까지 사지 않는 쪽으로만 말함 */
+  function todo(c, held) {
+    if (held) { if (c.t) return c.t; var s = c.stop > 0 ? fm(c.stop) : "", cut = s ? s + " 아래로 1분봉이 끝나면 전부 팔아요" : "손절 값부터 정해요";
+      return c.k === "out" ? (c.px >= c.stop ? "더 사지 않아요. 아직 안 팔았으면 '손절 새로 잡기'를 눌러요" : "남은 주식을 전부 팔아요. 더 사지 않아요") : c.k === "warn" ? "팔 준비를 해요. 이 1분봉이 " + s + " 아래로 끝나면 전부 팔아요" : c.k === "half" ? "지금 3분의 1을 팔아요. 나머지는 " + cut : c.k === "low" ? "더 사지 않아요. " + cut : c.k === "near" ? fm(c.res) + "에 3분의 1 팔 주문을 걸어 둬요. " + cut : "그대로 들고 있어요. " + fm(c.res) + "에 오면 3분의 1을 팔고, " + cut; }
+    var B = c.box || [], f = function (r) { var x = B.filter(function (z) { return r.test(z[0]); })[0]; return x ? x[1] : ""; }, t = f(/팔 값|팔기/), l = f(/^손절/);
+    return c.v === "buy" ? "사지 마세요. " + (t ? t + "에 " + (l ? "먼저 닿는지, " + l + "가 먼저 깨지는지" : "닿는지") + " 지켜보기만 해요" : "지켜보기만 해요") : c.v === "wait" ? "아직 사지 마세요. 위에 적힌 때가 올 때까지 할 일이 없어요" : "사지 말고 넘겨요. 이미 샀다면 아래 '들고 있어요'를 눌러요";
+  }
+  var X = { todo: todo, WARN: WARN, ENG: ENG, verdict: verdict, NAME: NAME, rounds: rounds, RR: RR, hold: hold, scene: scene, stopOf: stopOf, halfOf: halfOf, fm: fm, pc: pc }; root.BXGD = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
@@ -106,14 +113,15 @@
   }
   /* 지금 할 한마디. 베타의 투매판·바닥판·5🧡판은 그 판의 규칙이 말함(__bxCall). "모의 신호"는 한 번 나오면 그 시간이 끝나거나 바닥이 깨질 때까지 그대로 (봉이 다시 받아지며 조금 달라져도 말이 안 흔들리게) */
   var SG = {};
-  function call(s) {
+  function call(s) { var c = call0(s); if (c) c.todo = G.todo(c); return c; }
+  function call0(s) {
     var c = window.__bxCall && window.__bxCall(s), E = window.BXE, v, z, pt, g = null, q, m; if (c) return c; if (!E) return null; v = again(s); z = E.zone(Date.now());
     if (!v) return z.k === "off" ? { v: "watch", n: G.NAME.watch, a: "지금은 장이 쉬어요", b: "다음 장은 " + E.hm(z.end) + "에 열려요", nx: "", box: null } : z.k === "day" ? { v: "watch", n: G.NAME.watch, a: "데이장 거래가 아직 적어요", b: "한투 1분봉이 더 모이면 바로 말할게요", nx: "", box: null } : null;
     m = E.mOf(Date.now(), z); pt = window.__bxPick.points(s); if (pt && pt.sig) g = { m: pt.sig.m, lim: pt.sig.lim, stop: pt.sig.p.stop, tp1: pt.sig.p.tp1, tp2: pt.sig.p.tp2, to: pt.sig.m + 6, sc: G.ENG };
     var sp = !g && window.BXSP && BXSP.now && BXSP.now(s); if (sp && m <= sp.sig + 6 && v.last > sp.stop) g = { m: sp.sig, lim: sp.lim, stop: sp.stop, tp1: sp.tp1, tp2: sp.e + (sp.tp1 - sp.e) * 1.5, to: sp.sig + 6, sc: BXSP.REC[sp.z] };   // 🎯 대장 살 자리(모든 장)와 같은 말을 하게
     var pp = pt && pt.live && pt.t && pt.t.open ? pt.t : null, hm_ = function (x) { return E.hm(E.at(v.day, x)); }; if (!g && pp && m <= pp.sig + 6 && v.last > pp.stop) g = { m: pp.sig, lim: pp.lim, stop: pp.stop, tp1: pp.tp1, tp2: pp.tp2, to: pp.sig + 6, sc: G.ENG };
     /* 마쯔가 방식으로 말함 (버터 12/24). 베타에서 그 판의 규칙이 신호를 냈을 때(g)만 그 판의 말. 🎯 대장 살 자리는 다른 규칙이라 한 줄로만 알림 */
-    if (window.BXMZ && !(g && window.__bxCall)) { c = BXMZ.say({ A: v.A, pc: v.pc, k: v.k, now: m, c: E.close(v.day), t: hm_ }); if (g && c.v !== "buy") c.past = (c.past ? c.past + " · " : "") + "🎯 대장 규칙은 " + fm(g.lim) + "까지 모의 신호 중"; return c; }
+    if (window.BXMZ && !(g && window.__bxCall)) { c = BXMZ.say({ A: v.A, pc: v.pc, k: v.k, now: m, c: E.close(v.day), t: hm_ }); if (g && c.v !== "buy") c.past = (c.past ? c.past + " · " : "") + "🎯 대장 규칙은 " + fm(g.lim) + "까지 연습 신호 중"; return c; }
     c = G.verdict(v, hm_, g);
     /* 대장판 규칙이 산 자리가 아직 진행 중이면 따라 사지 않음. 그 사이 새 자리가 나오면 그 말이 먼저 */
     if (pp && !g && c.v !== "buy" && v.k !== "aft") c = { v: "watch", n: G.NAME.watch, a: "이번 자리는 지나갔어요. 따라 사지 않아요", b: hm_(pp.sig + 1) + "에 " + fm(pp.e) + "에서 나왔던 자리예요", nx: fm(pp.stop) + "가 깨지면 다음 바닥부터 다시 봐요", box: [["지금", fm(v.last), ""], ["다시 볼 값", fm(pp.stop), "아래"], ["고점", fm(v.H), pc(v.last / v.H - 1)]] }; c.past = past(v); q = SG[s];
@@ -135,21 +143,23 @@
   function say(s) {
     var avg = avgOf(s), px = price(s), L = lev(s), n = Date.now(); if (!(avg > 0) || !(px > 0)) return null;
     var o = state(s, avg, px), c = G.hold({ px: px, avg: avg, stop: o.stop, p0: o.p0, out: o.out ? hm(o.out) : "", M: L && L.M, left: 60 - Math.floor(n / 1e3) % 60 }), z = o.log[o.log.length - 1];
-    if (window.BXMZ) { var h9 = window.BXE && BXE.zone(n), u; if (!(o.hi >= c.g)) { o.hi = c.g; save(); } u = c.k === "out" || c.k === "warn" ? null : BXMZ.own({ g: c.g, hi: o.hi, pre: !!h9 && h9.k === "pre", ds: !!h9 && h9.k === "day", day: (n - o.t) / 864e5 }); if (u) { c.k = u.k; c.a = u.a; c.b = u.b; c.nx = "오르는 중에는 더 사지 않아요"; } else if (c.k === "half" && c.g > 0) { c.a = "3분의 1 먼저 팔아요"; c.b = fm(c.res) + "부터 물린 사람이 파는 자리예요. 나머지는 20~30%에서 나눠 팔아요"; } else { c.b = c.b.replace("절반 주문을", "나눠 팔 주문을").replace("절반은 여기서", "3분의 1은 여기서"); c.nx = c.k !== "keep" ? c.nx : c.g > 0 ? "20%부터 나눠 팔아요. 오르는 중에는 더 사지 않아요" : c.nx.replace("절반 챙겨요", "3분의 1 먼저 팔아요"); } }
-    if (!z || z[1] !== c.a) { o.log = o.log.concat([[n, c.a]]).slice(-6); save(); } c.o = o; c.px = px; return c;
+    if (window.BXMZ) { var h9 = window.BXE && BXE.zone(n), u; if (!(o.hi >= c.g)) { o.hi = c.g; save(); } u = c.k === "out" || c.k === "warn" ? null : BXMZ.own({ g: c.g, hi: o.hi, pre: !!h9 && h9.k === "pre", ds: !!h9 && h9.k === "day", day: (n - o.t) / 864e5 }); if (u) { c.k = u.k; c.t = u.t; c.a = u.a; c.b = u.b; c.nx = "오르는 중에는 더 사지 않아요"; } else if (c.k === "half" && c.g > 0) { c.a = "3분의 1 먼저 팔아요"; c.b = fm(c.res) + "부터 물린 사람이 파는 자리예요. 나머지는 20~30%에서 나눠 팔아요"; } else { c.b = c.b.replace("절반 주문을", "나눠 팔 주문을").replace("절반은 여기서", "3분의 1은 여기서"); c.nx = c.k !== "keep" ? c.nx : c.g > 0 ? "20%부터 나눠 팔아요. 오르는 중에는 더 사지 않아요" : c.nx.replace("절반 챙겨요", "3분의 1 먼저 팔아요"); } }
+    if (!z || z[1] !== c.a) { o.log = o.log.concat([[n, c.a]]).slice(-6); save(); } c.o = o; c.px = px; c.todo = G.todo(c, 1); return c;
   }
   var css = document.createElement("style");
   css.textContent = ".bx-gd{margin:8px 0 4px;background:#13233D;border:1px solid #2B3D5C;border-radius:12px;padding:10px 12px;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;color:#E8EEF8}.bx-gd .tb{display:flex;gap:6px;margin-bottom:8px}.bx-gd button{min-height:44px;border:1px solid #3B4C69;background:#0B1628;color:#C9D3E3;border-radius:10px;padding:0 10px;font:700 13px/1.2 inherit;font-family:inherit}.bx-gd .tb button{flex:1}.bx-gd .tb button.on{border-color:#F5C451;color:#F5C451}" +
     ".bx-gd .a{display:block;font-size:17px}.bx-gd .a.out,.bx-gd .a.warn,.bx-gd .a.low{color:#6CA6FF}.bxv{display:inline-block;border-radius:9px;padding:3px 12px;font-size:17px;font-weight:800;line-height:1.5}.bxv.buy{background:#F5C451;color:#0B1628}.bxv.wait{background:#0B1628;color:#F5C451;box-shadow:inset 0 0 0 1.5px #F5C451}.bxv.watch{background:#2B3D5C;color:#E8EEF8}.bx-gd .bxv{margin-bottom:5px}.bx-gd .a{min-height:1.45em}.xlc:not(.xlc-fs) .bx-gd .tp p,.bx-gd .nx{min-height:2.9em}.xlc-fs .bx-gd .bxv{float:left;margin:0 8px 0 0;font-size:14px;padding:1px 9px}.bx-gd .a.half,.bx-gd .a.near{color:#FF6B6B}.bx-gd p{margin:2px 0 0;color:#C9D3E3}.bx-gd .kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:8px 0}.bx-gd .kv div{background:#0B1628;border-radius:9px;padding:6px 8px;min-width:0}.bx-gd small{display:block;font-size:12px;color:#A9B5C9}.bx-gd .kv b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}" +
+    ".bx-gd p.do{margin:6px 0;padding:7px 10px;border-left:4px solid #F5C451;background:#0B1628;border-radius:0 8px 8px 0;font-size:15px;color:#fff}.bx-gd p.do b{color:#F5C451}.xlc-fs .bx-gd:not(.op) p.do{white-space:normal;margin:3px 0;padding:4px 8px}.bx-gd .pk small b{display:inline;font-size:14px;color:#F5C451}" +
     ".bx-gd .in{display:flex;gap:6px;margin-top:8px}.bx-gd input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid #3B4C69;background:#0B1628;color:#fff;font-size:16px;padding:0 10px}.bx-gd .bt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.bx-gd .pk b,.bx-gd .pk small{display:block}.bx-gd .pk small{color:#C9D3E3;font-size:14px}.bx-gd .pk b{font-size:17px}.bx-gd .sc{margin-top:6px;font-size:13px;color:#A9B5C9}" +
     ".xlc-fs .bx-gd{margin:3px 0;padding:6px 10px;max-height:46vh;overflow-y:auto;flex:none}.xlc-fs .bx-gd:not(.op) .more{display:none}.xlc-fs .bx-gd .tp{display:flex;align-items:center;gap:8px}.xlc-fs .bx-gd .tp>div{flex:1;min-width:0}.xlc-fs .bx-gd .a,.xlc-fs .bx-gd .pk b{font-size:15px}.xlc-fs .bx-gd:not(.op) p,.xlc-fs .bx-gd:not(.op) .pk small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xlc-fs .bx-gd:not(.op) .pk small~small{display:none}.bx-gd .mo{display:none}.xlc-fs .bx-gd .mo{display:block;flex:none}";
   document.head.appendChild(css);
+  function doLine(t) { return t ? '<p class="do"><b>지금 할 일</b> ' + t + "</p>" : ""; }
   function box(t, v, sub) { return "<div><small>" + t + "</small><b>" + v + "</b><small>" + sub + "</small></div>"; }
   function html(s) {
     var avg = avgOf(s), my = held(s), tab = TAB[s] || (avg ? "h" : "n"), L = lev(s), M = L && L.M, px = price(s), top, more = "", c = null;
     if (tab === "h" && avg) {
       c = say(s); if (!c) return "";
-      top = '<b class="a ' + c.k + '">' + c.a + "</b><p>" + c.b + "</p>";
+      top = '<b class="a ' + c.k + '">' + c.a + "</b>" + doLine(c.todo) + "<p>" + c.b + "</p>";
       var rh = c.o.out ? call(s) : null; more = (c.nx ? "<p>" + c.nx + "</p>" : "") + (rh ? '<p><b>다시 들어간다면</b> ' + rh.n + " · " + rh.a + "</p>" : "") + '<div class="kv">' + box("산 값", fm(avg), pc(c.g)) + box("손절", fm(c.stop), c.stop ? pc(c.dn) : "기다려요") + box("나눠 팔기", fm(c.res), c.up > 0 ? pc(c.up) : "지금") + "</div>" +
         (c.o.log.length > 1 ? '<p class="sc">' + c.o.log.slice(-3).map(function (z) { return hm(z[0]) + " " + z[1]; }).join(" → ") + "</p>" : "") +
         '<div class="bt">' + (c.raise ? '<button type="button" data-g="raise">손절을 ' + fm(c.raise) + "로 올리기</button>" : "") + (c.o.out ? '<button type="button" data-g="new">손절 새로 잡기</button>' : "") + (my ? "" : '<button type="button" data-g="sold">다 팔았어요</button>') + "</div>";
@@ -157,7 +167,7 @@
       top = '<b class="a">얼마에 샀어요?</b><p>산 값을 넣으면 손절과 팔 값을 이어서 말할게요</p>'; more = '<div class="in"><input inputmode="decimal" aria-label="산 값" placeholder="' + (px ? px.toFixed(px < 1 ? 4 : 2) : "산 값") + '"><button type="button" data-g="buy">시작</button></div>';
     } else {
       var re = call(s), sp = M && M.sup, rs = M && M.res, side = function (n, q, v) { return n + " " + (q ? fm(v) + (px > 0 ? " (" + pc(v / px - 1) + ")" : "") : "안 보임"); };
-      top = re ? '<span class="bxv ' + re.v + '">' + re.n + '</span><b class="a">' + re.a + "</b><p>" + re.b + "</p>" : '<span class="bxv watch">잠깐만요</span><b class="a">봉을 받는 중이에요</b><p>다 받으면 바로 말할게요</p>';
+      top = re ? '<span class="bxv ' + re.v + '">' + re.n + '</span><b class="a">' + re.a + "</b>" + doLine(re.todo) + "<p>" + re.b + "</p>" : '<span class="bxv watch">잠깐만요</span><b class="a">봉을 받는 중이에요</b><p>다 받으면 바로 말할게요</p>';
       more = (re && re.box ? '<div class="kv">' + re.box.map(function (z) { return box(z[0], z[1], z[2]); }).join("") + "</div>" : "") + (re && re.nx ? '<p class="nx">' + re.nx + "</p>" : "") + (re && re.past ? '<p class="sc">' + re.past + "</p>" : "") + '<p class="sc">' + side("큰 지지", sp, sp && sp.h) + " · " + side("큰 저항", rs, rs && rs.l) + "</p>";
     }
     more += '<p class="sc">판세 · ' + G.scene(M, L ? L.H : [], hm) + "</p>" + (tab === "h" && avg ? '<p class="sc">손절은 더 벌려는 게 아니라 크게 안 다치려는 값이에요. 27밤에서 나쁜 열에 하나가 본장 −12%에서 −11%, 프리 −28%에서 −12%로 줄었어요</p>' : "");
@@ -189,7 +199,7 @@
     });
   }
   /* 📐 상자의 "지금"도 같은 한마디로 */
-  window.__bxPick.status = function (s) { var c = call(s); return c ? "<b>" + c.n + " · " + c.a + "</b><small>" + c.b + "</small>" + (c.nx ? "<small>" + c.nx + "</small>" : "") : "<b>봉을 받는 중</b>"; };
+  window.__bxPick.status = function (s) { var c = call(s); return c ? "<b>" + c.n + " · " + c.a + "</b>" + (c.todo ? "<small><b>지금 할 일</b> " + c.todo + "</small>" : "") + "<small>" + c.b + "</small>" + (c.nx ? "<small>" + c.nx + "</small>" : "") : "<b>봉을 받는 중</b>"; };
   /* 차트에도 산 값, 손절, 절반 팔기를 그음 */
   var P0 = window.__bxPick.draw; window.__bxPick.draw = function (g, s, q) {
     var r = P0.apply(this, arguments); try {

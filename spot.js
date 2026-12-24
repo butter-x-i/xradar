@@ -77,7 +77,7 @@
   function word(r) {
     var N = D.state().N, t = r.t, v = now(r), S = r.S, k = r.k, half, left; if (t) {
       half = t.left === .5; left = t.sig + 1 + SP.LATE - N.m;
-      if (!t.why && !half && left > 0) return v > t.lim * 1.01 ? [40, "x", "이번엔 보내요", "신호 값에서 너무 올랐어요. " + px(t.lim * 1.01) + " 넘으면 쫓지 않아요"] : v <= t.stop ? [40, "x", "이번엔 빼요", "벌써 손절 값 아래예요"] : [t.good && t.near !== false ? 100 : 80, "b", "모의 신호", left + "분 안 · " + px(t.lim * 1.01) + "보다 비싸면 보내요"];
+      if (!t.why && !half && left > 0) return v > t.lim * 1.01 ? [40, "x", "이번엔 보내요", "신호 값에서 너무 올랐어요. " + px(t.lim * 1.01) + " 넘으면 쫓지 않아요"] : v <= t.stop ? [40, "x", "이번엔 빼요", "벌써 손절 값 아래예요"] : [t.good && t.near !== false ? 100 : 80, "b", "사지 말고 보기", left + "분 안 · " + px(t.lim * 1.01) + "보다 비싸면 보내요"];
       if (!t.why) return half ? [70, "h", "샀다면 나머지는 끝까지", "절반은 " + px(t.tp1) + "에 팔았어요. 최고 " + px(t.hi) + "에서 20% 내려온 " + px(Math.max(t.tr, t.stop)) + "에 오면 다 팔아요"] : [60, "h", "샀다면 들고 있어요", px(t.tp1) + "에 절반 팔기 · " + px(t.stop) + "에 손절"];
       return [10, "e", t.why === "sl" ? "손절했어요" : t.why === "tr" ? "나머지까지 팔았어요" : "시간이 돼서 정리했어요", "신호 값 대비 " + pct(SP.ret(t, P.cost)) + " · 이 장에서는 다시 안 봐요"];
     }
@@ -91,17 +91,17 @@
     var t = r.t, v = now(r), off = r.S.H > 0 ? 1 - v / r.S.H : 0, big = w[1] === "b" || w[1] === "h", star = t && t.good && t.near === true, h, m = D.state().N.d;
     h = '<div class="sp-r ' + w[1] + (w[1] === "b" && t.good && t.near !== false ? " g" : "") + '" data-sp="' + esc(r.s) + '"><div class="sp-a"><b>' + esc(r.s) + '</b><span class="sp-t">' + (star && big ? "⭐ " : "") + w[2] + "</span><em>" + px(v) + (big && t ? " · " + pct(v / t.e - 1) : " · 고점 −" + Math.round(Math.max(0, off) * 100) + "%") + "</em></div>";
     if (big) h += '<div class="sp-k"><div><small>신호 ' + D.hm(m, t.sig + 1) + "</small><b>" + px(t.e) + '</b></div><div class="d"><small>손절</small><b>' + px(t.stop) + " <i>−" + Math.round(t.w * 100) + '%</i></b></div><div class="u"><small>절반 팔기</small><b>' + px(t.tp1) + " <i>+" + Math.round(t.w * 200) + "%</i></b></div></div>";
-    h += '<div class="sp-b">' + esc(w[3]) + "</div>"; if (w[1] === "b") h += '<div class="sp-b">나머지 절반은 최고에서 20% 내려올 때까지 가져가요</div><div class="sp-n">' + (t.near === true ? "20일 고점이 가까워요. " : t.near === false ? "20일 고점이 멀어요. " : "") + SP.REC[t.z] + "</div>"; return h + "</div>";
+    h += '<div class="sp-b">' + esc(w[3]) + "</div>"; if (w[1] === "b") h += '<div class="sp-b"><b>지금 할 일</b> 사지 마세요. ' + px(t.tp1) + "에 먼저 닿는지, " + px(t.stop) + '가 먼저 깨지는지 지켜보기만 해요</div><div class="sp-b">나머지 절반은 최고에서 20% 내려올 때까지 가져가요</div><div class="sp-n">' + (t.near === true ? "20일 고점이 가까워요. " : t.near === false ? "20일 고점이 멀어요. " : "") + SP.REC[t.z] + "</div>"; return h + "</div>";
   }
   function html() {
-    var N = D.state().N, L = R.map(function (r) { return [word(r), r]; }).sort(function (a, b) { return b[0][0] - a[0][0]; }), a = L.filter(function (x) { return x[0][0] >= 10; }).slice(0, 4), h = '<div class="sp-h"><b>🎯 대장 모의 신호</b><small>' + (N && N.k ? ZN[N.k] + " · 대장 " + R.length + "종목" : "쉬는 날") + '</small><button type="button" data-spw>왜 30%?</button></div>', off = N && N.k && !SP.live(N.m, E.close(N.d));
+    var N = D.state().N, L = R.map(function (r) { return [word(r), r]; }).sort(function (a, b) { return b[0][0] - a[0][0]; }), a = L.filter(function (x) { return x[0][0] >= 10; }).slice(0, 4), h = '<div class="sp-h"><b>🎯 대장 연습 신호</b><small>' + (N && N.k ? ZN[N.k] + " · 대장 " + R.length + "종목" : "쉬는 날") + '</small><button type="button" data-spw>왜 30%?</button></div>', off = N && N.k && !SP.live(N.m, E.close(N.d));
     if (off) return h + L.filter(function (x) { return x[0][1] === "h"; }).slice(0, 4).map(function (x) { return row(x[1], x[0]); }).join("") + '<div class="sp-e"><b>신호를 껐어요.</b> ' + OFF[N.k] + "</div>";
     if (a.length) return h + a.map(function (x) { return row(x[1], x[0]); }).join(""); var n = L.filter(function (x) { return x[0][0] === 5; })[0];
     return h + '<div class="sp-e">' + (n ? "<b>" + esc(n[1].s) + "</b> " + n[0][3] : "없음. 지금은 볼 대장이 없어요") + "</div>";
   }
   function shown() { var v = document.querySelector("nav button.on"), x = document.getElementById("xtp"), m = document.getElementById("main"); return !!(m && v && v.dataset.v === "alert" && m.style.display !== "none" && !(x && x.style.display !== "none")); }
   function why() {
-    if (window.bixRules) window.bixRules("왜 30%에서 봐요?", ["아직 돈을 버는 방법이라고 말할 수 없어요. 만든 27밤 65번 중 55% 이김, 평균 +5.7% · 새 사흘 밤 9번 중 22%, 평균 −5.5%였어요. 그래서 모의 신호로만 보여요", "30%는 저절로 받쳐 주는 값이 아니에요. 30% 빠졌을 때 바로 사면 만든 27밤에서도 217번 평균 +0.1%로 남는 게 없었어요", "모의 신호는 30% 넘게 빠진 뒤 바닥을 지키고, 오르는 1분봉이 앞 봉의 꼭대기를 넘을 때 떠요", "30%라는 숫자는 만든 27밤에서 고른 거예요. 새 밤에서도 맞는지는 아직 몰라요", "⭐는 최근 20일 고점이 오늘 고점에서 30% 안쪽이라는 뜻이에요", "프리장, 애프터, 본장의 00:00~04:30 밖은 신호를 껐어요", "값은 로빈후드 기준이에요"]);
+    if (window.bixRules) window.bixRules("왜 30%에서 봐요?", ["아직 돈을 버는 방법이라고 말할 수 없어요. 만든 27밤 65번 중 55% 이김, 평균 +5.7% · 새 사흘 밤 9번 중 22%, 평균 −5.5%였어요. 그래서 연습 신호로만 보여요", "30%는 저절로 받쳐 주는 값이 아니에요. 30% 빠졌을 때 바로 사면 만든 27밤에서도 217번 평균 +0.1%로 남는 게 없었어요", "연습 신호는 30% 넘게 빠진 뒤 바닥을 지키고, 오르는 1분봉이 앞 봉의 꼭대기를 넘을 때 떠요", "30%라는 숫자는 만든 27밤에서 고른 거예요. 새 밤에서도 맞는지는 아직 몰라요", "⭐는 최근 20일 고점이 오늘 고점에서 30% 안쪽이라는 뜻이에요", "프리장, 애프터, 본장의 00:00~04:30 밖은 신호를 껐어요", "값은 로빈후드 기준이에요"]);
   }
   function tap(e) { e.stopPropagation(); if (e.target.closest("[data-spw]")) return why(); var r = e.target.closest("[data-sp]"); if (r && window.bixGoMain) window.bixGoMain(r.dataset.sp); }
   function paint() {
