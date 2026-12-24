@@ -206,8 +206,8 @@
     });
     return o.sort(function (a, b) { return a[0] - b[0]; });
   }
-  /* 데이장(한국 10:00~18:00) 봉. 분은 그 거래일 0시를 0으로 셈: −240~239. 본장 밖이라 몸통만 씀 (버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로") */
-  function dayBars(x, day) { var a = at(day, -240), z = at(day, 240), o = []; (x || []).forEach(function (b) { if (b.c > 0 && !b.ip && b.t >= a && b.t < z) o.push([Math.round((b.t - a) / 6e4) - 240, b.o, Math.max(b.o, b.c), Math.min(b.o, b.c), b.c, 0, 0]); }); return o.sort(function (p, q) { return p[0] - q[0]; }); }
+  /* 데이장(한국 10:00~18:00) 봉. 분은 그 거래일 0시를 0으로 셈: −240~239. 본장 밖이라 몸통만 씀. 뒤의 두 칸은 거래량과 꼬리까지의 고가로 튜터의 음전배팅만 씀 (버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로") */
+  function dayBars(x, day) { var a = at(day, -240), z = at(day, 240), o = []; (x || []).forEach(function (b) { if (b.c > 0 && !b.ip && b.t >= a && b.t < z) o.push([Math.round((b.t - a) / 6e4) - 240, b.o, Math.max(b.o, b.c), Math.min(b.o, b.c), b.c, 0, 0, b.v || 0, b.h || b.c]); }); return o.sort(function (p, q) { return p[0] - q[0]; }); }
   /* 지금이 그 장의 몇 분째인지(데이장은 −240~239)와, 그 장의 처음과 끝 */
   function mOf(t, z) { return z.k === "day" ? Math.floor((t - at(z.day, 0)) / 6e4) : et(t).m; }
   function span(z) { var c = close(z.day); return { day: [-240, 240], pre: [240, 570], reg: [570, c], aft: [c, c === 960 ? 1200 : 1020] }[z.k] || null; }
