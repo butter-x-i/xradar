@@ -8,7 +8,7 @@
     var n = X.now(), z = T.z, h = T.next, b = X.bot(), c = T.top[0], hot = c && c.own && c.u >= 80;
     if (hot) return tell(c);                                                                                             // 내 것을 팔 때는 무엇보다 먼저. 사는 말은 봇이 살아 있을 때만
     if (S.live && !X.demo.on && b[0] === "bad") return { h: "봇 폰을 봐 주세요", p: "봇이 보내는 자료가 끊겼어요. 마지막 자료는 " + (S.upd ? X.ago(n - S.upd) : "없음") + "이에요.", b: ["연결 상태 보기", "link"] };
-    if (z.k === "off") return { h: "지금은 쉬는 시간이에요", p: "다음 장은 " + X.day(z.end) + " " + E.hm(z.end) + "에 열려요. 열리면 바로 연습 신호를 봐요." };
+    if (z.k === "off") return { h: "볼 종목부터 골라 두세요", p: "종목을 누르면 볼 값이 떠요. " + X.day(z.end) + " " + E.hm(z.end) + " 데이장부터 바로 봐요." };
     if (c && c.k === "buy") return tell(c);
     if (z.k === "aft" || z.k === "reg" && n >= T.h.out) return { h: "오늘 밤 자동매매는 끝났어요", p: (z.k === "aft" ? "애프터 자동매매는 꺼 뒀어요. " : "") + "가상 자동매매 " + T.end.length + "건, " + X.won(T.real) + "이에요. " + (S.live && !X.demo.on && !X.get("nights", {})[T.d] ? "조금 뒤 채점해서 기록 방에 넣어요." : "기록 방에 모아 뒀어요."), b: ["기록 보기", "book"] };
     if (c) return tell(c);
