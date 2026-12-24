@@ -90,3 +90,5 @@ body.locked main{visibility:hidden}
 @media (max-width:379px){.gapx span{display:block}.gapx i,.gapx br{display:none}.gapx{min-height:3em}.gapx[data-full]{min-height:4.5em}}
 /* 판의 한마디는 큰 차트 아래 튜터가 말하므로 위의 같은 상자는 뺌 (가상으로 들고 있을 때는 남김) */
 .det.said>.card.do{display:none}
+/* 카카오 아이콘: 메인의 .xk와 같은 모양 */
+.nm .xk{position:relative;display:inline-block;width:22px;height:22px;margin:0 3px 0 6px;padding:4px;box-sizing:border-box;line-height:0;vertical-align:middle;background:#FEE500;border-radius:6px}.xk svg{width:14px;height:14px;vertical-align:top}.xk::after{content:"";position:absolute;inset:-10px}

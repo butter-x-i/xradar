@@ -20,7 +20,7 @@
   /* 들고 있는 것 칸의 맨 위 */
   X.ownList = function () {
     if (off()) return ""; var H = W.all(), L = Object.keys(H).sort(function (a, b) { return H[b].t - H[a].t; }); return "<section><h2>내가 진짜로 산 것 <small>이 폰에만 저장</small></h2>" + (L.length ? L.map(function (s) {
-      var on = X.open === s, v = X.live(s).l, g = H[s].avg > 0 && v > 0 ? v / H[s].avg - 1 : null; return '<div class="row" data-a="row" data-s="' + X.esc(s) + '"><div class="rt" role="button" tabindex="0" id="o-' + X.esc(s) + '" aria-expanded="' + on + '"><div class="rk">💼</div><div><span class="nm">' + X.esc(s) + " <small>" + X.px(v) + "</small></span>" + X.ownBox(s) + (X.histBox ? X.histBox(s, on) : "") + X.gapBox(s, on, on) + '</div><div class="gn ' + X.cls(g) + '">' + X.pct(g, 1) + "</div></div>" + (on ? '<div class="det"></div>' : "") + "</div>";
+      var on = X.open === s, v = X.live(s).l, g = H[s].avg > 0 && v > 0 ? v / H[s].avg - 1 : null; return '<div class="row" data-a="row" data-s="' + X.esc(s) + '"><div class="rt" role="button" tabindex="0" id="o-' + X.esc(s) + '" aria-expanded="' + on + '"><div class="rk">💼</div><div><span class="nm">' + X.esc(s) + X.kkIcon(s) + " <small>" + X.px(v) + "</small></span>" + X.ownBox(s) + (X.histBox ? X.histBox(s, on) : "") + X.gapBox(s, on, on) + '</div><div class="gn ' + X.cls(g) + '">' + X.pct(g, 1) + "</div></div>" + (on ? '<div class="det"></div>' : "") + "</div>";
     }).join("") : '<div class="card s">종목 칸의 💼 샀어요를 누르면 여기에 모여요.</div>') + "</section>";
   };
   X.ownNames = function () { return off() ? [] : Object.keys(W.all()).filter(function (s) { return /^[A-Z.]{1,8}$/.test(s); }).slice(0, 10); };

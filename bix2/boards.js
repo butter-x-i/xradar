@@ -123,7 +123,7 @@
   function held(s) { return (T.say || []).filter(function (c) { return c.s === s && c.own; })[0]; }
 
   function detail(id, r, p) {
-    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det">' + (u ? '<a class="go b" style="margin-bottom:12px" href="' + X.esc(u) + '" data-a="kakao" data-s="' + X.esc(r.s) + '">카카오에서 보기</a>' : "") + '<ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
+    var b = B[id], o = own(r.s), c = o && held(r.s), t = c ? { c: "g", a: c.a, b: c.b, nx: c.nx, relay: c.relay } : say(id, r, p), u = X.kakao(r.s), h = '<div class="det">' + X.kkHide(r.s, u) + '<ol class="steps">' + b.st.map(function (n, i) { return '<li class="' + ((r.sig ? 4 : r.step) > i ? "ok" : "") + '">' + n + "</li>"; }).join("") + "</ol>";
     h += '<div class="card do"><b class="' + t.c + '">' + X.esc(t.a) + '</b><p class="s">' + X.esc(t.b) + "</p>" + (t.nx ? '<p class="nx"><b>다음</b> ' + X.esc(t.nx) + "</p>" : "") + X.relay(t.relay) + "</div>";
     h += '<svg class="ch" data-ch="' + X.esc(r.s) + '" data-pl="' + id + '" role="img" aria-label="' + X.esc(r.s) + " 차트와 " + b.t + ' 값"></svg>';
     if (o) h += '<dl class="kv"><dt>가상으로 산 값</dt><dd>' + X.px(o.e) + " · " + o.q + '주</dd><dt>손절</dt><dd class="d">' + X.px(o.stop) + '</dd><dt>1차, 절반 팔기</dt><dd class="u">' + X.px(o.tp1) + '</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(o.tp2) + "</dd><dt>안 팔리면</dt><dd>" + E.hm(T.h.out) + '에 정리</dd></dl><button class="go b" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기</button>';
@@ -132,7 +132,7 @@
   }
   function row(id, r) {
     var p = plan(id, r), o = own(r.s), c = o && held(r.s), t = c || say(id, r, p), on = X.open === r.s;
-    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub tell ' + (c ? "g" : t.c) + '">' + (c || !t || !T.live ? "" : X.badge(mark(r, p, t))) + X.esc(!c && r.sig && mark(r, p, t) === "watch" ? p.why : t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + X.ownBox(r.s) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
+    return '<div class="row' + (r.sig && p && !p.why ? " hot" : "") + '" data-a="row" data-s="' + X.esc(r.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(r.s) + '" aria-expanded="' + on + '"><div class="rk' + (r.step > 2 || r.sig ? " t" : "") + '">' + (r.sig ? 4 : r.step) + '</div><div><span class="nm">' + X.esc(r.s) + X.kkIcon(r.s) + " <small>" + X.px(r.last) + (o ? " · 가상 보유" : "") + '</small></span><div class="sub tell ' + (c ? "g" : t.c) + '">' + (c || !t || !T.live ? "" : X.badge(mark(r, p, t))) + X.esc(!c && r.sig && mark(r, p, t) === "watch" ? p.why : t.a) + "</div>" + (X.histBox ? X.histBox(r.s, on) : "") + X.gapBox(r.s, on, on) + X.ownBox(r.s) + '</div><div class="gn ' + X.cls(r.g) + '">' + X.pct(r.g) + "</div></div>" + (on ? detail(id, r, p) : "") + "</div>";
   }
   /* 뺀 종목은 이름을 남겨서 무엇이 빠졌는지 보이게 */
   function cut() {
