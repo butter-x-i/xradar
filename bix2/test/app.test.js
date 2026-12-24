@@ -173,6 +173,18 @@ const ic = await p.evaluate(() => { const R = [...document.querySelectorAll(".ro
     const tr = (s, m, m2, won) => ({ s, m, m2, e: 2, stop: 1.8, tp1: 2.4, tp2: 2.6, L: 1.9, H: 3, q: 2, risk: 700, won, why: "sl", legs: [[1.8, m2, "sl"]], ret: won > 0 ? .1 : -.1 }), hb = on => now => ({ mode: "paper", t: now / 1e3 - 20, d: "2026-12-21", since: 540, on, end: [tr("GIMB", 649, 697, -834)], nights: {} }), hold = s => Object.assign(tr(s, 700, 0, 0), { legs: [], why: "", last: 2 });
     const e = await open("2026-12-22 02:08", { bars, hb: hb([]) }), q = await gimb(e); ok("봇 장부 뒤에도 다시 들어감", await e.evaluate(() => BX.T.bot) && q.L.length === 2 && q.L[1][1] === 2 && !q.L[1][3], q); await e.context().close(); const f = await open("2026-12-22 02:08", { bars, hb: hb([hold("RAMY"), hold("HOTT")]) }), w = await gimb(f); ok("이미 두 종목이면 안 들어감", w.L.length === 2 && w.L[1][3] === "open", w); await f.context().close();
   },
+  /* 버터 12/24 "여기는 관심으로 누를 그게 없는데?" */
+  async "베타 ☆ 관심과 살 값 알람"() {
+    for (const w of [360, 412]) {
+      const p = await open("2026-12-22 00:56", { hash: "#trade", w }), run = async n => { for (let i = 0; i < n; i++) { await p.clock.runFor(1000); await p.waitForTimeout(25); } }, t = w + " ", B = '.row[data-s="KIMC"] [data-a="star"]', ls = k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || "{}"), k), pic = n => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/star_${n}_${w}.png` }); await run(4);
+      ok(t + "모든 판의 종목 칸에 ☆ 관심", await p.evaluate(() => { const o = []; for (const b of ["all", "tm", "bd", "lo"]) { document.querySelector('.bds button[data-t="' + b + '"]').click(); o.push([...document.querySelectorAll("main .row")].every(r => r.querySelector('[data-a="star"]'))); } document.querySelector('.bds button[data-t="all"]').click(); return o.every(Boolean); })); await p.evaluate(() => document.querySelector(`.row[data-s="KIMC"]`).scrollIntoView({ block: "center" })); await pic("목록");
+      await p.click(B); await pic("칸"); await p.click('[data-dlg="0"]'); await run(1); let W = Object.values(await ls("bx:watch")); ok(t + "값 없이도 담김", W.length === 1 && W[0][0].s === "KIMC" && W[0][0].p > 0 && !(await ls("bx:ping")).KIMC && /★ 관심/.test(await txt(p, B)), W); ok(t + "칸이 안 펼쳐짐", !(await p.evaluate(() => BX.open)));
+      await p.click(B); await p.fill("#sp", "없음"); await p.click('[data-dlg="0"]'); await run(1); ok(t + "글자는 안 받음", !(await ls("bx:ping")).KIMC);
+      await p.click(B); await p.fill("#sp", "$0.5"); await p.click('[data-dlg="0"]'); await run(3); let g = (await ls("bx:ping")).KIMC; ok(t + "아래 값이면 기다림", g && g.p === .5 && g.up === false && !g.hit && /🔔/.test(await txt(p, B)) && !(await p.$("#bxpg")), g);
+      const v = await p.evaluate(() => BX.live("KIMC").l); await p.click(B); await p.fill("#sp", String(+(v * 1.1).toFixed(4))); await p.click('[data-dlg="0"]'); await p.evaluate(() => { const a = JSON.parse(localStorage["bx:ping"]); a.KIMC.up = false; localStorage["bx:ping"] = JSON.stringify(a); }); await run(6); g = (await ls("bx:ping")).KIMC; ok(t + "닿으면 베타에서도 울림", !!(g && g.hit) && /KIMC 살 값/.test(await txt(p, "#bxpg")), g); await pic("울림"); await p.click("#bxpg button");
+      await p.click(B); await p.click('[data-dlg="1"]'); await run(1); ok(t + "빼면 알람도 꺼짐", !(await ls("bx:ping")).KIMC && !Object.keys(await ls("bx:watch")).length && /☆/.test(await txt(p, B))); ok(t + "안 넘침", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok(t + "주문은 안 나감", !p.tg.length); await p.context().close();
+    }
+  },
   /* 버터 12/23 "보유했다라고 누를 수 있는 곳이 없어" · "베타에 그래프들 메인 페이지처럼" */
   async "산 종목 표시와 큰 차트"() {
     for (const w of [360, 412]) {
