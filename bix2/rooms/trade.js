@@ -1,4 +1,4 @@
-/* 방 2 · 매매: 대장판, 살 자리, 들고 있는 것, 직접 주문
+/* 방 2 · 매매: 대장판, 모의 신호, 들고 있는 것, 직접 주문
    앱이 알림을 눌렀을 때 찾는 이름표를 지켜야 해요: button[data-t="all"], .row[data-s="종목"], .det, .det a(카카오) */
 (function () {
   "use strict";
@@ -21,13 +21,13 @@
   }
   function plan(g) {
     var p = g.p, z = g.z, real = X.real(), own = X.mine().some(function (o) { return !o.done && o.s === g.s; });
-    return '<dl class="kv"><dt>살 값</dt><dd>' + X.px(g.px) + " <small>" + g.src + "</small></dd><dt>몇 주</dt><dd>" + z.q + "주 · " + X.num(z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w) + ") · −" + X.num(z.risk) + '원</dd>' + (p.re ? '<dt>다 팔기</dt><dd class="u">' + X.px(p.tp2) + " (" + X.pct(E.RE.tp) + ")</dd>" : '<dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.tp1) + " (" + X.pct(p.w * X.P.tp[0]) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.tp2) + " (" + X.pct(p.w * X.P.tp[1]) + ")</dd>") + "<dt>안 팔리면</dt><dd>" + E.hm(T.oh.out) + "에 정리</dd></dl>" + (g.warn ? '<p class="w" style="margin-bottom:10px">⚠ ' + X.esc(g.warn) + "</p>" : "") +
+    return '<dl class="kv"><dt>모의로 살 값</dt><dd>' + X.px(g.px) + " <small>" + g.src + "</small></dd><dt>몇 주</dt><dd>" + z.q + "주 · " + X.num(z.cost) + '원</dd><dt>손절</dt><dd class="d">' + X.px(p.stop) + " (" + X.pct(-p.w) + ") · −" + X.num(z.risk) + '원</dd>' + (p.re ? '<dt>다 팔기</dt><dd class="u">' + X.px(p.tp2) + " (" + X.pct(E.RE.tp) + ")</dd>" : '<dt>1차, 절반 팔기</dt><dd class="u">' + X.px(p.tp1) + " (" + X.pct(p.w * X.P.tp[0]) + ')</dd><dt>2차, 나머지</dt><dd class="u">' + X.px(p.tp2) + " (" + X.pct(p.w * X.P.tp[1]) + ")</dd>") + "<dt>안 팔리면</dt><dd>" + E.hm(T.oh.out) + "에 정리</dd></dl>" + '<p class="w" style="margin-bottom:10px">' + X.esc(g.warn || g.sc) + "</p>" +
       (g.why ? '<p class="w" style="margin-bottom:10px">' + X.esc(g.why) + "</p>" : "") + '<button class="go" data-a="paper" data-s="' + g.s + '"' + (g.why || own ? " disabled" : "") + ">" + (own ? "가상으로 들고 있어요" : "가상으로 사 보기") + '</button><button class="go b" style="margin-top:8px" data-a="real" data-s="' + g.s + '"' + (g.why ? " disabled" : "") + ">" + (real.ok ? "진짜 주문 문장 만들기" : "진짜 주문은 잠겨 있어요") + "</button>";
   }
   function steps(k) { return '<ol class="steps">' + ["+30% 찍음", "30% 눌림", "바닥 지킴", "돌아섬"].map(function (t, i) { return '<li class="' + (k.step > i ? "ok" : "") + '">' + t + "</li>"; }).join("") + "</ol>"; }
   function detail(r) {
     var g = T.sig.filter(function (x) { return x.s === r.s; })[0], u = kakao(r.s), t = r.play, b = r.k.block.filter(function (x) { return X.WHY[x]; });
-    return '<div class="det">' + X.kkHide(r.s, u) + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트와 타점"></svg>' + X.callist(r) + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 살 때가 아니에요." : b.length ? "가상 장부는 이번에 안 사요: " + b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 살 자리예요.") + "</p>") + "</div>";
+    return '<div class="det">' + X.kkHide(r.s, u) + steps(r.k) + '<svg class="ch" data-ch="' + X.esc(r.s) + '" role="img" aria-label="' + X.esc(r.s) + ' 오늘 밤 1분 차트와 타점"></svg>' + X.callist(r) + (g ? plan(g) : '<p class="s" style="margin-bottom:10px">' + (t ? "가상 장부는 " + X.mt(t.m) + "에 " + X.px(t.e) + "로 샀어요. 지금은 신호가 없어요." : b.length ? "가상 장부는 이번에 빼요: " + b.map(function (x) { return X.WHY[x]; }).join(" · ") + "." : "네 칸이 다 차면 모의 신호예요.") + "</p>") + "</div>";
   }
   function row(r, i) {
     var w = X.tell(r), hot = T.sig.some(function (g) { return g.s === r.s && !g.why; }), on = X.open === r.s, it = r.it || item(r.s);
@@ -49,13 +49,13 @@
     h += '<section class="card"><small>' + (T.live ? "지금 1등" : X.nite(T.d) + " 마지막 1등") + '</small><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="big">' + (firm ? X.esc(B.one) : "없음") + "</span>" + (firm ? '<span class="s">' + X.left(Math.max(1, B.held) * 6e4) + "째 · 2등과 " + Math.round(B.gap * 100) + "%p 차이</span>" : "") + '</div><div style="display:flex;gap:4px;margin:12px 0 8px" aria-hidden="true">';
     for (i = 1; i < 4; i++) h += '<i style="flex:1;height:8px;border-radius:4px;background:' + (firm >= i ? "var(--gold)" : "var(--box)") + '"></i>';
     h += "</div><b>" + FIRM[firm] + '</b><p class="sub" style="margin-top:2px">' + ["+30%를 넘긴 종목이 아직 없어요.", E.hm(E.at(T.d, E.LEAD.firm)) + "이 지나야 등수가 잘 안 바뀌어요.", "2등과 " + Math.round(E.LEAD.gap * 100) + "%p 넘게 벌어지면 굳은 1등이에요.", "등수는 이어져도 값은 자주 내려와요. 바로 사지 말고 30% 눌림을 기다려요."][firm] + "</p></section>";
-    h += "<section><h2>대장판 <small>" + (T.z.k === "day" ? "데이장 · 한투 1분봉" : X.kis() ? "한투 순위 + 레이더" : "레이더에 뜬 종목 안에서") + "</small></h2>" + (rows.length ? '<p class="sub" style="margin-bottom:10px">흰 점은 지금 값이에요. 고점에서 내려올수록 오른쪽으로 가요. <b class="g">금색(−30%)</b>을 넘으면 가장 낮았던 곳에 <b class="e">초록선</b>이 생겨요. 거기서 버티고 다시 오르면 살 자리를 봐요.</p>' + rows.map(row).join("") : '<div class="card s">' + (T.z.k === "off" ? "쉬는 시간이에요. " + E.hm(T.z.end) + "에 데이장이 열리면 여기에 순위가 떠요." : T.z.k === "day" ? (!X.kis() ? "데이장은 한투 키가 있어야 봐요. 메인의 🔑 한투 호가에서 넣어요." : X.dayTried() ? "아직 크게 오른 종목이 없어요." : "한투 1분봉을 받는 중이에요.") : S.rhAt || X.demo.on ? "아직 크게 오른 종목이 없어요." : "1분 시세를 받는 중이에요.") + "</div>") + "</section>";
+    h += "<section><h2>대장판 <small>" + (T.z.k === "day" ? "데이장 · 한투 1분봉" : X.kis() ? "한투 순위 + 레이더" : "레이더에 뜬 종목 안에서") + "</small></h2>" + (rows.length ? '<p class="sub" style="margin-bottom:10px">흰 점은 지금 값이에요. 고점에서 내려올수록 오른쪽으로 가요. <b class="g">금색(−30%)</b>을 넘으면 가장 낮았던 곳에 <b class="e">초록선</b>이 생겨요. 거기서 버티고 다시 오르면 모의 신호를 봐요.</p>' + rows.map(row).join("") : '<div class="card s">' + (T.z.k === "off" ? "쉬는 시간이에요. " + E.hm(T.z.end) + "에 데이장이 열리면 여기에 순위가 떠요." : T.z.k === "day" ? (!X.kis() ? "데이장은 한투 키가 있어야 봐요. 메인의 🔑 한투 호가에서 넣어요." : X.dayTried() ? "아직 크게 오른 종목이 없어요." : "한투 1분봉을 받는 중이에요.") : S.rhAt || X.demo.on ? "아직 크게 오른 종목이 없어요." : "1분 시세를 받는 중이에요.") + "</div>") + "</section>";
     if (rest.length) h += "<section><h2>레이더에 뜬 다른 종목</h2>" + rest.map(plain).join("") + "</section>"; return h;
   }
   function vSig() {
     var h = T.sig.map(function (g) { return '<section class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(g.s) + "</b>" + (g.r.led ? '<span class="tag">대장</span>' : "") + '<span class="tag ' + (g.why ? "w" : "g") + '" style="margin-left:auto">' + (g.why ? "사지 않아요" : g.left + "분 남음") + "</span></div>" + hist(g.s, 1) + X.gapBox(g.s, 1, 1) + '<svg class="ch" data-ch="' + X.esc(g.s) + '" role="img" aria-label="' + X.esc(g.s) + ' 차트와 타점"></svg>' + X.callist(g.r) + plan(g) + "</section>"; }).join("");
     var near = T.rows.filter(function (r) { return r.k.step >= 1 && !r.play && !r.k.block.some(function (b) { return b !== "early"; }); }).sort(function (a, b) { return b.k.step - a.k.step || b.k.dep - a.k.dep; }).slice(0, 5);
-    if (!h) h = '<section class="card"><h3>지금은 살 자리가 없어요</h3><p class="s" style="margin-top:6px">데이장부터 애프터까지 내내 지켜봐요. 30% 넘게 눌린 대장이 바닥을 지키고 돌아서면 바로 떠요.</p></section>';
+    if (!h) h = '<section class="card"><h3>지금은 모의 신호가 없어요</h3><p class="s" style="margin-top:6px">' + (T.z.k === "aft" ? "애프터는 신호를 껐어요. " + X.esc(X.warn("aft", { re: 1 })) : "없는 날은 없는 게 맞아요. 30% 넘게 눌린 대장이 바닥을 지키고 돌아서면 바로 떠요.") + '</p></section>';
     return h + "<section><h2>가까운 후보</h2>" + (near.length ? near.map(row).join("") : '<div class="card s">조건에 가까운 종목이 없어요.</div>') + "</section>";
   }
   function vHold() {
@@ -80,9 +80,9 @@
   X.act.tab = function (a) { X.tab = a.dataset.t; X.draw(); };
   X.act.row = function (a, e) { if (e.target.closest(".det")) return; X.open = X.open === a.dataset.s ? null : a.dataset.s; X.draw(); if (X.open && S.live && !X.demo.on) X.quote([X.open]).then(function () { X.think(); X.draw(true); }); };
   X.act.kakao = function (a) { var u = a.getAttribute("href"); try { if (window.XRN && XRN.kakao2) return XRN.kakao2(a.dataset.s, u); } catch (e) {} location.href = u; };
-  X.act.paper = function (a) { var g = T.sig.filter(function (x) { return x.s === a.dataset.s; })[0]; if (!g || g.why) return X.toast("지금은 살 자리가 아니에요"); X.buy({ s: g.s, px: g.px, stop: g.p.stop, tp1: g.p.tp1, tp2: g.p.tp2 }); X.draw(); };
+  X.act.paper = function (a) { var g = T.sig.filter(function (x) { return x.s === a.dataset.s; })[0]; if (!g || g.why) return X.toast("지금은 모의 신호가 없어요"); X.buy({ s: g.s, px: g.px, stop: g.p.stop, tp1: g.p.tp1, tp2: g.p.tp2 }); X.draw(); };
   X.act.real = function (a) {
-    var g = T.sig.filter(function (x) { return x.s === a.dataset.s; })[0], r = X.real(), m = S.sa && S.sa.mode; if (!g || g.why) return X.toast("지금은 살 자리가 아니에요");
+    var g = T.sig.filter(function (x) { return x.s === a.dataset.s; })[0], r = X.real(), m = S.sa && S.sa.mode; if (!g || g.why) return X.toast("지금은 모의 신호가 없어요");
     if (!r.ok) return X.dlg("<h2>아직 잠겨 있어요</h2><p class='s'>" + X.esc(r.why) + ". 규칙이 좋은지는 가상 매매로 먼저 확인해요.</p>", [["졸업 시험 보기", "b"], ["닫기", null, "b"]]).then(function (v) { if (v) X.go("book"); });
     X.order({ kind: "buy", s: g.s, px: g.px, stop: g.p.stop, note: g.s + " " + g.z.q + "주 사기 · 봇은 " + (m === "real" ? "실전" : "가상") });
   };
@@ -94,7 +94,7 @@
     id: "trade", name: "매매", icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>',
     draw: function () {
       var n = T.sig.filter(function (g) { return !g.why; }).length, k = T.on.length + X.mine().filter(function (o) { return !o.done; }).length + ((S.sa && S.sa.pos) || []).filter(function (x) { return !x.train; }).length;
-      return X.boardBox() + '<div class="chips">' + [].concat([["sig", "살 자리" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.guide(X.tab) + X.board(X.tab) : { all: function () { return X.guide("all") + vAll(); }, sig: vSig, hold: vHold, form: vForm }[X.tab]());
+      return X.boardBox() + '<div class="chips">' + [].concat([["sig", "모의 신호" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.guide(X.tab) + X.board(X.tab) : { all: function () { return X.guide("all") + vAll(); }, sig: vSig, hold: vHold, form: vForm }[X.tab]());
     },
     after: function () { if (X.tab === "form") calc(); }
   });

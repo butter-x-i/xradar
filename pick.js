@@ -5,7 +5,7 @@
   "use strict";
   var C = window.__bxCalc, E = window.BXE, U = window.BXT; if (!C) return;
   var KEY = "bxpick1", ON = { pt: 1 }; try { ON = JSON.parse(localStorage.getItem(KEY)) || ON; } catch (e) {}
-  var LIST = [["pt", "🎯 타점", "준비 · 사기 · 절반 팔기 · 나머지 팔기 · 손절"], ["sr", "받침·벽", "지금 값에서 가장 가까운 아래 받침과 위 벽"], ["key", "핵심 가격", "오늘 고가·저가, 직전 장, 전날 고가"], ["zone", "수요·공급", "급등·급락이 시작된 구간"], ["tr", "추세선", "저점끼리, 고점끼리 이은 선"], ["fib", "되돌림", "오른 폭의 38·50·62%를 되돌린 값"], ["ma", "이평", "5·20·60·120봉 평균"], ["vp", "매물대", "거래가 가장 많이 몰린 값"], ["rd", "라운드", "$0.5, $1처럼 딱 떨어지는 값"], ["pre", "◆ 선매수", "조용한데 큰 매수가 들어온 봉 (참고만)"]];
+  var LIST = [["pt", "🎯 타점", "준비 · 모의 사기 · 절반 팔기 · 나머지 팔기 · 손절"], ["sr", "받침·벽", "지금 값에서 가장 가까운 아래 받침과 위 벽"], ["key", "핵심 가격", "오늘 고가·저가, 직전 장, 전날 고가"], ["zone", "수요·공급", "급등·급락이 시작된 구간"], ["tr", "추세선", "저점끼리, 고점끼리 이은 선"], ["fib", "되돌림", "오른 폭의 38·50·62%를 되돌린 값"], ["ma", "이평", "5·20·60·120봉 평균"], ["vp", "매물대", "거래가 가장 많이 몰린 값"], ["rd", "라운드", "$0.5, $1처럼 딱 떨어지는 값"], ["pre", "◆ 선매수", "조용한데 큰 매수가 들어온 봉 (참고만)"]];
   var DAY = {}, MEMO = {}, PM = {}, css = document.createElement("style");
   css.textContent = ".bx-pick{position:absolute;left:6px;z-index:6;width:min(300px,calc(100% - 12px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#102038;border:1px solid #F5C451;border-radius:12px;color:#E8EEF8;font:13px/1.4 -apple-system,'Noto Sans KR',Roboto,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6)}.bx-pick .h{position:sticky;top:0;display:flex;align-items:center;background:#102038;padding:6px 6px 6px 12px;border-bottom:1px solid #24344F;font-weight:800}.bx-pick .h button{margin-left:auto;background:#1A2D4A;border:0;color:#fff;border-radius:9px;padding:7px 14px;font:inherit}.bx-pick .it{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid #1B2A44;color:inherit;font:inherit;padding:8px 12px;min-height:44px}.bx-pick .it i{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #5B6B86}.bx-pick .it.on i{background:#F5C451;border-color:#F5C451;box-shadow:inset 0 0 0 3px #102038}.bx-pick .it b{display:block;font-size:14px}.bx-pick .it small{color:#A9B5C9;font-size:12px}.bx-pick .now{padding:8px 12px;border-bottom:1px solid #24344F;background:#0B1628}.bx-pick .now b{color:#F5C451;font-size:14px}.bx-pick .now small{display:block;color:#A9B5C9;font-size:12px}.xlc .bx-in.on{background:#F5C451!important;color:#0B1628!important}";
   document.head.appendChild(css);
@@ -35,10 +35,10 @@
     /* 본장의 정해진 시간 밖(데이·프리·애프터)에서는 튜터와 같은 한마디 (버터 12/24 "시간 제한 없이 모든 장이 운영되는 방향으로") */
     if (z0 && z0.k !== "off" && !(z0.k === "reg" && n0 >= H0.mFrom && n0 < H0.mTo) && !(v && (v.sig || v.t && v.t.open)) && window.__bxGuide && (g0 = window.__bxGuide.call(s))) return "<b>" + esc(g0.n + " · " + g0.a) + "</b><small>" + esc(g0.b) + "</small>" + (g0.nx ? "<small>" + esc(g0.nx) + "</small>" : "");
     if (!v) return "<b>봉을 받는 중</b>"; var t = v.t, c = v.L[v.L.length - 1];
-    if (v.sig) return "<b>지금 사는 자리 " + fm(v.sig.p.px) + "</b><small>손절 " + fm(v.sig.p.stop) + " · 절반 " + fm(v.sig.p.tp1) + " · 나머지 " + fm(v.sig.p.tp2) + "</small><small>" + fm(v.sig.lim * 1.01) + "보다 비싸지면 넘겨요</small>";
+    if (v.sig) return "<b>모의 신호 " + fm(v.sig.p.px) + "</b><small>" + (window.BXGD ? BXGD.ENG : "") + "</small><small>손절 " + fm(v.sig.p.stop) + " · 절반 " + fm(v.sig.p.tp1) + " · 나머지 " + fm(v.sig.p.tp2) + "</small><small>" + fm(v.sig.lim * 1.01) + "보다 비싸지면 넘겨요</small>";
     if (t && t.open) return "<b>규칙은 " + fm(t.e) + "에 샀어요 (가상)</b><small>손절 " + fm(t.stop) + " · 절반 " + fm(t.tp1) + " · 나머지 " + fm(t.tp2) + "</small>";
     if (t) return "<b>오늘 밤 타점은 끝났어요</b><small>" + esc(c.name) + " " + fm(c.px) + " · 규칙이 산 값 " + fm(t.e) + "</small>";
-    if (v.say) return "<b>" + esc(v.say.a) + "</b><small>" + esc(v.say.b) + "</small>" + (v.say.nx ? "<small>" + esc(v.say.nx) + "</small>" : "") + (v.m < v.h.mFrom ? "<small>사는 시간은 " + E.hm(v.h.from) + "~" + E.hm(v.h.to) + "이에요</small>" : "");
+    if (v.say) return "<b>" + esc(v.say.a) + "</b><small>" + esc(v.say.b) + "</small>" + (v.say.nx ? "<small>" + esc(v.say.nx) + "</small>" : "") + (v.m < v.h.mFrom ? "<small>모의 신호가 뜨는 시간은 " + E.hm(v.h.from) + "~" + E.hm(v.h.to) + "이에요</small>" : "");
     return "<b>지금은 타점이 없어요</b><small>본장 " + E.hm(E.at(v.zone.day, v.h.mFrom)) + "부터 봐요</small>";
   }
 
@@ -81,7 +81,7 @@
       var v = points(s), COL = { ready: "#A9B5C9", buy: "#F5C451", half: "#FF6B6B", all: "#FF6B6B", stop: "#6CA6FF", time: "#C9D3E3" }, BX = [];
       if (v) {
         var o = v.sig ? v.sig.p : v.t && v.t.open ? { px: v.t.e, stop: v.t.stop, tp1: v.t.tp1, tp2: v.t.tp2 } : null;
-        if (o) { hl(o.px, COL.buy, v.sig ? "지금 사기" : "규칙이 산 값", [], 1.6); hl(o.stop, COL.stop, "손절", [6, 3], 1.6); hl(o.tp1, COL.half, "절반 팔기", [6, 3], 1.6); hl(o.tp2, COL.all, "나머지 팔기", [6, 3], 1.6); }
+        if (o) { hl(o.px, COL.buy, v.sig ? "모의 신호" : "규칙이 산 값", [], 1.6); hl(o.stop, COL.stop, "손절", [6, 3], 1.6); hl(o.tp1, COL.half, "절반 팔기", [6, 3], 1.6); hl(o.tp2, COL.all, "나머지 팔기", [6, 3], 1.6); }
         g.font = "bold 11px sans-serif"; g.textBaseline = "middle";
         v.L.forEach(function (c) { var t = E.at(v.d, c.m); if (t < t0 || t > tz + q.dtb) return; var x = xt(t), y = q.Y(Math.max(q.lo, Math.min(q.hi, c.px))), txt = c.name + (c.k === "ready" ? "" : " " + fm(c.px)), w = g.measureText(txt).width + 12, up = c.k !== "buy" && c.k !== "ready", bx = Math.max(2, Math.min(xe - w - 2, x - w / 2)), by = up ? y - 30 : y + 16;
           for (var k = 0; k < 8 && BX.some(function (r) { return Math.abs(r[1] - by) < 20 && bx < r[0] + r[2] + 2 && r[0] < bx + w + 2; }); k++) by += up ? -20 : 20; by = Math.max(q.T, Math.min(q.PB - 18, by)); BX.push([bx, by, w]);

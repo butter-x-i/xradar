@@ -41,7 +41,12 @@
     return { S: S, k: S.k || { step: 0, block: [] }, T: T, last: A.length ? A[A.length - 1][4] : 0, m: A.length ? A[A.length - 1][0] : 0 };
   }
   function ret(t, C) { var g = 0; t.legs.forEach(function (l) { g += l[0] * l[2]; }); return g * (1 - C.fee) / (t.e * (1 + C.fee)) - 1; }
-  return { run: run, leds: leds, bars: bars, ret: ret, zone: zone, TRAIL: TRAIL, NEAR: NEAR, LATE: LATE };
+  /* 신호를 켜 둔 곳인지 (버터 12/24 1단계: 프리·애프터·본장의 00:00~04:30 밖은 끔). run()은 시험이 그대로 쓰므로 안 고치고, 보여 주는 쪽에서 거름 */
+  function on(t) { return t.z === "day" || t.z === "reg" && t.good; }
+  function live(m, c) { var z = zone(m, c); return z === "day" || z === "reg" && m >= 600 && m < 870 - (960 - c); }
+  /* 비용 뺀 성적, 나란히: butter-team 자료/아이/보고/타점_매매로그_1224.csv */
+  var REC = { reg: "만든 27밤 65번 중 55% 이김, 평균 +5.7% · 새 사흘 밤 9번 중 22%, 평균 −5.5%", day: "데이장은 이 규칙의 성적이 없어요" };
+  return { on: on, live: live, REC: REC, run: run, leds: leds, bars: bars, ret: ret, zone: zone, TRAIL: TRAIL, NEAR: NEAR, LATE: LATE };
 });
 
 /* ═══ 화면 ═══ 앞 화면에서만, 대장 감지 칸 바로 위 */
@@ -49,8 +54,8 @@
   "use strict";
   if (typeof window === "undefined" || !window.document || !window.XRN || !window.BXSP || !window.BXLD || !BXLD.state || !window.BXAC || !BXAC.ask) return;
   var SP = window.BXSP, D = window.BXLD, E = window.BXE, P = E.RH, box = null, HI = {}, told = {}, first = true, key = "", R = [], bad = 0, T0 = 0, ZN = { day: "데이장", pre: "프리장", reg: "본장", aft: "애프터" };
-  /* 시험 성적: 연구/대장조건/살자리_앱그대로_결과.txt */
-  var REC = { star: "27밤 44번 · 이긴 것 61% · 평균 +9%", far: "27밤 21번 · 이긴 것 43% · 평균 −1.3%", all: "27밤 65번 · 이긴 것 55% · 평균 +5.7%", reg: "이 시간대는 시험에서 손해였어요", pre: "프리장은 시험에서 손해였어요", aft: "애프터는 시험에서 손해였어요", day: "데이장은 아직 시험 못 했어요" };
+  /* 끈 장과 그 성적 */
+  var OFF = { pre: "프리장: 만든 27밤 104번 중 38% 이김, 평균 −0.9% · 새 사흘 밤 5번 중 60%, 평균 +8.1%", reg: "00:00~04:30 밖: 만든 27밤 21번 중 38% 이김, 평균 −2.0% · 새 사흘 밤 1번, −2.1%", aft: "애프터: 만든 27밤 120번 중 35% 이김, 평균 −1.7% · 새 사흘 밤 16번 중 25%, 평균 −3.0%" };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function px(v) { return !(v > 0) ? "-" : "$" + (v < 1 ? v.toFixed(4) : v.toFixed(2)); }
   function pct(v) { return (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(0) + "%"; }
@@ -63,8 +68,8 @@
   function think() {
     var s = D.state(), N = s.N, c, L, led, k; if (!N || !N.k || !s.S.length) { R = []; return; } k = N.d + N.k + N.m + "|" + s.S.length + "|" + s.S.reduce(function (a, x) { return a + x.A.length; }, 0); if (k === key) return; key = k;
     c = E.close(N.d); L = s.S.map(function (x) { return { s: x.s, pc: x.pc, d: N.d, A: SP.bars(x.A, c) }; }); led = SP.leds(L, N.m - 1, P.amt);
-    R = L.filter(function (x) { return led[x.s] != null; }).map(function (x) { x.led = led[x.s]; var r = SP.run(x, P, daily(x.s, N.d)), t = r.T[r.T.length - 1]; r.s = x.s; r.t = t && SP.zone(t.sig, c) === N.k || t && !t.why ? t : null; return r; });
-    R.forEach(function (r) { r.T.forEach(function (t) { var id = N.d + r.s + t.sig; if (told[id]) return; told[id] = 1; if (!first && N.m - t.sig <= 2 && D.ring) D.ring(r.s, t.good && t.near !== false ? "Buy spot. " : "Weak spot. "); }); }); first = false;
+    R = L.filter(function (x) { return led[x.s] != null; }).map(function (x) { x.led = led[x.s]; var r = SP.run(x, P, daily(x.s, N.d)), t; r.T = r.T.filter(SP.on); t = r.T[r.T.length - 1]; r.s = x.s; r.t = t && SP.zone(t.sig, c) === N.k || t && !t.why ? t : null; return r; });
+    R.forEach(function (r) { r.T.forEach(function (t) { var id = N.d + r.s + t.sig; if (told[id]) return; told[id] = 1; if (!first && N.m - t.sig <= 2 && D.ring) D.ring(r.s, "Test signal. "); }); }); first = false;
   }
   /* 지금 값: 실시간 로빈 값(live.js)이 있으면 그것 */
   function now(r) { var q = window.BXLV && BXLV.get && BXLV.get(r.s), k = D.state().N.k; return k !== "day" && q && Date.now() - q.t < 3e4 ? q.p : r.last; }
@@ -72,7 +77,7 @@
   function word(r) {
     var N = D.state().N, t = r.t, v = now(r), S = r.S, k = r.k, half, left; if (t) {
       half = t.left === .5; left = t.sig + 1 + SP.LATE - N.m;
-      if (!t.why && !half && left > 0) return v > t.lim * 1.01 ? [40, "x", "이번엔 보내요", "신호 값에서 너무 올랐어요. " + px(t.lim * 1.01) + " 넘으면 쫓지 않아요"] : v <= t.stop ? [40, "x", "이번엔 안 사요", "벌써 손절 값 아래예요"] : [t.good && t.near !== false ? 100 : 80, "b", "살 자리", left + "분 안 · " + px(t.lim * 1.01) + "보다 비싸면 보내요"];
+      if (!t.why && !half && left > 0) return v > t.lim * 1.01 ? [40, "x", "이번엔 보내요", "신호 값에서 너무 올랐어요. " + px(t.lim * 1.01) + " 넘으면 쫓지 않아요"] : v <= t.stop ? [40, "x", "이번엔 빼요", "벌써 손절 값 아래예요"] : [t.good && t.near !== false ? 100 : 80, "b", "모의 신호", left + "분 안 · " + px(t.lim * 1.01) + "보다 비싸면 보내요"];
       if (!t.why) return half ? [70, "h", "샀다면 나머지는 끝까지", "절반은 " + px(t.tp1) + "에 팔았어요. 최고 " + px(t.hi) + "에서 20% 내려온 " + px(Math.max(t.tr, t.stop)) + "에 오면 다 팔아요"] : [60, "h", "샀다면 들고 있어요", px(t.tp1) + "에 절반 팔기 · " + px(t.stop) + "에 손절"];
       return [10, "e", t.why === "sl" ? "손절했어요" : t.why === "tr" ? "나머지까지 팔았어요" : "시간이 돼서 정리했어요", "신호 값 대비 " + pct(SP.ret(t, P.cost)) + " · 이 장에서는 다시 안 봐요"];
     }
@@ -86,17 +91,17 @@
     var t = r.t, v = now(r), off = r.S.H > 0 ? 1 - v / r.S.H : 0, big = w[1] === "b" || w[1] === "h", star = t && t.good && t.near === true, h, m = D.state().N.d;
     h = '<div class="sp-r ' + w[1] + (w[1] === "b" && t.good && t.near !== false ? " g" : "") + '" data-sp="' + esc(r.s) + '"><div class="sp-a"><b>' + esc(r.s) + '</b><span class="sp-t">' + (star && big ? "⭐ " : "") + w[2] + "</span><em>" + px(v) + (big && t ? " · " + pct(v / t.e - 1) : " · 고점 −" + Math.round(Math.max(0, off) * 100) + "%") + "</em></div>";
     if (big) h += '<div class="sp-k"><div><small>신호 ' + D.hm(m, t.sig + 1) + "</small><b>" + px(t.e) + '</b></div><div class="d"><small>손절</small><b>' + px(t.stop) + " <i>−" + Math.round(t.w * 100) + '%</i></b></div><div class="u"><small>절반 팔기</small><b>' + px(t.tp1) + " <i>+" + Math.round(t.w * 200) + "%</i></b></div></div>";
-    h += '<div class="sp-b">' + esc(w[3]) + "</div>"; if (w[1] === "b") h += '<div class="sp-b">나머지 절반은 최고에서 20% 내려올 때까지 가져가요</div><div class="sp-n">' + (!t.good ? "⚠ " + REC[t.z] : t.near === true ? "20일 고점이 가까워요. " + REC.star : t.near === false ? "⚠ 20일 고점이 멀어요. " + REC.far : REC.all) + "</div>"; return h + "</div>";
+    h += '<div class="sp-b">' + esc(w[3]) + "</div>"; if (w[1] === "b") h += '<div class="sp-b">나머지 절반은 최고에서 20% 내려올 때까지 가져가요</div><div class="sp-n">' + (t.near === true ? "20일 고점이 가까워요. " : t.near === false ? "20일 고점이 멀어요. " : "") + SP.REC[t.z] + "</div>"; return h + "</div>";
   }
   function html() {
-    var N = D.state().N, L = R.map(function (r) { return [word(r), r]; }).sort(function (a, b) { return b[0][0] - a[0][0]; }), a = L.filter(function (x) { return x[0][0] >= 10; }).slice(0, 4), h = '<div class="sp-h"><b>🎯 대장 살 자리</b><small>' + (N && N.k ? ZN[N.k] + " · 대장 " + R.length + "종목" : "쉬는 날") + '</small><button type="button" data-spw>왜 30%?</button></div>';
+    var N = D.state().N, L = R.map(function (r) { return [word(r), r]; }).sort(function (a, b) { return b[0][0] - a[0][0]; }), a = L.filter(function (x) { return x[0][0] >= 10; }).slice(0, 4), h = '<div class="sp-h"><b>🎯 대장 모의 신호</b><small>' + (N && N.k ? ZN[N.k] + " · 대장 " + R.length + "종목" : "쉬는 날") + '</small><button type="button" data-spw>왜 30%?</button></div>', off = N && N.k && !SP.live(N.m, E.close(N.d));
+    if (off) return h + L.filter(function (x) { return x[0][1] === "h"; }).slice(0, 4).map(function (x) { return row(x[1], x[0]); }).join("") + '<div class="sp-e"><b>신호를 껐어요.</b> ' + OFF[N.k] + "</div>";
     if (a.length) return h + a.map(function (x) { return row(x[1], x[0]); }).join(""); var n = L.filter(function (x) { return x[0][0] === 5; })[0];
-    return h + '<div class="sp-e">' + (n ? "<b>" + esc(n[1].s) + "</b> " + n[0][3] : "지금은 살 자리를 볼 대장이 없어요") + "</div>";
+    return h + '<div class="sp-e">' + (n ? "<b>" + esc(n[1].s) + "</b> " + n[0][3] : "없음. 지금은 볼 대장이 없어요") + "</div>";
   }
   function shown() { var v = document.querySelector("nav button.on"), x = document.getElementById("xtp"), m = document.getElementById("main"); return !!(m && v && v.dataset.v === "alert" && m.style.display !== "none" && !(x && x.style.display !== "none")); }
   function why() {
-    if (window.bixRules) window.bixRules("왜 30%에서 봐요?", ["30%는 저절로 받쳐 주는 값이 아니에요. 30% 빠졌을 때 바로 사면 217번 평균 +0.1%로 남는 게 없었어요", "30% 넘게 빠진 뒤 바닥을 지키고, 오르는 1분봉이 앞 봉의 꼭대기를 넘을 때 사면 65번 평균 +5.7%였어요", "내린 폭을 바꿔 보면 20%는 +1.8%, 25%는 +2.2%, 30%는 +6.2%, 35%는 +5.2%, 40%는 +2.7%였어요. 그래서 30%예요",
-      "⭐는 최근 20일 고점이 오늘 고점에서 30% 안쪽이라는 뜻이에요. 위에 물린 사람이 적은 자리로 봐요. 44번 중 61%가 이겼고 평균 +9%, 멀면 평균 −1.3%였어요", "신호 뒤 손절 전 최고는 가운데 +17%, 넷에 하나는 +35%, 열에 하나는 +59%를 넘었어요. 그래서 절반만 먼저 팔고 나머지는 끝까지 가져가요", "모든 장에서 떠요. 다만 시험에서 벌었던 시간은 본장 00:00~04:30뿐이에요. 다른 시간의 신호에는 ⚠를 붙여요", "안전하다는 뜻은 아니에요. 열 번 중 네 번은 졌고, 그때는 보통 15% 안팎을 잃었어요. 손절 값을 꼭 지켜요", "값은 로빈후드 기준이에요. 주문은 카카오와 한투 값을 보고 넣어요"]);
+    if (window.bixRules) window.bixRules("왜 30%에서 봐요?", ["아직 돈을 버는 방법이라고 말할 수 없어요. 만든 27밤 65번 중 55% 이김, 평균 +5.7% · 새 사흘 밤 9번 중 22%, 평균 −5.5%였어요. 그래서 모의 신호로만 보여요", "30%는 저절로 받쳐 주는 값이 아니에요. 30% 빠졌을 때 바로 사면 만든 27밤에서도 217번 평균 +0.1%로 남는 게 없었어요", "모의 신호는 30% 넘게 빠진 뒤 바닥을 지키고, 오르는 1분봉이 앞 봉의 꼭대기를 넘을 때 떠요", "30%라는 숫자는 만든 27밤에서 고른 거예요. 새 밤에서도 맞는지는 아직 몰라요", "⭐는 최근 20일 고점이 오늘 고점에서 30% 안쪽이라는 뜻이에요", "프리장, 애프터, 본장의 00:00~04:30 밖은 신호를 껐어요", "값은 로빈후드 기준이에요"]);
   }
   function tap(e) { e.stopPropagation(); if (e.target.closest("[data-spw]")) return why(); var r = e.target.closest("[data-sp]"); if (r && window.bixGoMain) window.bixGoMain(r.dataset.sp); }
   function paint() {
