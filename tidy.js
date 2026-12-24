@@ -58,12 +58,21 @@
   var LD = document.getElementById("lead"), was = "";
   if (LD) new MutationObserver(function () { if (LD.querySelector("[data-rk]")) was = LD.innerHTML; else if (was && LD.dataset.rk) LD.innerHTML = was; }).observe(LD, { childList: true });
 
-  /* ── 줄 맞추기 ── 알림가 · 현재가 · 괴리 · 호가 괴리를 카드 맨 아래 네 칸으로 (글은 원래 줄에서 그대로 베낌) */
+  /* 괴리를 셈한 두 값(로빈·한투 현재가). 앱의 🔀 괴리 화면이 쓰는 글에서 그대로 읽음. 그 화면은 __xD 목록만 보므로 부르는 동안만 화면의 종목으로 바꿔 줌
+     버터 12/24 "내가 언제 괴리에 가격 없애고 호가 넣으라고 했어" */
+  var P2 = {}, p2At = 0;
+  function pair() {
+    if (now() - p2At < 900 || !window.__gapHTML || !window.__gapNow) return P2; p2At = now(); var D0 = window.__xD, m = {}, L = [], o = {}, h = ""; if (!D0) return P2; (D0.items || []).forEach(function (x) { m[x.s] = x; });
+    rows().forEach(function (r) { var s = r.dataset.s; if (window.__gapNow(s) != null) L.push(m[s] || { s: s, url: r.dataset.u || "" }); }); if (!L.length) return P2 = o;
+    try { window.__xD = { items: L, gap: [] }; h = window.__gapHTML(); } catch (e) {} finally { window.__xD = D0; }
+    h.split('<div class="xgr ').slice(1).forEach(function (c) { var s = (/data-g="([^"]+)"/.exec(c) || [])[1], a = /현재가 \(로빈\)<\/small><b>([^<]+)</.exec(c), b = /한투 현재가 ([^<\s]+)/.exec(c); if (a && b && !o[s]) o[s] = [a[1], b[1]]; }); return P2 = o;
+  }
+  /* ── 줄 맞추기 ── 알림가 · 현재가 · 괴리 · 두 값(로빈·한투)을 카드 맨 아래 네 칸으로 (글은 원래 줄에서 그대로 베낌) */
   function lines() {
-    rows().forEach(function (r) {
+    var p2 = pair(); rows().forEach(function (r) {
       if (!r.style.minHeight) r.__h = r.querySelector(":scope > .det") ? 0 : r.offsetHeight; var l = r.querySelector(".sub.xpl"), b = r.querySelector(":scope > .bx-pl"), x, t, h; if (!l) return;
       t = l.textContent; x = /알림가\s*(\S+)\s*·\s*(\S+)\s*(\S+)/.exec(t); if (!x) return; var g = l.querySelector(".xgl"), more = /타점\s*(\$[\d.]+)/.exec(t); var q = g ? g.querySelectorAll("b") : [], w = g && g.querySelector("small"); w = w ? " " + w.textContent.replace(/[()]/g, "") : "";
-      h = "<div><small>알림가</small><b>" + x[1] + "</b></div><div><small>" + x[2] + "</small><b>" + x[3] + "</b></div><div><small>괴리" + w + "</small>" + (q[0] ? q[0].outerHTML : "<b>—</b>") + "</div><div><small>호가 괴리</small>" + (q[1] ? q[1].outerHTML : "<b>—</b>") + "</div>" + (more ? "<div><small>타점</small><b>" + more[1] + "</b></div>" : "");
+      h = "<div><small>알림가</small><b>" + x[1] + "</b></div><div><small>" + x[2] + "</small><b>" + x[3] + "</b></div><div><small>괴리" + w + "</small>" + (q[0] ? q[0].outerHTML : "<b>—</b>") + "</div><div class=\"bx-2p\"><small>로빈 <b>" + (p2[r.dataset.s] || ["—"])[0] + "</b></small><small>한투 <b>" + (p2[r.dataset.s] || ["", "—"])[1] + "</b></small></div>" + (more ? "<div><small>타점</small><b>" + more[1] + "</b></div>" : "");
       if (!b) { b = document.createElement("div"); b.className = "bx-pl"; var d = r.querySelector(":scope > .det"); r.insertBefore(b, d); r.classList.add("bx-td"); } if (b.__h !== h) { b.innerHTML = h; b.__h = h; }
     });
   }
@@ -79,7 +88,7 @@
     R + ">div:nth-child(2)>.sub{order:7;flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 6px}" + R + ">div:nth-child(2)>.sub>b{font-size:15px;font-variant-numeric:tabular-nums}" + R + " .bx-ac{margin:0!important}" + R + " .bx-fl{order:8;flex:0 0 100%}" + R + " .hold{order:9}" + R + ">div:nth-child(2)>.sub.xpl{display:none}" +
     R + ">.r{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:space-between}" + R + ">.r>*{margin:0!important;flex:0 0 100%}" + R + ">.r .xbrow{justify-content:space-between!important}" + R + ">.r .xbrow{gap:2px!important;letter-spacing:-.3px}" + R + ">.r .xbl{display:none}" + R + ">.r svg," + R + ">.r canvas{width:100%!important;max-width:none!important}" + R + ">.r .xb2{width:100%}" + R + ">.r .xbr span{width:28px;font-size:9.5px;text-align:left}" + R + ">.r .xsell{width:100%;text-align:center}" +
     R + ">.r .bx-wb," + R + ">.r .xhb{flex:1 1 0;min-width:0;height:28px;padding:0!important;font-size:11.5px;text-align:center;line-height:1;border-radius:9px}" +
-    R + ">.bx-pl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.bx-pl>div{background:#16243C;border-radius:9px;padding:4px 7px;min-width:0}.bx-pl small{display:block;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;font-size:10.5px;color:#8A9AB3;line-height:1.3}.bx-pl b{display:block;font-size:13.5px;letter-spacing:-.3px;color:#E8EEF8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}" +
+    R + ">.bx-pl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.bx-pl>div{background:#16243C;border-radius:9px;padding:4px 7px;min-width:0}.bx-pl small{display:block;white-space:nowrap;overflow:hidden;letter-spacing:-.4px;font-size:10.5px;color:#8A9AB3;line-height:1.3}.bx-pl b{display:block;font-size:13.5px;letter-spacing:-.3px;color:#E8EEF8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.bx-pl .bx-2p{padding:5px 5px}.bx-pl .bx-2p small{line-height:1.5}.bx-pl .bx-2p b{display:inline;font-size:11.5px}" +
     /* 머리줄: 순위 다섯 칸, 그 아래 [순위 시각 | 알림 기록 | 오늘 관심], [정렬 × 정렬 | 검색] */
     "header>#lead{gap:4px!important}#lead span{background:#101D33;border-radius:9px;padding:3px 0;overflow:hidden}#lead span,#lead span b{font-variant-numeric:tabular-nums}header>#xrk{flex:1 1 0;min-width:0;text-align:left!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}header>#tabs .xh-tab,header>#bxwgo{padding:0 9px!important;height:28px;font-size:12px!important;line-height:1;border-radius:9px!important;margin:0!important;flex:none}" +
     "header>#sorts{flex:0 0 100%!important;display:flex;align-items:center;gap:6px}#sorts .xsort{flex:1 1 0;min-width:0}#sorts .xsort:first-child{flex-grow:1.35;white-space:nowrap}#sorts .xsort select{flex:1 1 0;width:0;min-width:0;max-width:none!important;height:30px!important;border-radius:9px;text-overflow:ellipsis}#sorts .bx-x2{margin:0!important}#sorts .bx-sr{margin:0!important;height:30px;padding:0 9px;border-radius:9px;white-space:nowrap}header{row-gap:5px}" +

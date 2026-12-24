@@ -1,5 +1,5 @@
 /* 괴리: 같은 종목의 로빈후드 값과 한투 값이 얼마나 다른지 (아이, 버터 12/23 00:28 "베타에 괴리 넣어")
-   본 앱과 같은 계산: 괴리 = 로빈 현재가 ÷ 한투 현재가 − 1 · 호가 괴리 = 1호가 가운데끼리. 보여 주기만 하고 규칙, 튜터, 가상 장부는 이 값을 쓰지 않아요
+   본 앱과 같은 계산: 괴리 = 로빈 현재가 ÷ 한투 현재가 − 1, 그 옆에 두 값 (버터 12/24). 보여 주기만 하고 규칙, 튜터, 가상 장부는 이 값을 쓰지 않아요
    카드에는 빈 칸(gapBox)만 넣고 글자는 여기서 채워요. 그래야 1초마다 화면 전체를 다시 그리지 않아요 */
 (function () {
   "use strict";
@@ -19,7 +19,7 @@
   function text(s, full) {
     if (!X.kis()) return "괴리 — 한투 키가 없어요"; var g = X.gap(s), e = K[s] && K[s].err;
     if (!g) return "괴리 — " + (zone() === "off" ? "쉬는 시간이에요" : !exOf(s) ? "거래소를 몰라요" : e ? "한투: " + X.esc(String(e).slice(0, 40)) : "받는 중이에요");
-    return "<span>괴리 " + num(g.g) + ' <small class="m">(' + X.ago(Date.now() - g.t) + ")</small></span><i> · </i><span>호가 괴리 " + (g.h == null ? "—" : num(g.h)) + "</span>" + (full ? "<br>로빈 " + X.px(g.r) + " · 한투 " + X.px(g.k) : "");
+    return "<span>괴리 " + num(g.g) + ' <small class="m">(' + X.ago(Date.now() - g.t) + ")</small></span><i> · </i><span>로빈 " + X.px(g.r) + " · 한투 " + X.px(g.k) + "</span>";
   }
   X.gapBox = function (s, full, fast) { return X.demo.on ? "" : '<div class="sub gapx" data-g="' + X.esc(s) + '"' + (full ? " data-full" : "") + (fast ? " data-fast" : "") + "></div>"; };
   function boxes() { return [].slice.call(document.querySelectorAll("main .gapx[data-g]")).filter(function (n) { return /^[A-Z.]{1,8}$/.test(n.dataset.g); }); }
