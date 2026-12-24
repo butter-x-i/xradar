@@ -108,7 +108,10 @@ const ic = await p.evaluate(() => { const R = [...document.querySelectorAll(".ro
     const a = await open("2026-12-22 00:40"); for (let i = 0; i < 14; i++) { await a.clock.runFor(6e5); await a.waitForTimeout(40); } await a.clock.runFor(2e4); await a.waitForTimeout(80); const b = await open("2026-12-22 03:00"), A = await T(a), B = await T(b); ok("00:40부터 켜 둔 것과 03:00에 처음 연 것의 장부가 같음", JSON.stringify(A.book) === JSON.stringify(B.book) && A.book.length >= 3, { A, B });
     await a.context().close(); await b.context().close(); const c = await open("2026-12-22 06:10"), N = await c.evaluate(() => BX.get("nights", {})), n = N["2026-12-21"]; ok("05:55 뒤에 열면 그 밤이 채점됨", !!n && n.trades.length >= 3 && n.cov >= 3, N);
     const full = E.night(whole(BARS, "2026-12-21"), 1470, E.RH); ok("엔진을 따로 돌린 답과 원까지 같음", n && JSON.stringify(n.trades.map(t => [t.s, t.m, t.won, t.skip])) === JSON.stringify(full.map(t => [t.s, t.m, t.won || 0, t.skip || ""])), n && n.trades);
-    const h = await txt(c, "h1"); ok("아침 첫 줄", /오늘 밤 자동매매는 끝났어요/.test(h), h); await c.context().close(); const d = await open("2026-12-22 14:00"), s = await txt(d); ok("낮에는 지난밤 결과를 보여 줌", /지난밤 가상 자동매매/.test(s) && /12\/21 밤/.test(s) && /사는 시간까지 10시간/.test(s), s.slice(0, 200)); await d.context().close();
+    const h = await txt(c, "h1"); ok("아침 첫 줄", /오늘 밤 자동매매는 끝났어요/.test(h), h); await c.context().close();
+  },
+  async "낮에 보는 지난밤"() {
+    const d = await open("2026-12-22 14:00"), s = await txt(d); ok("낮에는 지난밤 결과를 보여 줌", /지난밤 가상 자동매매/.test(s) && /12\/21 밤/.test(s) && /살 자리를 지켜보는 중/.test(s), s.slice(0, 200)); await d.context().close();
   },
   async "쉬는 날과 일찍 닫는 날"() {
     const a = await open("2026-12-25 20:00"), s = await txt(a, ".hero"); ok("성탄절은 쉬는 시간", /쉬는 시간/.test(s) && /12\/28\(월\) 10:00/.test(s) && /바로 살 자리를 봐요/.test(s), s); await a.context().close();
