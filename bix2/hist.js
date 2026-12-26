@@ -5,7 +5,7 @@
   "use strict";
   var X = window.BX, S = X.S, T = X.T, H = {}, busy = false, last = 0, UP = 1.3, AMT = 5e6, JOIN = 9;                  // 하루에 9배 넘게 뛴 것은 주식 병합으로 보고 뺌
   function count(B, d) {                                                                                                // B = [[날짜, 고가, 종가, 거래량]] → {n, mx, L: [[날짜, 폭]]}. 오늘(d)은 아직 이력이 아니라서 뺌
-    var o = { n: 0, mx: 0, L: [] }, at = -9, i, g; for (i = 1; i < B.length && B[i][0] < d; i++) { g = B[i - 1][2] > 0 ? B[i][1] / B[i - 1][2] : 0; if (!(g >= UP && g < JOIN && B[i][2] * B[i][3] >= AMT)) continue;
+    var o = { n: 0, mx: 0, L: [] }, at = -9, i, g; for (i = 1; i < B.length && B[i][0] < d; i++) { g = B[i - 1][2] > 0 ? B[i][1] / B[i - 1][2] : 0; if (g >= UP && g < JOIN && !o.u) o.u = B[i][0]; if (!(g >= UP && g < JOIN && B[i][2] * B[i][3] >= AMT)) continue;
       if (i - at > 3) { o.n++; o.L.push([B[i][0], g - 1]); } else if (g - 1 > o.L[o.L.length - 1][1]) o.L[o.L.length - 1] = [B[i][0], g - 1]; at = i; if (g - 1 > o.mx) o.mx = g - 1; }
     return o;
   }
@@ -13,6 +13,7 @@
   function face(g) { var w = g.replace(/[^가-힣]/g, ""), e = { "에이스": "🧞‍♂️", "킹": "🫅", "퀸": "👸", "쟈니": "👼", "단골": "🌝", "뜨문": "🌚" }[w.replace(/^(큰|작은)/, "")] || ""; return e + w; }   // 봇은 등급을 이모지 없이 보냄
   function md(d) { return +d.slice(5, 7) + "/" + +d.slice(8); }
   X.hist = function (s) { var h = H[s]; return h && h.d === T.d && h.ok ? h : null; };
+  X.histUp = function (s, d) { var h = H[s]; return h && h.ok ? !!h.u && h.u < d : null; };                                 // 투자 대결의 ChatGPT가 씀: d 전에 하루 +30%가 있었나 (거래대금은 안 봄). 모르면 null
   function info(s) {                                                                                                    // {n, g: 등급 글자, h} · 모르면 n이 null
     var h = X.hist(s), it = S.items.filter(function (x) { return x.s === s; })[0] || {}, n = it.sn > 0 ? it.sn : h ? h.n : null; return { n: n, g: it.sn > 0 && it.gr ? face(String(it.gr)) : h ? grade(n, h.mx) : "", h: h, bad: H[s] && H[s].d === T.d && !H[s].ok };
   }
@@ -31,7 +32,7 @@
     for (i = 0; i < L.length; i += 20) J.push(L.slice(i, i + 20));
     Promise.all(J.map(function (p) { return X.xrn("req", ["https://api.robinhood.com/marketdata/historicals/?symbols=" + p.join(",") + "&interval=day&span=year&bounds=regular"]).then(function (j) {
       p.forEach(function (s) { H[s] = { d: d, t: n, ok: false }; });
-      ((j && j.results) || []).forEach(function (r) { if (!r || !r.symbol) return; var B = (r.historicals || []).filter(function (b) { return !b.interpolated && +b.close_price > 0; }).map(function (b) { return [String(b.begins_at).slice(0, 10), +b.high_price, +b.close_price, +b.volume || 0]; }), c; if (B.length < 2) return; c = count(B, d); H[r.symbol] = { d: d, t: n, ok: true, n: c.n, mx: c.mx, L: c.L, len: B.length }; });
+      ((j && j.results) || []).forEach(function (r) { if (!r || !r.symbol) return; var B = (r.historicals || []).filter(function (b) { return !b.interpolated && +b.close_price > 0; }).map(function (b) { return [String(b.begins_at).slice(0, 10), +b.high_price, +b.close_price, +b.volume || 0]; }), c; if (B.length < 2) return; c = count(B, d); H[r.symbol] = { d: d, t: n, ok: true, n: c.n, mx: c.mx, L: c.L, len: B.length, u: c.u || "" }; });
     }); })).then(function () { busy = false; X.draw(true); }, function () { busy = false; });
   };
   X.histCount = count; X.histGrade = grade;                                                                             // 시험에서 씀

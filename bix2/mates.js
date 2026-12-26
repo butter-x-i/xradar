@@ -6,6 +6,12 @@
   /* rule = 확인 바닥 엔진에서 바꾸는 값, one = 손절폭의 몇 배에서 절반(1이면 다) 팔지, trail = 나머지를 최고에서 얼마 내려오면 팔지 */
   var L = [
     { id: "ai", name: "아이", icon: "🐢", tag: "크게 먹기", rule: {}, half: 2, part: .5, trail: .2, how: "대장이 30% 눌리고 돌아서면 사요. 손절폭의 2배에서 절반을 팔고, 나머지는 최고에서 20% 내려올 때까지 가져가요" },
+    /* 12/28부터 엑스 자리에 와이 (버터 12/26 "X자리에는 이제 y가 들어가야 되는데"), ChatGPT는 새 전략 v1.0 (버터 12/26 "이거 다음 주 앱에 반영해") */
+    { id: "y", name: "와이", icon: "🌱", tag: "음전 버티기", run: wai, half: 1, how: "10시부터 30% 넘게 쏜 종목이 18:00~20:30에 전날 종가 아래로 내려와 10% 안에서 조용하면 골라 두고, 본장이 시작할 때도 전날 종가 아래면 첫 봉에 사요. 손절 없이 05:50에 다 팔아요" },
+    { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "과매도 바닥 전환", run: gpt2, half: 1, how: "1년 안에 하루 30% 넘게 뛴 적 있는 종목이 고점에서 25~40% 빠진 뒤, 저점이 안 낮아지고 거래가 2배로 붙으며 돌아서면 사요. −7%에 손절, +10%에 절반, +20%와 +30%에 4분의 1씩 팔아요. 사는 시간은 00:00~04:30이에요" }
+  ];
+  /* 12/24 밤까지의 전략. 화면에는 안 나오고 되돌려 보기 시험만 씀 */
+  var OLD = [
     { id: "x", name: "엑스", icon: "🅧", tag: "늦은 바닥 줍기", run: late, half: 1, how: "고점에서 2시간이 지나고 30~70% 빠진 종목이 바닥에서 고개를 들 때 사요. +15%에 다 팔고, 바닥보다 5% 아래면 손절해요. 사는 시간은 00:00~04:30이에요" },
     { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "고점 재돌파", run: gpt, half: 1, how: "고점 근처에서 3~12분 쉬다가 거래가 2배로 붙으며 다시 뚫으면 사요. −7%에 손절, +15%에 절반, +30%에 4분의 1을 팔고 나머지는 흐름이 꺾일 때 팔아요" }
   ];
@@ -75,24 +81,63 @@
     }
     return o;
   }
-  /* 그 밤에 산 것. list: [{s, pc, A}] */
-  function night(list, P, d, M) {
-    var on = [], o = [], had = {}; (M.run ? M.run(list, P, d) : list.map(function (x) { var t = play(x.A, x.pc, P, d, M); if (t) t.s = x.s; return t; }).filter(Boolean)).sort(function (a, b) { return a.m - b.m || (a.s < b.s ? -1 : 1); }).forEach(function (t) { on = on.filter(function (x) { return x.open || x.m2 > t.m; }); if (on.length >= MAX || had[t.s]) return; had[t.s] = 1; on.push(t); o.push(t); }); return o;
+  /* ChatGPT 새 전략 "급등주 30% 과매도 후 1분봉 바닥 전환 매수" v1.0 (butter-team 연구/투자대결/GPT_전략_1228.md). x.J = 1년 안에 하루 +30%가 있었나 (null이면 아직 모름)
+     문서에 없는 것 (와이 결정): 당일 거래량 100만 주는 로빈 거래량이 절반쯤이라 P.amt와 같은 비율로 낮춤 · "최근 3개 봉 중 종가가 돌파"는 신호봉 종가가 바로 앞 3개 봉의 종가를 모두 넘는 것으로 봄 · 하루 +30%는 고가 기준(앱의 급등 이력과 같음) · 밤 종료는 05:50 · 이력을 모르면 안 삼 */
+  function gpt2(list, P, d) {
+    var C = P.cost, h = E.hours(d, P), to = 870 - (P.out - h.mOut), need = 1e6 * P.amt / E.RULE.amt, TP = [[.1, .5], [.2, .25], [.3, .25]], o = [];
+    list.forEach(function (x) {
+      var A = x.A, H = 0, sum = 0, i, j, vol = function (b) { return b[5] || (x.V && x.V[b[0]]) || 0; };
+      for (i = 0; i < A.length - 1; i++) {
+        var b = A[i], c = b[4], y = A[i + 1], l5 = Infinity, p5 = Infinity, top = 0, v5 = 0; if (b[2] > H) H = b[2]; sum += vol(b);
+        if (i < 9 || !b[6] || y[0] < 600 || y[0] >= to || sum < need || c < .2 || c > 10 || H < x.pc * 1.3 || c > H * .75 || c < H * .6) continue;
+        for (j = i - 9; j <= i; j++) { if (j > i - 5) l5 = Math.min(l5, A[j][3]); else p5 = Math.min(p5, A[j][3]); } for (j = i - 5; j < i; j++) v5 += vol(A[j]); for (j = i - 3; j < i; j++) top = Math.max(top, A[j][4]);
+        if (l5 < p5 || !(c > top) || !(v5 > 0) || vol(b) < v5 / 5 * 2 || y[0] - b[0] > 3 || y[1] >= c * 1.03) continue;
+        if (x.J == null) { list.wait = 1; break; } if (!x.J) break;
+        o.push(hold(x.s, A, i + 1, y[1] * (1 + C.in), .07, TP, h.mOut, C)); break;
+      }
+    });
+    return o;
   }
-  return { L: L, STAKE: STAKE, MAX: MAX, play: play, night: night };
+  /* 와이 전략 "음전 버티기" (butter-team 연구/투자대결/와이_전략_1228.md). x.W = 데이장부터의 봉 [분(데이장은 음수), 시, 고, 저, 종, 거래량], 꼬리와 거래량이 있는 그대로 */
+  function wai(list, P, d) {
+    var C = P.cost, h = E.hours(d, P), o = [];
+    list.forEach(function (x) {
+      var B = [], pick = 0, top = 0, best = null, i, b, z, y; (x.W || []).forEach(function (b) { if (b[0] < -240 || b[0] >= 390) return; var k = Math.floor(b[0] / 30) * 30, z = B[B.length - 1]; if (!z || z[0] !== k) B.push(z = [k, b[1], b[2], b[3], b[4], 0]); z[2] = Math.max(z[2], b[2]); z[3] = Math.min(z[3], b[3]); z[4] = b[4]; z[5] += b[5]; });
+      for (i = 0; i < B.length && !pick; i++) { z = B[i]; if (!best || z[2] > best[2]) best = z; top = Math.max(top, z[4]); if (z[0] >= 240 && z[4] * z[5] >= 500 && z[4] < x.pc && z[2] / z[3] - 1 < .1 && best[2] >= x.pc * 1.3 && best[4] * best[5] >= 1e4 && top >= x.pc * 1.2) pick = best[4] * best[5]; }
+      if (!pick) return; for (i = 0; i < x.A.length && !x.A[i][6]; i++); y = x.A[i]; if (!y || y[0] > 575 || y[1] >= x.pc || y[1] < .2 || y[1] > 5) return;
+      b = hold(x.s, x.A, i, y[1] * (1 + C.in), 0, [], h.mOut, C); b.pr = pick; o.push(b);
+    });
+    return o;
+  }
+  /* 산 뒤: 손절(sl = 0이면 없음) → 나눠 팔기 TP [[오른 폭, 몫]] → 정리 시간. 산 봉에서는 손절만 봄 */
+  function hold(s, A, i, e, sl, TP, end, C) {
+    var t = { s: s, m: A[i][0], e: e, stop: sl ? e * (1 - sl) : 0, tp: e * (1 + (TP[0] || [0])[0]), why: "", m2: 0, open: false, half: 0 }, left = 1, got = 0, n = 0, i0 = i, b;
+    for (; i < A.length && left; i++) {
+      b = A[i]; t.m2 = b[0]; if (sl && b[3] <= t.stop) { got += Math.min(i === i0 ? e : b[1], t.stop) * (1 - C.stop) * left; left = 0; t.why = "sl"; break; }
+      while (i > i0 && n < TP.length && b[2] >= e * (1 + TP[n][0]) * 1.001) { got += e * (1 + TP[n][0]) * TP[n][1]; left -= TP[n][1]; t.half = t.half || b[0]; if (++n === TP.length) { left = 0; t.why = "tp"; } }
+      if (left && b[0] >= end) { got += b[4] * (1 - C.out) * left; left = 0; t.why = "time"; }
+    }
+    if (left) { b = A[A.length - 1]; got += b[4] * (1 - C.out) * left; t.why = "time"; t.open = b[0] < end; }
+    t.ret = got * (1 - C.fee) / (e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); return t;
+  }
+  /* 그 밤에 산 것. list: [{s, pc, A}] · 같은 분에 셋이 넘으면 pr이 큰 것부터 */
+  function night(list, P, d, M) {
+    var on = [], o = [], had = {}; (M.run ? M.run(list, P, d) : list.map(function (x) { var t = play(x.A, x.pc, P, d, M); if (t) t.s = x.s; return t; }).filter(Boolean)).sort(function (a, b) { return a.m - b.m || (b.pr || 0) - (a.pr || 0) || (a.s < b.s ? -1 : 1); }).forEach(function (t) { on = on.filter(function (x) { return x.open || x.m2 > t.m; }); if (on.length >= MAX || had[t.s]) return; had[t.s] = 1; on.push(t); o.push(t); }); return o;
+  }
+  return { L: L, OLD: OLD, STAKE: STAKE, MAX: MAX, play: play, night: night };
 });
 
 /* ═══ 화면 ═══ 오늘 방의 "투자 대결" 칸 */
 (function () {
   "use strict";
   if (typeof window === "undefined" || !window.BX || !window.BXM) return;
-  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-24", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 날, 그날 18:00 프리장부터. 엑스가 들어와 셋 다 0원부터 다시 (버터 12/24 "공정하지 못하잖아"). 언제 사는지는 저마다의 전략대로
+  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-28", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 날, 그날 18:00 프리장부터. 엑스가 들어와 셋 다 0원부터 다시 (버터 12/24 "공정하지 못하잖아"). 언제 사는지는 저마다의 전략대로. 12/28부터는 와이가 들어오고 ChatGPT 전략이 바뀌어 다시 0원부터 (와이 결정). 12/24 밤 기록은 폰에 그대로 둠
   var GO = M.L.filter(function (m) { return !m.wait; });
   function slim(t) { return { s: t.s, m: t.m, m2: t.m2, e: +t.e.toFixed(4), why: t.why, won: t.won }; }
-  function calc(R, d) { var L = R.map(function (r) { var V = {}, m = (X.S.raw[r.s] || {}).m || {}, k, e; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; } return { s: r.s, pc: r.pc, A: r.A, V: V }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); return o; }
+  function calc(R, d) { var L = R.map(function (r) { var V = {}, W = [], z = E.at(d, 0), m = (X.S.raw[r.s] || {}).m || {}, k, e, n; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; n = Math.floor((+k - z) / 6e4); if (n >= -240 && n < 390) W.push([n, m[k].o, m[k].h, m[k].l, m[k].c, m[k].v]); } W.sort(function (a, b) { return a[0] - b[0]; }); return { s: r.s, pc: r.pc, A: r.A, V: V, W: W, J: X.histUp ? X.histUp(r.s, d) : null }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); o.wait = L.wait || 0; return o; }
   /* 본장이 끝나면(05:55부터) 적음 (core.js의 채점이 부름). 더 많은 종목이나 더 늦은 봉이 잡혔을 때만 다시. ChatGPT는 애프터에도 들고 있을 수 있음 */
   X.mateSave = function (d, R, full, now) {
-    if (d < FROM || full < 3) return; var N = X.get("mates", {}), z = R.reduce(function (a, r) { return Math.max(a, r.lastM || 0); }, 0); if (N[d] && !(full > N[d].cov || full === N[d].cov && z > N[d].to)) return; var c = calc(R, d), o = { at: now, cov: full, to: z, by: {} }; GO.forEach(function (m) { o.by[m.id] = c[m.id].map(slim); }); N[d] = o; X.set("mates", N);
+    if (d < FROM || full < 3) return; var N = X.get("mates", {}), z = R.reduce(function (a, r) { return Math.max(a, r.lastM || 0); }, 0); if (N[d] && !(full > N[d].cov || full === N[d].cov && (z > N[d].to || N[d].wait))) return; var c = calc(R, d), o = { at: now, cov: full, to: z, by: {} }; if (c.wait) o.wait = 1; if (c.wait && N[d] && N[d].wait && full === N[d].cov && z === N[d].to) return; GO.forEach(function (m) { o.by[m.id] = c[m.id].map(slim); }); N[d] = o; X.set("mates", N);
   };
   function all() {
     var N = X.demo.on ? {} : X.get("mates", {}), use = X.demo.on || T.d >= FROM, k = T.d + "|" + T.m + "|" + X.S.ver, now;
@@ -107,6 +152,6 @@
     var P = all(), any = P.some(function (p) { return p.L.length; }), h = '<section id="mates"><h2>투자 대결 <small>모두 가상 · 한 번에 10만원씩</small></h2><div class="card">';
     h += P.map(function (p, i) { var on = open === p.m.id, rank = !any ? "–" : 1 + P.filter(function (q) { return q.sum > p.sum; }).length; return '<button class="mt" data-a="mate" data-id="' + p.m.id + '" aria-expanded="' + on + '"><i>' + rank + "</i><span><b>" + p.m.icon + " " + p.m.name + "</b> <small>" + p.m.tag + "</small><em>" + (p.L.length ? "끝난 것 " + p.end + "건 중 " + p.win + "번 이김" + (p.on ? " · 들고 있는 것 " + p.on : "") : "아직 안 샀어요") + '</em></span><span class="mt-w"><b class="' + X.cls(p.sum) + '">' + X.won(p.sum) + "</b><em>" + (T.live ? "오늘 " : "지난밤 ") + X.won(p.tn) + "</em></span></button>" + (on ? '<div class="mt-d"><p class="sub">' + p.m.how + "</p>" + trades(p) + "</div>" : ""); }).join("");
     h += M.L.filter(function (m) { return m.wait; }).map(function (m) { return '<div class="mt w"><i>·</i><span><b>' + m.icon + " " + m.name + "</b><em>전략을 기다리는 중이에요</em></span></div>"; }).join("");
-    return h + '<p class="sub m" style="margin-top:10px">셋 다 0원에서 12/24 18:00 프리장부터 같이 세요. 사는 시간은 저마다 달라요. 수수료와 밀리는 값을 뺀 돈이에요. 아침 6시 뒤, 그날 밤이 되기 전에 베타를 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
+    return h + '<p class="sub m" style="margin-top:10px">셋 다 0원에서 12/28(월)부터 새로 세요. 지난 대결(12/24 밤)은 아이 +37,318원, 엑스 +15,335원, ChatGPT −16,778원이었어요. 사는 시간은 저마다 달라요. 수수료와 밀리는 값을 뺀 돈이에요. 아침 6시 뒤, 그날 밤이 되기 전에 베타를 한 번 열어야 그 밤이 기록돼요.</p></div></section>';
   };
 })();
