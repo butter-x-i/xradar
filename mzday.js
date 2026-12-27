@@ -1,0 +1,105 @@
+/* ⚡ 마쯔가 시간 막대와 하루 체크리스트 (와이 12/27, 버터 "세로의 긴 바 … 지금 행동해야 되는 것에 라이트닝 효과 … 지금 시점에 마츠가라면 했을 일 … 클릭하면 상세한 행동 지침" · "일일 내가 활동하는 체크리스트")
+   글은 모두 그가 쓴 말과 올린 화면에서. 시각은 한국 시각. 보기와 체크만: 주문·소리·알림·봇은 안 건드림. 체크는 이 폰에만 저장
+   끄기: index.html에서 이 파일 줄 하나를 지움 */
+(function (root) {
+  "use strict";
+  /* [끝(10:00부터 센 분), 시각 글자, 막대 글자, 제목, 한 줄, 할 것 [이름표, 할 일, 근거], 그가 한 것] */
+  var S = [
+    { k: "p", to: 0, h: "준비", n: "볼 종목 고르기", t: "10시 전 · 볼 종목 고르기", d: "새로 급락한 것과 며칠 본 것을 열어 봐요",
+      c: [["p1", "며칠 본 종목을 열어 봤어요", "“모든 봐둔거 많다” 12/21"], ["p2", "새로 급락한 종목을 찾았어요", "“급락주들 새로 생기면 다시 찾아봄” 12/22"], ["p3", "왜 떨어졌는지 봤어요. 뉴스, 공모, 워런트, 병합 날짜", "위험이 있다고 빼지는 않았어요. 티즈는 상장폐지 통지를 받은 종목이었어요"], ["p4", "일봉에서 저점을 여러 번 닿았는지 봤어요", "10/18 “제 매매 특징”"], ["p5", "물린 사람이 많은 값이 어디인지 봤어요", "10/18 “제 매매 특징”"], ["p6", "공매도 수량과 이자율을 봤어요", "10/18 “제 매매 특징”"], ["p7", "더 살 돈을 남겼어요", "“600불에 1400불 물타기 대비두고” 12/21"]],
+      r: ["12/19 화천: 공모 값, 새 주식 수, 워런트 값, 끝나는 날을 하나씩 셈", "12/21 10:07 화천을 사며 “월요일 600달러 시작”"] },
+    { k: "a", to: 65, h: "10시", n: "크게 쏘는 것 보기", t: "10:00~11:05 · 크게 쏘는 것 보기", d: "크게 쏜 차례로 적어 두고, 전날 넘긴 것은 팔지 정해요",
+      c: [["a1", "전날 넘긴 것을 팔지 정했어요", "12/10 10:00 팜미 +6.1%"], ["a2", "크게 쏜 종목을 차례로 적었어요", "그가 산 아베, NFT, 티즈, 머스탱은 11:01이 가장 높았어요"], ["a3", "이미 오른 것은 조금만 샀어요", "“이미 오른건 소액으로만” 12/26"]],
+      r: ["12/17 “카증은 11시에 풀리니 11시에 올게요”", "12/21 10:20 화천 −1.6%에 버림 “매도벽이 어마어마하네”"] },
+    { k: "b", to: 120, h: "11시", n: "꺼진 것에 자리 잡기", t: "11:05~12:00 · 꺼진 것에 자리 잡기", d: "크게 쏘고 전날 값 아래로 내려간 것이 버티는지 봐요",
+      c: [["b1", "크게 쏘고 전날 값 아래로 내려갔어요", "“크게 쏘고 금방 설거지해서 음전간애들” 12/23"], ["b2", "안 흐르고 10분 넘게 버텨요", "“음전 시세에서 안흐르고 10분이상 버티는” 12/23. 더 일찍 들고 있던 적도 있어요(티즈, 아베)"], ["b3", "나쁜 소식 없이 빠졌는지 의심해 봤어요", "“악재가 없는데 패닉셀?” 12/23"], ["b4", "깨지면 나갈 값을 적었어요", "“33깨지면 ㅈㅈ” 12/16"], ["b5", "한 번에 다 넣지 않았어요", "“600불에 1400불 물타기 대비두고” 12/21"]],
+      r: ["12/24 11:24 티즈 평균 0.0880, 전날보다 −15% “음전배팅 본장서 보자”", "12/23 11:48 아베 평균 0.2362 “데이종배 본장에서 만나”"] },
+    { k: "c", to: 360, h: "12시", n: "튀면 전부 팔기", t: "12:00~16:00 · 지켜보다 튀면 전부 팔기", d: "다른 종목을 쫓지 않고, 튀면 팔고 막히면 나와요",
+      c: [["c1", "튀었을 때 전부 팔았어요", "“20-30% 수익구간에서 전량 정리” 10/18. 실제로 이긴 것은 절반이 +4~14%에서 팔렸어요"], ["c2", "매도벽이 두껍거나 단타가 붙으면 나왔어요", "“단타붙음 걍 나간다” 12/21"], ["c3", "버릴 값이 깨지면 버렸어요", "“저점 깨지면 전 포지션 정리”"], ["c4", "더 샀다면 평균 근처나 아래에서만 샀어요", "“불타기는 안해요 아래 오거나 평단근처에만” 11/7"], ["c5", "꼬이는 날은 멈췄어요", "“오늘 자꾸 꼬여서 스톱할랜다” 12/21"]],
+      r: ["12/24 12:49 티즈 “0.15 전량익절”, 약 +70%", "12/24 13:18 허브 “0.13 전량익절”, 약 +29%", "12/21 11:50 GMEX +4.3% “단타붙음 걍 나간다”"] },
+    { k: "d", to: 480, h: "16시", n: "넘길 것 남기기", t: "16:00~18:00 · 데이장 접고 넘길 것 남기기", d: "안 튀고 안 흐른 것만 남기고 나머지는 정리해요",
+      c: [["d1", "넘길 것과 팔 것을 나눴어요", "“너로 종배한다 본장서 보자” 12/23 16:15 NFT"], ["d2", "넘길 것마다 버릴 값을 다시 적었어요", "“저점 깨지면 나갈예정”"], ["d3", "망가진 것은 정리했어요", "“망가져서 걍 빨리 정리했구” 12/23 아베"]],
+      r: ["12/15 16:38 아까 판 종목을 되사서 3분 뒤 +9.2%", "17시가 넘으면 거의 안 삼. 12/9~21에 다섯 번뿐"] },
+    { k: "e", to: 600, h: "18시", n: "안 흐르면 기다리기", t: "18:00~20:00 · 안 흐르면 기다리기", d: "새것을 급히 사지 않고, 든 것이 안 흐르는지 봐요",
+      c: [["e1", "든 것이 안 흐르는지 봤어요", "“안흐른다는거 자체가 80%는 성공한듯” 12/24 18:19 머스탱"], ["e2", "크게 쏘면 바로 팔았어요", "“프리장때 크게 쏘는거 확인후 시장가로 차익실현” 10/18"], ["e3", "그 뒤 거래 많은 종목 중 저점인 것을 둘러봤어요", "10/18 “제 매매 특징”"]],
+      r: ["12/15 18:20 가장 큰돈을 넣은 CDT가 6분 뒤 −18.3%", "12/9~21에 이 시간에 처음 보는 종목을 산 적은 없음"] },
+    { k: "f", to: 810, h: "20시", n: "나눠 모으고 걸어 두기", t: "20:00~23:30 · 나눠 모으고 주문 걸어 두기", d: "살 값의 폭을 정해 나눠 담고, 뉴스로 쏘는 것은 짧게 봐요",
+      c: [["f1", "모을 값의 폭을 적었어요", "“0.21 - 0.23까지” 11/7"], ["f2", "주문을 걸어 두고 쫓지 않았어요", "“조건주문 두고 딴거 보러감” 12/15"], ["f3", "뉴스로 산 것이 틀리면 버렸어요", "“-10%에 걍 버린다” 12/22 디코이"]],
+      r: ["12/15 20:37~22:36 뉴젠을 다섯 번 나눠 모음", "12/22 22:55 파월 맥스 평균 1.67, 화면 값 1.92"] },
+    { k: "g", to: 1200, h: "본장", n: "튀면 팔고 끝", t: "23:30~06:00 · 기다린 것이 튀면 팔고 끝", d: "튀면 전부 팔고 끝내요. 들고 자지 않아요",
+      c: [["g1", "기다린 것이 튀어 전부 팔았어요", "“전량익절” 12/25 01:06 머스탱, 약 +47%"], ["g2", "잘 벌었으면 그만뒀어요", "“돈좀 잘벌었다 싶은 생각들면 그만하기” 12/26"], ["g3", "피곤하면 멈췄고, 들고 자지 않았어요", "“피곤하면 매매 중단 수면매매하지 않기” 12/26"]],
+      r: ["12/25 01:06 머스탱을 팔고 “매매는 여기서 끝낼게요”", "01:30부터 아침까지는 기록이 거의 없음"] }
+  ];
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  /* t(시각) → {i 지금 칸, day 체크를 모으는 날(06:00에 바뀜), off 장이 쉬는 날} */
+  function at(t, E) {
+    var k = new Date(t + 324e5), m = k.getUTCHours() * 60 + k.getUTCMinutes(), d = new Date(t + 324e5 - 216e5), off = !!E && E.zone(t).k === "off", i, x = m >= 600 ? m - 600 : m < 360 ? m + 840 : -1;
+    if (off || x < 0) i = 0; else for (i = 1; i < S.length - 1 && x >= S[i].to; i++);
+    return { i: i, off: off, day: d.toISOString().slice(0, 10) };
+  }
+  var X = { S: S, at: at, all: S.reduce(function (a, s) { return a.concat(s.c.map(function (c) { return c[0]; })); }, []) }; root.BXDAY = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+})(typeof window !== "undefined" ? window : globalThis);
+
+(function () {
+  "use strict";
+  if (typeof document === "undefined" || !document.body || window.__mzday) return; window.__mzday = 1;
+  var D = window.BXDAY, S = D.S, KEY = "bx:mzday", OFF = "bx:mzbar", BETA = /\/bix2\/(index\.html)?$/.test(location.pathname), ST = {}, bar, pop = null, sel = 0, sig = "";
+  try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (!ST || typeof ST !== "object" || Array.isArray(ST)) ST = {};
+  function save() { try { Object.keys(ST).sort().slice(0, -40).forEach(function (k) { delete ST[k]; }); localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+  function hid() { try { return localStorage.getItem(OFF) === "0"; } catch (e) { return false; } }
+  function now() { return D.at(Date.now(), window.BXE); }
+  function got(d) { var o = ST[d] || {}; return D.all.filter(function (k) { return o[k]; }).length; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var css = document.createElement("style");
+  css.textContent = "body.mzr{padding-left:36px}body.mzr>header{margin-left:-36px}body.mzr>main{padding-left:5px;padding-right:6px}body.mzr .bx-pl{gap:3px!important}body.mzr .bx-pl>div{padding:4px 5px!important}#mzb{position:fixed;left:0;width:35px;z-index:4;display:none;flex-direction:column;gap:3px;padding:5px 2px;background:#0B1628;border-right:1px solid #24344F;font-family:-apple-system,'Noto Sans KR',Roboto,sans-serif}body.mzr #mzb{display:flex}" +
+    "#mzb button{white-space:nowrap;letter-spacing:-.3px;flex:1 1 0;min-height:0;width:100%;border:1px solid #24344F;border-radius:9px;background:#13233D;color:#8C9BB4;font:700 11px/1.1 -apple-system,'Noto Sans KR',Roboto,sans-serif;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}#mzb button.dn{color:#5E6E89;background:#0E1A2E}" +
+    "#mzb button.on{flex:7 1 0;border:1.5px solid #F5C451;background:#3A2E0E;color:#FFF3CF;flex-direction:column;gap:7px;animation:mzg 2.6s infinite}#mzb button.on i{position:absolute;inset:-40% 0;background:linear-gradient(180deg,transparent 42%,rgba(255,240,190,.75) 50%,transparent 58%);transform:translateY(-60%);animation:mzs 2.6s infinite}#mzb button.on svg{width:20px;height:24px;flex:none;animation:mzf 2.6s infinite;position:relative}#mzb button.on span{writing-mode:vertical-rl;text-orientation:upright;font-size:15px;font-weight:800;letter-spacing:1px;line-height:1.2;white-space:nowrap;position:relative}#mzb button.on small{font-size:10.5px;color:#F5C451;position:relative}" +
+    "#mzb button.ck{flex:none;height:44px;flex-direction:column;border-color:#34D399;color:#34D399;font-size:11.5px;gap:2px}#mzb button.xx{flex:none;height:26px;border:0;background:none;color:#8C9BB4;font-size:15px}#mzo{position:fixed;left:0;top:46%;z-index:4;width:24px;height:64px;border:1.5px solid #F5C451;border-left:0;border-radius:0 12px 12px 0;background:#3A2E0E;padding:0;display:none}#mzo svg{width:14px;height:18px}" +
+    "@keyframes mzg{0%,100%{box-shadow:0 0 5px rgba(245,196,81,.35)}8%{box-shadow:0 0 20px 3px rgba(255,226,130,.95)}14%{box-shadow:0 0 6px rgba(245,196,81,.4)}20%{box-shadow:0 0 16px 2px rgba(255,226,130,.8)}40%{box-shadow:0 0 7px rgba(245,196,81,.4)}}@keyframes mzs{0%{transform:translateY(-60%)}30%,100%{transform:translateY(60%)}}@keyframes mzf{0%,12%,24%,100%{opacity:1}6%,18%{opacity:.25}}@media(prefers-reduced-motion:reduce){#mzb *{animation:none!important}#mzb button.on i{display:none}}" +
+    "body.mzr:has(.xlc.xlc-fs) #mzb,body.mzr:has(#bxlock) #mzb,body:has(.xlc.xlc-fs) #mzo,body:has(#bxlock) #mzo{display:none!important}" +
+    "#mzp .in{max-height:86%;overflow-y:auto;padding:14px 14px 18px;overscroll-behavior:contain}#mzp h3{margin:0;font-size:18px;line-height:1.35}#mzp .tp{display:flex;align-items:center;gap:8px;margin-bottom:8px}#mzp .tp b{flex:1;font-size:14px;color:#A9B5C9}#mzp .tp button{min-width:44px;height:44px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font-size:15px}" +
+    "#mzp .sl{display:flex;gap:5px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}#mzp .sl button{flex:none;min-height:42px;padding:0 13px;border-radius:21px;border:1px solid #2B3D5C;background:#13233D;color:#A9B5C9;font:700 13.5px/1 -apple-system,'Noto Sans KR',Roboto,sans-serif}#mzp .sl button.on{background:#fff;color:#0B1628}#mzp .sl button.nw{border-color:#F5C451}#mzp .sl button.nw:not(.on){color:#F5C451}" +
+    "#mzp .dd{color:#E8EEF8;margin:4px 0 12px;font-size:15px}#mzp label{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid #24344F;min-height:48px;cursor:pointer}#mzp input{flex:none;width:24px;height:24px;margin:0;accent-color:#34D399}#mzp label span{font-size:15.5px;line-height:1.4;color:#fff}#mzp label small{display:block;font-size:12.5px;color:#A9B5C9;margin-top:2px}#mzp label.ok span{color:#8C9BB4}#mzp h4{margin:16px 0 4px;font-size:14px;color:#F5C451}#mzp .rr{margin:0;padding-left:18px;color:#C9D3E3;font-size:14px;line-height:1.55}" +
+    "#mzp .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mzp .go button{min-height:44px;padding:4px 12px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font:700 14px/1.3 -apple-system,'Noto Sans KR',Roboto,sans-serif;text-align:left}#mzp .go small{display:block;font-weight:400;font-size:12px;color:#A9B5C9}#mzp .go .d{color:#6CA6FF}#mzp .go .u{color:#FF6B6B}#mzp .ft{margin-top:14px;font-size:12.5px;color:#8C9BB4}";
+  document.head.appendChild(css);
+  var BOLT = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M12 1L3 14h6l-2 9 10-14h-6z" fill="#FFE27A" stroke="#F5C451" stroke-width="1"/></svg>';
+  /* 오늘 크게 쏜 차례. 레이더에 뜬 종목의 고점과 전날 값만 봄. 숫자로 자르지 않음 */
+  function shot() {
+    return ((window.__xD && window.__xD.items) || []).map(function (x) { var p = +x.pc, h = Math.max(+x.hi || 0, +x.rh || 0), l = +x.rh; return p > 0 && h > p && l > 0 ? { s: x.s, h: h / p - 1, g: l / p - 1 } : null; }).filter(Boolean).sort(function (a, b) { return b.h - a.h; }).slice(0, 8);
+  }
+  function pct(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%"; }
+  function body() {
+    var n = now(), s = S[sel], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="sl">' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
+    h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
+    var L = sel < 5 && !n.off ? shot() : [];
+    if (L.length) h += "<h4>오늘 레이더에서 크게 쏜 차례</h4><div class='go'>" + L.map(function (x) { return '<button type="button" data-mz="s" data-s="' + esc(x.s) + '">' + esc(x.s) + " <span class='u'>" + pct(x.h) + "</span><small>지금 <span class='" + (x.g < 0 ? "d" : "u") + "'>" + pct(x.g) + "</span>" + (x.g < 0 ? " · 전날 값 아래" : "") + "</small></button>"; }).join("") + "</div>";
+    h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+    var P = Object.keys(ST).filter(function (d) { return d < n.day && got(d); }).sort().slice(-5).reverse();
+    return h + (P.length ? '<p class="ft">지난 체크: ' + P.map(function (d) { return +d.slice(5, 7) + "/" + +d.slice(8) + " " + got(d) + "/" + D.all.length; }).join(" · ") + "</p>" : "") + '<p class="ft">사라는 신호가 아니에요. 그가 글로 올린 매매만 본 것이라 이대로 하면 버는지는 아직 몰라요. 체크는 아침 6시에 새로 시작해요</p>';
+  }
+  function draw() { if (!pop) return; var b = pop.querySelector(".in"), y = b.scrollTop, x = (b.querySelector(".sl") || {}).scrollLeft || 0; b.innerHTML = body(); b.scrollTop = y; var l = b.querySelector(".sl"); l.scrollLeft = x; var a = l.querySelector(".on"); if (a && (a.offsetLeft < l.scrollLeft || a.offsetLeft + a.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = a.offsetLeft - 40; }
+  function open(i) {
+    if (pop && pop.isConnected) return; sel = i; pop = document.createElement("div"); pop.className = "bxpop"; pop.id = "mzp"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "마쯔가라면 지금 할 일"); pop.innerHTML = '<div class="in"></div>';
+    pop.addEventListener("click", function (e) {
+      e.stopPropagation(); var b = e.target.closest("[data-mz]"); if (e.target === pop || b && b.dataset.mz === "x") { pop.remove(); return; } if (!b) return;
+      if (b.dataset.mz === "t") { sel = +b.dataset.i; pop.querySelector(".in").scrollTop = 0; draw(); }
+      if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
+    });
+    pop.addEventListener("change", function (e) { var k = e.target.dataset.c, d = now().day; if (!k) return; var o = ST[d] || (ST[d] = {}); if (e.target.checked) o[k] = Date.now(); else delete o[k]; save(); draw(); paint(); });
+    document.body.appendChild(pop); draw();
+  }
+  bar = document.createElement("div"); bar.id = "mzb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "마쯔가의 하루");
+  bar.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return; if (b.dataset.b === "x") { try { localStorage.setItem(OFF, "0"); } catch (z) {} paint(); return; } open(b.dataset.b === "c" ? now().i : +b.dataset.b); });
+  var tab = document.createElement("button"); tab.id = "mzo"; tab.type = "button"; tab.setAttribute("aria-label", "마쯔가 막대 펴기"); tab.innerHTML = BOLT; tab.addEventListener("click", function (e) { e.stopPropagation(); try { localStorage.removeItem(OFF); } catch (z) {} paint(); });
+  document.body.appendChild(bar); document.body.appendChild(tab);
+  function here() { if (BETA) return true; var v = document.querySelector("nav button.on"), x = document.getElementById("xtp"); return !!v && v.dataset.v === "alert" && !window.__thOn && !(x && x.style.display !== "none"); }
+  function paint() {
+    var on = here(), h = hid(), n = now(), c = got(n.day), g = n.i + "|" + c + "|" + n.day; document.body.classList.toggle("mzr", on && !h); tab.style.display = on && h ? "block" : "none"; if (!on || h) return;
+    var H = document.querySelector("header"), N = document.getElementById("nav"), t = Math.max(0, H ? H.getBoundingClientRect().bottom : 0), b = N ? innerHeight - N.getBoundingClientRect().top : 56; bar.style.top = Math.round(t) + "px"; bar.style.bottom = Math.max(0, Math.round(b)) + "px";
+    if (g === sig) return; sig = g;
+    bar.innerHTML = S.map(function (s, i) { return i === n.i ? '<button type="button" class="on" data-b="' + i + '" aria-label="지금: ' + esc(s.t) + '"><i></i>' + BOLT + "<span>" + esc(s.n) + "</span><small>" + s.h + "</small></button>" : '<button type="button" class="' + (i < n.i ? "dn" : "") + '" data-b="' + i + '" aria-label="' + esc(s.t) + '">' + s.h + "</button>"; }).join("") + '<button type="button" class="ck" data-b="c" aria-label="오늘 체크리스트">☑<span>' + c + "/" + D.all.length + '</span></button><button type="button" class="xx" data-b="x" aria-label="막대 접기">‹</button>';
+  }
+  paint(); setInterval(function () { if (!document.hidden) paint(); }, 1000); addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint);
+  window.__mzOpen = open;
+})();

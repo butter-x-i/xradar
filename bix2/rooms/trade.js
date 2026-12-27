@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var X = window.BX, E = X.E, T = X.T, S = X.S, KX = { XNYS: 200, XNAS: 201, XASE: 202, NYS: 200, NAS: 201, AMS: 202 }, form = { s: "", px: "", stop: "" };
-  X.tab = "all";
+  X.tab = "same";                                                                                                        // 처음 보이는 것은 메인과 같은 종목 (와이 12/27, 버터 "메인에 있는 화면처럼 … 종목을 고대로 동일하게")
   function item(s) { return S.items.filter(function (x) { return x.s === s; })[0]; }
   function kakao(s) { var it = item(s), k = S.rank.filter(function (x) { return x.s === s; })[0]; return it && /^https:/.test(it.url || "") ? it.url : k && KX[k.ex] ? "https://stock.kakaopaysec.com/stock/info/" + KX[k.ex] + "/" + s + "/X?public=true" : table(s); }
   X.kakao = function (s) { return kakao(s); };
@@ -41,6 +41,17 @@
   function plain(it) {                                                                                                   // 대장판에는 없지만 레이더에 뜬 종목
     var g = it.pc > 0 && it.rh > 0 ? it.rh / it.pc - 1 : null, al = it.a || [], a = al[al.length - 1] || {}, on = X.open === it.s, u = kakao(it.s), r = T.by[it.s];
     return '<div class="row" data-a="row" data-s="' + X.esc(it.s) + '"><div class="rt" role="button" tabindex="0" id="r-' + X.esc(it.s) + '" aria-expanded="' + on + '"><div class="rk">·</div><div><span class="nm">' + X.esc(it.s) + X.kkIcon(it.s) + " <small>" + X.px(it.rh) + '</small></span><div class="sub">' + X.esc(a.g || "알림") + (a.t ? " · " + X.ago(X.now() - a.t * 1e3) : "") + "</div>" + hist(it.s, on) + X.gapBox(it.s, on, on) + X.ownBox(it.s) + '</div><div class="gn ' + X.cls(g) + '">' + X.pct(g) + "</div></div>" + (on ? (r ? detail(r) : '<div class="det"><p class="s">1분 시세가 아직 없어서 규칙으로 볼 수 없어요.</p>' + X.kkHide(it.s, u) + "</div>") : "") + "</div>";
+  }
+
+  /* 메인과 같은 종목, 같은 차례(레이더가 준 그대로), 같은 칸: 시각 · 이름 · 오늘 · 알림가/현재가/괴리 · 알림 뒤. 누르면 메인과 같은 차트와 튜터 (와이 12/27) */
+  function mini(s) { var r = T.by[s], A = r && r.A ? r.A.slice(-45) : [], lo = Infinity, hi = 0; if (A.length < 3) return ""; A.forEach(function (b) { lo = Math.min(lo, b[3]); hi = Math.max(hi, b[2]); }); var y = function (v) { return (28 - (v - lo) / (hi - lo || 1) * 26 + 1).toFixed(1); }; return '<svg class="mn" viewBox="0 0 ' + A.length * 2.4 + ' 30" preserveAspectRatio="none" aria-hidden="true">' + A.map(function (b, i) { var c = b[4] >= b[1] ? "#FF5F61" : "#66A0FF", x = (i * 2.4 + 1.2).toFixed(1), a = y(Math.max(b[1], b[4])); return '<path d="M' + x + " " + y(b[2]) + "V" + y(b[3]) + '" stroke="' + c + '" stroke-width=".5"/><rect x="' + (i * 2.4 + .3).toFixed(1) + '" y="' + a + '" width="1.8" height="' + Math.max(.6, y(Math.min(b[1], b[4])) - a).toFixed(1) + '" fill="' + c + '"/>'; }).join("") + "</svg>"; }
+  function twin(it) {
+    var r = T.by[it.s], on = X.open === it.s, al = it.a || [], f = al[0] || {}, z = al[al.length - 1] || {}, p = r && r.last > 0 ? r.last : it.rh, d = it.pc > 0 && p > 0 ? p / it.pc - 1 : null, g = it.rh0 > 0 && p > 0 ? p / it.rh0 - 1 : null, t = it.rh0 > 0 && it.hi > 0 ? Math.max(it.hi, p) / it.rh0 - 1 : null, u = kakao(it.s), k = f.t ? E.hm(f.t * 1e3) : "";
+    return '<div class="row tw" data-a="row" data-s="' + X.esc(it.s) + '"><div class="twt" role="button" tabindex="0" id="r-' + X.esc(it.s) + '" aria-expanded="' + on + '"><div class="twl"><b>' + k + "</b><small>" + (z.t ? X.ago(X.now() - z.t * 1e3) : "") + '</small></div><div class="twm"><span class="nm">' + X.esc(it.s) + X.kkIcon(it.s) + (it.hold ? ' <span class="tag g">보유 중</span>' : "") + '</span><div class="sub">오늘 <b class="' + X.cls(d) + '">' + X.pct(d, 1) + "</b> · " + X.esc(z.g || "알림") + " · 알림 " + (it.n || al.length) + "번</div></div>" + '<div class="twr"><b class="bg ' + (g >= 0 ? "u" : "d") + '">' + X.pct(g, 1) + "</b><small>최고 " + X.pct(t, 1) + "</small>" + mini(it.s) + "</div></div>" +
+      hist(it.s, on) + '<div class="tw3"><div><small>알림가</small><b>' + X.px(it.rh0) + "</b></div><div><small>현재가</small><b>" + X.px(p) + "</b></div><div>" + X.gapBox(it.s, 0) + "</div></div>" + X.ownBox(it.s) + (on ? (r ? detail(r) : '<div class="det"><svg class="ch" data-ch="' + X.esc(it.s) + '" role="img" aria-label="' + X.esc(it.s) + ' 1분 차트"></svg>' + X.kkHide(it.s, u) + "</div>") : "") + "</div>";
+  }
+  function vSame() {
+    var L = S.items || []; return "<section><h2>메인과 같은 종목 <small>" + L.length + "종목 · 새 알림부터</small></h2>" + (L.length ? L.map(twin).join("") : '<div class="card s">' + (T.z.k === "off" ? "쉬는 시간이에요. " + E.hm(T.z.end) + "에 데이장이 열리면 메인과 같은 종목이 떠요." : "아직 레이더에 뜬 종목이 없어요.") + "</div>") + "</section>";
   }
 
   function vAll() {
@@ -94,7 +105,7 @@
     id: "trade", name: "매매", icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>',
     draw: function () {
       var n = T.sig.filter(function (g) { return !g.why; }).length, k = T.on.length + X.mine().filter(function (o) { return !o.done; }).length + ((S.sa && S.sa.pos) || []).filter(function (x) { return !x.train; }).length;
-      return X.boardBox() + '<div class="chips">' + [].concat([["sig", "연습 신호" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.guide(X.tab) + X.board(X.tab) : { all: function () { return X.guide("all") + vAll(); }, sig: vSig, hold: vHold, form: vForm }[X.tab]());
+      return '<button class="same' + (X.tab === "same" ? " on" : "") + '" data-a="tab" data-t="same" aria-pressed="' + (X.tab === "same") + '"><b>메인 종목</b><span>메인과 같은 종목과 차트 · ' + (S.items || []).length + '종목</span></button>' + X.boardBox() + '<div class="chips">' + [].concat([["sig", "연습 신호" + (n ? " " + n : "")], ["hold", "들고 있는 것" + (k ? " " + k : "")], ["form", "직접 주문"]]).map(function (c) { return '<button data-a="tab" data-t="' + c[0] + '" class="' + (X.tab === c[0] ? "on" : "") + '" aria-pressed="' + (X.tab === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" + (X.boards && X.boards.some(function (b) { return b[0] === X.tab; }) ? X.guide(X.tab) + X.board(X.tab) : { same: vSame, all: function () { return X.guide("all") + vAll(); }, sig: vSig, hold: vHold, form: vForm }[X.tab]());
     },
     after: function () { if (X.tab === "form") calc(); }
   });

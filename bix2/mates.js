@@ -7,11 +7,13 @@
   var L = [
     { id: "ai", name: "아이", icon: "🐢", tag: "크게 먹기", rule: {}, half: 2, part: .5, trail: .2, how: "대장이 30% 눌리고 돌아서면 사요. 손절폭의 2배에서 절반을 팔고, 나머지는 최고에서 20% 내려올 때까지 가져가요" },
     /* 12/28부터 엑스 자리에 와이 (버터 12/26 "X자리에는 이제 y가 들어가야 되는데"), ChatGPT는 새 전략 v1.0 (버터 12/26 "이거 다음 주 앱에 반영해") */
-    { id: "y", name: "와이", icon: "🌱", tag: "음전 버티기", run: wai, half: 1, how: "10시부터 30% 넘게 쏜 종목이 18:00~20:30에 전날 종가 아래로 내려와 10% 안에서 조용하면 골라 두고, 본장이 시작할 때도 전날 종가 아래면 첫 봉에 사요. 손절 없이 05:50에 다 팔아요" },
+/* 와이 전략을 "음전 버티기"에서 마쯔가 따라하기로 (버터 12/27 "그 전략들 짜서 월요일부터 … 테스트 진행할 수 있도록"). 앞 전략은 OLD에 남김 */
+    { id: "y", name: "와이", icon: "🌱", tag: "마쯔가 따라하기", run: mzz, half: 1, how: "10시부터 크게 쏘고 전날 값 아래로 꺼진 종목이 10분 넘게 안 흐르면 데이장에서 사요. 크게 쏜 것부터 봐요. +20%에 다 팔고, 버틴 저점이 깨지면 버려요. 안 튀고 안 흐르면 본장까지 보고, 01:30에는 정리해요" },
     { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "과매도 바닥 전환", run: gpt2, half: 1, how: "1년 안에 하루 30% 넘게 뛴 적 있는 종목이 고점에서 25~40% 빠진 뒤, 저점이 안 낮아지고 거래가 2배로 붙으며 돌아서면 사요. −7%에 손절, +10%에 절반, +20%와 +30%에 4분의 1씩 팔아요. 사는 시간은 00:00~04:30이에요" }
   ];
   /* 12/24 밤까지의 전략. 화면에는 안 나오고 되돌려 보기 시험만 씀 */
   var OLD = [
+    { id: "y0", name: "와이", icon: "🌱", tag: "음전 버티기", run: wai, half: 1, how: "10시부터 30% 넘게 쏜 종목이 18:00~20:30에 전날 종가 아래로 내려와 10% 안에서 조용하면 골라 두고, 본장이 시작할 때도 전날 종가 아래면 첫 봉에 사요. 손절 없이 05:50에 다 팔아요" },
     { id: "x", name: "엑스", icon: "🅧", tag: "늦은 바닥 줍기", run: late, half: 1, how: "고점에서 2시간이 지나고 30~70% 빠진 종목이 바닥에서 고개를 들 때 사요. +15%에 다 팔고, 바닥보다 5% 아래면 손절해요. 사는 시간은 00:00~04:30이에요" },
     { id: "gpt", name: "ChatGPT", icon: "🤖", tag: "고점 재돌파", run: gpt, half: 1, how: "고점 근처에서 3~12분 쉬다가 거래가 2배로 붙으며 다시 뚫으면 사요. −7%에 손절, +15%에 절반, +30%에 4분의 1을 팔고 나머지는 흐름이 꺾일 때 팔아요" }
   ];
@@ -109,6 +111,23 @@
     });
     return o;
   }
+  /* 와이 전략 "마쯔가 따라하기" (butter-team 연구/투자대결/와이_전략_1228.md). x.W = 데이장부터의 1분봉
+     그의 글: 10~11시 근처에 크게 쏘고 음전, 안 흐르고 10분 이상, 20~30%에서 전량, 저점 깨지면 버림, 본장까지, 들고 자지 않음
+     와이가 채운 숫자: 크게 = 그가 산 넷 중 가장 작은 +88% · 쏜 고점은 12:00 전 · 사는 시간 18:00 전 · 정리 01:30(그의 기록이 끊기는 때) · 0.2달러 아래는 밀리는 값을 3%로 */
+  function mzz(list, P) {
+    var C = P.cost, END = 690, o = [];
+    list.forEach(function (x) {
+      var W = (x.W || []).filter(function (b) { return b[0] >= -240 && b[0] < 960; }), H = 0, Hm = 0, L = 0, Lm = 0, i, j, b, y, e, t, tp, got, s; if (!(x.pc > 0)) return;
+      for (i = 0; i < W.length - 1; i++) {
+        b = W[i]; if (b[0] >= 240) return; if (b[2] > H) { H = b[2]; Hm = b[0]; L = 0; } if (!L || b[3] < L) { L = b[3]; Lm = b[0]; }
+        y = W[i + 1]; if (Hm > -120 || H < x.pc * 1.88 || b[4] >= x.pc || b[0] - Lm < 10 || y[0] >= 240 || y[1] >= x.pc || y[1] <= L) continue;
+        s = y[1] < .2 ? .03 : C.in; e = y[1] * (1 + s); tp = e * 1.2; t = { s: x.s, m: y[0], e: e, stop: L, tp: tp, why: "", m2: y[0], open: false, half: 0, pr: H / x.pc };
+        for (j = i + 1; j < W.length && !t.why; j++) { b = W[j]; t.m2 = b[0]; if (b[3] < L) { got = Math.min(b[1], L) * (1 - Math.max(s, C.stop)); t.why = "sl"; } else if (j > i + 1 && b[2] >= tp * 1.001) { got = tp; t.why = "tp"; } else if (b[0] >= END) { got = b[4] * (1 - Math.max(s, C.out)); t.why = "time"; } }
+        if (!t.why) { got = W[W.length - 1][4] * (1 - Math.max(s, C.out)); t.why = "time"; t.open = true; } t.ret = got * (1 - C.fee) / (e * (1 + C.fee)) - 1; t.won = Math.round(t.ret * STAKE); o.push(t); return;
+      }
+    });
+    return o;
+  }
   /* 산 뒤: 손절(sl = 0이면 없음) → 나눠 팔기 TP [[오른 폭, 몫]] → 정리 시간. 산 봉에서는 손절만 봄 */
   function hold(s, A, i, e, sl, TP, end, C) {
     var t = { s: s, m: A[i][0], e: e, stop: sl ? e * (1 - sl) : 0, tp: e * (1 + (TP[0] || [0])[0]), why: "", m2: 0, open: false, half: 0 }, left = 1, got = 0, n = 0, i0 = i, b;
@@ -131,10 +150,10 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || !window.BX || !window.BXM) return;
-  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-28", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 날, 그날 18:00 프리장부터. 엑스가 들어와 셋 다 0원부터 다시 (버터 12/24 "공정하지 못하잖아"). 언제 사는지는 저마다의 전략대로. 12/28부터는 와이가 들어오고 ChatGPT 전략이 바뀌어 다시 0원부터 (와이 결정). 12/24 밤 기록은 폰에 그대로 둠
+  var X = window.BX, E = X.E, T = X.T, M = window.BXM, FROM = "2026-12-28", open = "", memo = { k: "" }, WHY = { sl: "손절", tp: "다 팖", tr: "최고에서 내려와 팖", time: "시간 끝" };   // FROM = 대결을 시작한 날, 와이는 그날 10:00 데이장부터, 나머지는 18:00 프리장 뒤. 엑스가 들어와 셋 다 0원부터 다시 (버터 12/24 "공정하지 못하잖아"). 언제 사는지는 저마다의 전략대로. 12/28부터는 와이가 들어오고 ChatGPT 전략이 바뀌어 다시 0원부터 (와이 결정). 12/24 밤 기록은 폰에 그대로 둠
   var GO = M.L.filter(function (m) { return !m.wait; });
   function slim(t) { return { s: t.s, m: t.m, m2: t.m2, e: +t.e.toFixed(4), why: t.why, won: t.won }; }
-  function calc(R, d) { var L = R.map(function (r) { var V = {}, W = [], z = E.at(d, 0), m = (X.S.raw[r.s] || {}).m || {}, k, e, n; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; n = Math.floor((+k - z) / 6e4); if (n >= -240 && n < 390) W.push([n, m[k].o, m[k].h, m[k].l, m[k].c, m[k].v]); } W.sort(function (a, b) { return a[0] - b[0]; }); return { s: r.s, pc: r.pc, A: r.A, V: V, W: W, J: X.histUp ? X.histUp(r.s, d) : null }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); o.wait = L.wait || 0; return o; }
+  function calc(R, d) { var L = R.map(function (r) { var V = {}, W = [], z = E.at(d, 0), m = (X.S.raw[r.s] || {}).m || {}, k, e, n; for (k in m) { e = E.et(+k); if (e.d === d) V[e.m] = m[k].v; n = Math.floor((+k - z) / 6e4); if (n >= -240 && n < 960) W.push([n, m[k].o, m[k].h, m[k].l, m[k].c, m[k].v]); } W.sort(function (a, b) { return a[0] - b[0]; }); return { s: r.s, pc: r.pc, A: r.A, V: V, W: W, J: X.histUp ? X.histUp(r.s, d) : null }; }), o = {}; GO.forEach(function (m) { o[m.id] = M.night(L, X.P, d, m); }); o.wait = L.wait || 0; return o; }
   /* 본장이 끝나면(05:55부터) 적음 (core.js의 채점이 부름). 더 많은 종목이나 더 늦은 봉이 잡혔을 때만 다시. ChatGPT는 애프터에도 들고 있을 수 있음 */
   X.mateSave = function (d, R, full, now) {
     if (d < FROM || full < 3) return; var N = X.get("mates", {}), z = R.reduce(function (a, r) { return Math.max(a, r.lastM || 0); }, 0); if (N[d] && !(full > N[d].cov || full === N[d].cov && (z > N[d].to || N[d].wait))) return; var c = calc(R, d), o = { at: now, cov: full, to: z, by: {} }; if (c.wait) o.wait = 1; if (c.wait && N[d] && N[d].wait && full === N[d].cov && z === N[d].to) return; GO.forEach(function (m) { o.by[m.id] = c[m.id].map(slim); }); N[d] = o; X.set("mates", N);

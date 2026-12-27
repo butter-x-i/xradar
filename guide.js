@@ -79,7 +79,7 @@
   /* 지금 할 일 한 줄 (버터 12/24 "행동가이드를 같이 띄워"). 안 들고 있을 때는 v로, 들고 있을 때는 k로. 신호는 다시 켜는 조건을 채울 때까지 사지 않는 쪽으로만 말함 */
   function todo(c, held) {
     if (held) { if (c.t) return c.t; var s = c.stop > 0 ? fm(c.stop) : "", cut = s ? s + " 아래로 1분봉이 끝나면 전부 팔아요" : "손절 값부터 정해요";
-      return c.k === "out" ? (c.px >= c.stop ? "더 사지 않아요. 아직 안 팔았으면 '손절 새로 잡기'를 눌러요" : "남은 주식을 전부 팔아요. 더 사지 않아요") : c.k === "warn" ? "팔 준비를 해요. 이 1분봉이 " + s + " 아래로 끝나면 전부 팔아요" : c.k === "half" ? "지금 3분의 1을 팔아요. 나머지는 " + cut : c.k === "low" ? "더 사지 않아요. " + cut : c.k === "near" ? fm(c.res) + "에 3분의 1 팔 주문을 걸어 둬요. " + cut : "그대로 들고 있어요. " + fm(c.res) + "에 오면 3분의 1을 팔고, " + cut; }
+      return c.k === "out" ? (c.px >= c.stop ? "더 사지 않아요. 아직 안 팔았으면 '손절 새로 잡기'를 눌러요" : "남은 주식을 전부 팔아요. 더 사지 않아요") : c.k === "warn" ? "팔 준비를 해요. 이 1분봉이 " + s + " 아래로 끝나면 전부 팔아요" : c.k === "half" ? "지금 3분의 1을 팔아요. 나머지는 " + cut : c.k === "low" ? "더 사지 않아요. " + cut : c.k === "near" ? fm(c.res) + "에 팔 주문을 걸어 둬요. " + cut : "그대로 들고 있어요. " + fm(c.res) + "에 오면 매도벽을 보고, " + cut; }
     var B = c.box || [], f = function (r) { var x = B.filter(function (z) { return r.test(z[0]); })[0]; return x ? x[1] : ""; }, t = f(/팔 값|팔기/), l = f(/^손절/);
     return c.v === "buy" ? "사지 마세요. " + (t ? t + "에 " + (l ? "먼저 닿는지, " + l + "가 먼저 깨지는지" : "닿는지") + " 지켜보기만 해요" : "지켜보기만 해요") : c.v === "wait" ? "사지 마세요. " + ((l = f(/^(연습 값|전날 종가|첫 반등|바닥)/)) ? l + "에 닿으면 다시 열어 봐요. 그 전에는 따라 사지 않아요" : "따라 사지 않아요") : "사지 말고 넘겨요. 이미 샀다면 아래 '들고 있어요'를 눌러요";
   }
@@ -143,7 +143,7 @@
   function say(s) {
     var avg = avgOf(s), px = price(s), L = lev(s), n = Date.now(); if (!(avg > 0) || !(px > 0)) return null;
     var o = state(s, avg, px), c = G.hold({ px: px, avg: avg, stop: o.stop, p0: o.p0, out: o.out ? hm(o.out) : "", M: L && L.M, left: 60 - Math.floor(n / 1e3) % 60 }), z = o.log[o.log.length - 1];
-    if (window.BXMZ) { var h9 = window.BXE && BXE.zone(n), u; if (!(o.hi >= c.g)) { o.hi = c.g; save(); } u = c.k === "out" || c.k === "warn" ? null : BXMZ.own({ g: c.g, hi: o.hi, pre: !!h9 && h9.k === "pre", ds: !!h9 && h9.k === "day", day: (n - o.t) / 864e5 }); if (u) { c.k = u.k; c.t = u.t; c.a = u.a; c.b = u.b; c.nx = "오르는 중에는 더 사지 않아요"; } else if (c.k === "half" && c.g > 0) { c.a = "3분의 1 먼저 팔아요"; c.b = fm(c.res) + "부터 물린 사람이 파는 자리예요. 나머지는 20~30%에서 나눠 팔아요"; } else { c.b = c.b.replace("절반 주문을", "나눠 팔 주문을").replace("절반은 여기서", "3분의 1은 여기서"); c.nx = c.k !== "keep" ? c.nx : c.g > 0 ? "20%부터 나눠 팔아요. 오르는 중에는 더 사지 않아요" : c.nx.replace("절반 챙겨요", "3분의 1 먼저 팔아요"); } }
+    if (window.BXMZ) { var h9 = window.BXE && BXE.zone(n), u; if (!(o.hi >= c.g)) { o.hi = c.g; save(); } u = c.k === "out" || c.k === "warn" ? null : BXMZ.own({ g: c.g, hi: o.hi, pre: !!h9 && h9.k === "pre", ds: !!h9 && h9.k === "day", day: (n - o.t) / 864e5, red: !!(h9 && h9.k === "day" && avg < dayPc(s)) }); if (u) { c.k = u.k; c.t = u.t; c.a = u.a; c.b = u.b; c.nx = "오르는 중에는 더 사지 않아요"; } else if (c.k === "half" && c.g > 0) { c.a = "파는 사람이 몰리는 자리예요"; c.b = fm(c.res) + "부터예요. 매도벽이 두꺼우면 마쯔가는 조금 먹고도 나왔어요"; c.t = "매도벽을 보고 정해요. 두꺼우면 팔고 나오고, 뚫으면 20~30%까지 봐요"; } else { c.b = c.b.replace("절반 주문을", "팔 주문을"); c.nx = c.k !== "keep" ? c.nx : c.g > 0 ? "20~30%에서 전부 팔아요. 오르는 중에는 더 사지 않아요" : c.nx.replace("절반 챙겨요", "매도벽을 봐요"); } }
     if (!z || z[1] !== c.a) { o.log = o.log.concat([[n, c.a]]).slice(-6); save(); } c.o = o; c.px = px; c.todo = G.todo(c, 1); return c;
   }
   var css = document.createElement("style");
