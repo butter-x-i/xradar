@@ -7,7 +7,7 @@
   function look(B, pc, n) {
     var H = 0, Ht = 0, L = 1 / 0, Lt = 0, R = 0, last = 0, a = 0, b = 0; if (!B.length || !(pc > 0)) return null;
     B.forEach(function (x) { if (x.h > H) { H = x.h; Ht = x.t; L = 1 / 0; } if (x.l < L) { L = x.l; Lt = x.t; } if (x.c < pc && last >= pc || x.c < pc && !R) R = x.t; if (x.c >= pc) R = 0; last = x.c; if (x.t >= n - 6e5) a += x.v * x.c; else if (x.t >= n - 18e5) b += x.v * x.c; });
-    return { H: H, Ht: Ht, L: L, Lt: Lt, last: last, up: H / pc - 1, g: last / pc - 1, red: last < pc, held: Math.max(0, Math.floor((n - Lt) / 6e4) - 1), off: last / L - 1, v10: a, v20: b / 2, pc: pc };
+    return { H: H, Ht: Ht, L: L, Lt: Lt, last: last, up: H / pc - 1, g: last / pc - 1, red: last < pc, held: Math.max(0, Math.floor((n - Math.max(Lt, R)) / 6e4) - 1), off: last / L - 1, v10: a, v20: b / 2, pc: pc };
   }
   /* 산 기록(오래된 것부터 [k, p, q])에서 마지막에 산 것이 평균을 올렸나 → [전 평균, 새 평균] */
   function raised(T) { var q = 0, c = 0, r = null; T.forEach(function (x) { var n = x.q > 0 ? x.q : 1; if (x.k === "b" && x.p > 0) { var a = q > 0 ? c / q : 0; q += n; c += x.p * n; r = a > 0 && x.p > a ? [a, c / q] : null; } else if (x.k === "s") { var f = x.q > 0 && q > 0 ? Math.min(1, x.q / q) : 1; q -= q * f; c -= c * f; if (q < 1e-9) q = c = 0; r = null; } }); return q > 0 ? r : null; }
