@@ -12,7 +12,7 @@
       c: [["a1", "전날 넘긴 것을 팔지 정했어요", "12/10 10:00 팜미 +6.1%"], ["a2", "크게 쏜 종목을 차례로 적었어요", "그가 산 아베, NFT, 티즈, 머스탱은 11:01이 가장 높았어요"], ["a3", "이미 오른 것은 조금만 샀어요", "“이미 오른건 소액으로만” 12/26"]],
       r: ["12/17 “카증은 11시에 풀리니 11시에 올게요”", "12/21 10:20 화천 −1.6%에 버림 “매도벽이 어마어마하네”"] },
     { k: "b", to: 120, h: "11시", n: "꺼진 것에 자리 잡기", t: "11:05~12:00 · 꺼진 것에 자리 잡기", d: "크게 쏘고 전날 값 아래로 내려간 것이 버티는지 봐요",
-      c: [["b1", "크게 쏘고 전날 값 아래로 내려갔어요", "“크게 쏘고 금방 설거지해서 음전간애들” 12/23"], ["b2", "안 흐르고 10분 넘게 버텨요", "“음전 시세에서 안흐르고 10분이상 버티는” 12/23. 더 일찍 들고 있던 적도 있어요(티즈, 아베)"], ["b3", "나쁜 소식 없이 빠졌는지 의심해 봤어요", "“악재가 없는데 패닉셀?” 12/23"], ["b4", "깨지면 나갈 값을 적었어요", "“33깨지면 ㅈㅈ” 12/16"], ["b5", "한 번에 다 넣지 않았어요", "“600불에 1400불 물타기 대비두고” 12/21"]],
+      c: [["b1", "크게 쏘고 전날 값 아래로 내려갔어요", "“크게 쏘고 금방 설거지해서 음전간애들” 12/23"], ["b2", "안 흐르고 15분 넘게 버텨요", "“음전 시세에서 안흐르고 10분이상 버티는” 12/23. 15분은 버터가 정했어요. 더 일찍 들고 있던 적도 있어요(티즈, 아베)"], ["b3", "나쁜 소식 없이 빠졌는지 의심해 봤어요", "“악재가 없는데 패닉셀?” 12/23"], ["b4", "깨지면 나갈 값을 적었어요", "“33깨지면 ㅈㅈ” 12/16"], ["b5", "한 번에 다 넣지 않았어요", "“600불에 1400불 물타기 대비두고” 12/21"]],
       r: ["12/24 11:24 티즈 평균 0.0880, 전날보다 −15% “음전배팅 본장서 보자”", "12/23 11:48 아베 평균 0.2362 “데이종배 본장에서 만나”"] },
     { k: "c", to: 360, h: "12시", n: "튀면 전부 팔기", t: "12:00~16:00 · 지켜보다 튀면 전부 팔기", d: "요즘(12/23~24)은 든 것을 지켜보다 튀면 팔았어요. 12/9~21에는 이때도 짧게 사고팔았어요",
       c: [["c1", "튀었을 때 전부 팔았어요", "“20-30% 수익구간에서 전량 정리” 10/18. 실제로 이긴 것은 절반이 +5~14%에서 팔렸어요"], ["c2", "매도벽이 두껍거나 단타가 붙으면 나왔어요", "“단타붙음 걍 나간다” 12/21"], ["c3", "버릴 값이 깨지면 버렸어요", "“저점 깨지면 전 포지션 정리” 11/9"], ["c4", "더 샀다면 평균 근처나 아래에서만 샀어요", "“불타기는 안해요 아래 오거나 평단근처에만” 11/7"], ["c5", "꼬이는 날은 멈췄어요", "“오늘 자꾸 꼬여서 스톱할랜다” 12/21"]],
@@ -30,6 +30,8 @@
       c: [["g1", "기다린 것이 튀어 전부 팔았어요", "“전량익절” 12/25 01:06 머스탱, 약 +47%"], ["g2", "잘 벌었으면 그만뒀어요", "“돈좀 잘벌었다 싶은 생각들면 그만하기” 12/26"], ["g3", "피곤하면 멈췄고, 들고 자지 않았어요", "“피곤하면 매매 중단 수면매매하지 않기” 12/26"]],
       r: ["12/25 01:06 머스탱을 팔고 “매매는 여기서 끝낼게요”", "01:30부터 아침까지는 기록이 거의 없음"] }
   ];
+  /* 오늘 꼭 볼 것: 위 32개에서 여덟 개를 고름 (버터 12/28 "내가 오늘 매매할 때 신경 써야 되는 거"). 같은 체크를 함께 씀. 고른 것은 와이 */
+  var MUST = ["p3", "a3", "b2", "b4", "b5", "c1", "c4", "g2"];
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   /* t(시각) → {i 지금 칸, day 체크를 모으는 날(06:00에 바뀜), off 장이 쉬는 날} */
   function at(t, E) {
@@ -37,7 +39,7 @@
     if (off || x < 0) i = 0; else for (i = 1; i < S.length - 1 && x >= S[i].to; i++);
     return { i: i, off: off, day: d.toISOString().slice(0, 10) };
   }
-  var X = { S: S, at: at, all: S.reduce(function (a, s) { return a.concat(s.c.map(function (c) { return c[0]; })); }, []) }; root.BXDAY = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+  var X = { MUST: MUST, S: S, at: at, all: S.reduce(function (a, s) { return a.concat(s.c.map(function (c) { return c[0]; })); }, []) }; root.BXDAY = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
@@ -59,7 +61,7 @@
     "@keyframes mzg{0%,100%{box-shadow:0 0 5px rgba(245,196,81,.35)}8%{box-shadow:0 0 20px 3px rgba(255,226,130,.95)}14%{box-shadow:0 0 6px rgba(245,196,81,.4)}20%{box-shadow:0 0 16px 2px rgba(255,226,130,.8)}40%{box-shadow:0 0 7px rgba(245,196,81,.4)}}@keyframes mzs{0%{transform:translateY(-60%)}30%,100%{transform:translateY(60%)}}@keyframes mzf{0%,12%,24%,100%{opacity:1}6%,18%{opacity:.25}}@media(prefers-reduced-motion:reduce){#mzb *{animation:none!important}#mzb button.on i{display:none}}" +
     "body.mzr:has(.xlc.xlc-fs) #mzb,body.mzr:has(#bxlock) #mzb,body:has(.xlc.xlc-fs) #mzo,body:has(#bxlock) #mzo{display:none!important}" +
     "#mzp .in{max-height:86%;overflow-y:auto;padding:14px 14px 18px;overscroll-behavior:contain}#mzp h3{margin:0;font-size:18px;line-height:1.35}#mzp .tp{display:flex;align-items:center;gap:8px;margin-bottom:8px}#mzp .tp b{flex:1;font-size:14px;color:#A9B5C9}#mzp .tp button{min-width:44px;height:44px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font-size:15px}" +
-    "#mzp .sl{display:flex;gap:5px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}#mzp .sl button{flex:none;min-height:42px;padding:0 13px;border-radius:21px;border:1px solid #2B3D5C;background:#13233D;color:#A9B5C9;font:700 13.5px/1 -apple-system,'Noto Sans KR',Roboto,sans-serif}#mzp .sl button.on{background:#fff;color:#0B1628}#mzp .sl button.nw{border-color:#F5C451}#mzp .sl button.nw:not(.on){color:#F5C451}" +
+    "#mzp .mzl{display:flex;gap:5px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}#mzp .mzl button{flex:none;min-height:42px;padding:0 13px;border-radius:21px;border:1px solid #2B3D5C;background:#13233D;color:#A9B5C9;font:700 13.5px/1 -apple-system,'Noto Sans KR',Roboto,sans-serif}#mzp .mzl button.on{background:#fff;color:#0B1628}#mzp .mzl button.nw{border-color:#F5C451}#mzp .mzl button.nw:not(.on){color:#F5C451}" +
     "#mzp .dd{color:#E8EEF8;margin:4px 0 12px;font-size:15px}#mzp label{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid #24344F;min-height:48px;cursor:pointer}#mzp input{flex:none;width:24px;height:24px;margin:0;accent-color:#34D399}#mzp label span{font-size:15.5px;line-height:1.4;color:#fff}#mzp label small{display:block;font-size:12.5px;color:#A9B5C9;margin-top:2px}#mzp label.ok span{color:#8C9BB4}#mzp h4{margin:16px 0 4px;font-size:14px;color:#F5C451}#mzp .rr{margin:0;padding-left:18px;color:#C9D3E3;font-size:14px;line-height:1.55}" +
     "#mzp .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mzp .go button{min-height:44px;padding:4px 12px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font:700 14px/1.3 -apple-system,'Noto Sans KR',Roboto,sans-serif;text-align:left}#mzp .go small{display:block;font-weight:400;font-size:12px;color:#A9B5C9}#mzp .go .d{color:#6CA6FF}#mzp .go .u{color:#FF6B6B}#mzp .ft{margin-top:14px;font-size:12.5px;color:#8C9BB4}";
   document.head.appendChild(css);
@@ -70,27 +72,27 @@
   }
   function pct(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%"; }
   function body() {
-    var n = now(), s = S[sel], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="sl">' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
+    var n = now(), s = sel < 0 ? { t: "오늘 매매할 때 꼭 볼 것", d: "사기 전에 다섯, 산 뒤에 셋만 기억해요", c: D.MUST.map(function (k) { return S.reduce(function (a, x) { return a || x.c.filter(function (q) { return q[0] === k; })[0]; }, null); }), r: [] } : S[sel], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="mzl"><button type="button" data-mz="t" data-i="-1" class="' + (sel < 0 ? "on" : "") + '">★ 꼭 볼 것</button>' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
     h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
-    var L = sel < 5 && !n.off ? shot() : [];
+    var L = sel >= 0 && sel < 5 && !n.off ? shot() : [];
     if (L.length) h += "<h4>오늘 레이더에서 크게 쏜 차례</h4><div class='go'>" + L.map(function (x) { return '<button type="button" data-mz="s" data-s="' + esc(x.s) + '">' + esc(x.s) + " <span class='u'>" + pct(x.h) + "</span><small>지금 <span class='" + (x.g < 0 ? "d" : "u") + "'>" + pct(x.g) + "</span>" + (x.g < 0 ? " · 전날 값 아래" : "") + "</small></button>"; }).join("") + "</div>";
-    h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+    if (window.BXSG && BXSG.ok() && sel < 2) h += '<div class="go"><button type="button" data-mz="g">📈 이번 주 급등 이력 보기</button></div>'; if (s.r.length) h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
     var P = Object.keys(ST).filter(function (d) { return d < n.day && got(d); }).sort().slice(-5).reverse();
     return h + (P.length ? '<p class="ft">지난 체크: ' + P.map(function (d) { return +d.slice(5, 7) + "/" + +d.slice(8) + " " + got(d) + "/" + D.all.length; }).join(" · ") + "</p>" : "") + '<p class="ft">사라는 신호가 아니에요. 그가 글로 올린 매매만 본 것이라 이대로 하면 버는지는 아직 몰라요. 체크는 아침 6시에 새로 시작해요</p>';
   }
-  function draw() { if (!pop) return; var b = pop.querySelector(".in"), y = b.scrollTop, x = (b.querySelector(".sl") || {}).scrollLeft || 0; b.innerHTML = body(); b.scrollTop = y; var l = b.querySelector(".sl"); l.scrollLeft = x; var a = l.querySelector(".on"); if (a && (a.offsetLeft < l.scrollLeft || a.offsetLeft + a.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = a.offsetLeft - 40; }
+  function draw() { if (!pop) return; var b = pop.querySelector(".in"), y = b.scrollTop, x = (b.querySelector(".mzl") || {}).scrollLeft || 0; b.innerHTML = body(); b.scrollTop = y; var l = b.querySelector(".mzl"); l.scrollLeft = x; var a = l.querySelector(".on"); if (a && (a.offsetLeft < l.scrollLeft || a.offsetLeft + a.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = a.offsetLeft - 40; }
   function open(i) {
     if (pop && pop.isConnected) return; sel = i; pop = document.createElement("div"); pop.className = "bxpop"; pop.id = "mzp"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "마쯔가라면 지금 할 일"); pop.innerHTML = '<div class="in"></div>';
     pop.addEventListener("click", function (e) {
       e.stopPropagation(); var b = e.target.closest("[data-mz]"); if (e.target === pop || b && b.dataset.mz === "x") { pop.remove(); return; } if (!b) return;
       if (b.dataset.mz === "t") { sel = +b.dataset.i; pop.querySelector(".in").scrollTop = 0; draw(); }
-      if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
+      if (b.dataset.mz === "g") { pop.remove(); setTimeout(BXSG.open, 60); } if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
     });
     pop.addEventListener("change", function (e) { var k = e.target.dataset.c, d = now().day; if (!k) return; var o = ST[d] || (ST[d] = {}); if (e.target.checked) o[k] = Date.now(); else delete o[k]; save(); draw(); paint(); });
     document.body.appendChild(pop); draw();
   }
   bar = document.createElement("div"); bar.id = "mzb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "마쯔가의 하루");
-  bar.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return; if (b.dataset.b === "x") { try { localStorage.setItem(OFF, "0"); } catch (z) {} paint(); return; } open(b.dataset.b === "c" ? now().i : +b.dataset.b); });
+  bar.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return; if (b.dataset.b === "x") { try { localStorage.setItem(OFF, "0"); } catch (z) {} paint(); return; } open(b.dataset.b === "c" ? -1 : +b.dataset.b); });
   var tab = document.createElement("button"); tab.id = "mzo"; tab.type = "button"; tab.setAttribute("aria-label", "마쯔가 막대 펴기"); tab.innerHTML = BOLT; tab.addEventListener("click", function (e) { e.stopPropagation(); try { localStorage.removeItem(OFF); } catch (z) {} paint(); });
   document.body.appendChild(bar); document.body.appendChild(tab);
   function here() { if (BETA) return true; var v = document.querySelector("nav button.on"), x = document.getElementById("xtp"); return !!v && v.dataset.v === "alert" && !window.__thOn && !(x && x.style.display !== "none"); }

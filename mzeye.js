@@ -11,16 +11,16 @@
   }
   /* 산 기록(오래된 것부터 [k, p, q])에서 마지막에 산 것이 평균을 올렸나 → [전 평균, 새 평균] */
   function raised(T) { var q = 0, c = 0, r = null; T.forEach(function (x) { var n = x.q > 0 ? x.q : 1; if (x.k === "b" && x.p > 0) { var a = q > 0 ? c / q : 0; q += n; c += x.p * n; r = a > 0 && x.p > a ? [a, c / q] : null; } else if (x.k === "s") { var f = x.q > 0 && q > 0 ? Math.min(1, x.q / q) : 1; q -= q * f; c -= c * f; if (q < 1e-9) q = c = 0; r = null; } }); return q > 0 ? r : null; }
-  var BIG = .88;                                                      // 그가 꺼진 뒤 산 넷 중 가장 작게 쏜 것
+  var BIG = .8, HOLD = 15;                                            // 버터 12/28 "80%로 해 … 15분으로 하고" (원래 88%, 10분)
   /* 지금 모습 한 줄 */
   function word(v, k) {
     if (v.up <= 0) return ["아직 안 쐈어요", "그는 크게 쏜 뒤 꺼진 종목에 자리를 잡았어요"];
-    if (v.up < BIG) return ["아직 크게 안 쐈어요", "그가 자리 잡은 넷은 가장 작은 것도 +88%까지 쐈어요. 지금은 +" + Math.round(v.up * 100) + "%까지예요"];
+    if (v.up < BIG) return ["아직 크게 안 쐈어요", "+80%부터 크게 쏜 것으로 봐요. 지금은 +" + Math.floor(v.up * 100) + "%까지예요"];
     if (!v.red) return ["아직 전날 값 위예요", "이미 오른 것은 “소액으로만”이라고 썼어요. 전날 값 아래로 꺼지면 다시 봐요"];
-    if (v.held < 10) return ["꺼졌어요. " + v.held + "분째 버티는 중", "“안흐르고 10분이상 버티는” 것을 봤어요. 새 저점이 나오면 다시 세요"];
+    if (v.held < HOLD) return ["꺼졌어요. " + v.held + "분째 버티는 중", "“안흐르고 10분이상 버티는” 것을 봤어요. 우리는 15분으로 봐요. 새 저점이 나오면 다시 세요"];
     return ["꺼진 뒤 " + v.held + "분째 안 흘러요", k === "day" ? "그가 넘겨 갈 후보라고 쓴 모습이에요. 왜 꺼졌는지와 버릴 값을 먼저 봐요" : "“안흐른다는거 자체가 80%는 성공한듯”이라고 쓴 모습이에요. 튀면 전부 팔았어요"];
   }
-  var X = { look: look, raised: raised, word: word, BIG: BIG }; root.BXEYE = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+  var X = { look: look, raised: raised, word: word, BIG: BIG, HOLD: HOLD }; root.BXEYE = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
@@ -57,7 +57,7 @@
   function html(s) {
     var r = view(s), w = r && Y.word(r, r.k), o = OPEN[s], d = day() + s, c = ST.c[d] || {}, R = Y.raised(trades(s)), F = ST.f && ST.f[s] || {}, h = '<div class="h">👁 마쯔가 눈으로 보기</div>';
     if (!r) h += '<b class="a">지금은 볼 봉이 없어요</b><p>장이 열리면 쏘고 꺼진 모습을 세어 줄게요</p>';
-    else h += '<b class="a">' + w[0] + "</b><p>" + esc(w[1]) + '</p><div class="sp">' + [["쏨", r.up >= Y.BIG], ["꺼짐", r.up >= Y.BIG && r.red], ["10분 버팀", r.up >= Y.BIG && r.red && r.held >= 10], ["확인 " + C.filter(function (q) { return c[q[0]]; }).length + "/4", C.every(function (q) { return c[q[0]]; })]].map(function (q) { return '<i class="' + (q[1] ? "ok" : "") + '">' + q[0] + "</i>"; }).join("") + '</div><div class="kv">' + box("가장 높이", "<span class='u'>" + pc(r.up, 0) + "</span>", hm(r.Ht)) + box("전날보다", "<span class='" + (r.g < 0 ? "d" : "u") + "'>" + pc(r.g) + "</span>", fm(r.last)) + box("버틴 저점", fm(r.L), "지금 " + pc(r.off) + " 위") + "</div>";
+    else h += '<b class="a">' + w[0] + "</b><p>" + esc(w[1]) + '</p><div class="sp">' + [["쏨", r.up >= Y.BIG], ["꺼짐", r.up >= Y.BIG && r.red], ["15분 버팀", r.up >= Y.BIG && r.red && r.held >= Y.HOLD], ["확인 " + C.filter(function (q) { return c[q[0]]; }).length + "/4", C.every(function (q) { return c[q[0]]; })]].map(function (q) { return '<i class="' + (q[1] ? "ok" : "") + '">' + q[0] + "</i>"; }).join("") + '</div><div class="kv">' + box("가장 높이", "<span class='u'>" + pc(r.up, 0) + "</span>", hm(r.Ht)) + box("전날보다", "<span class='" + (r.g < 0 ? "d" : "u") + "'>" + pc(r.g) + "</span>", fm(r.last)) + box("버틴 저점", fm(r.L), "지금 " + pc(r.off) + " 위") + "</div>";
     if (R) h += '<div class="al"><b>더 비싸게 사서 평균이 올라갔어요</b> (' + fm(R[0]) + " → " + fm(R[1]) + ")<br>마쯔가가 가장 크게 잃은 이샬고가 이랬어요. 2.13 → 2.47, −3,016만 원</div>";
     h += '<button type="button" class="wd" data-y="o">' + (o ? "접기" : "사기 전에 확인하고 계획 세우기") + "</button>"; if (!o) return h;
     if (r) h += '<p style="margin-top:8px">거래 최근 10분 ' + money(r.v10) + " · 그 앞 20분은 10분에 " + money(r.v20) + "</p>";

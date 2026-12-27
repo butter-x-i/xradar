@@ -3,7 +3,7 @@
    say = 안 들고 있을 때 한마디, own = 들고 있을 때 파는 법 */
 (function (g, f) { if (typeof module === "object" && module.exports) module.exports = f(); else g.BXMZ = f(); })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var BOOK = "책자 방식이고 숫자는 우리가 정했어요. ", K = { drop: .3, reb: .1, lim: 1.02, tp: .98, sl: .99, spike: .9, val: 5e4 };
+  var BOOK = "책자 방식이고 숫자는 우리가 정했어요. ", K = { drop: .3, reb: .1, lim: 1.02, tp: .98, sl: .99, spike: .8, hold: 15, val: 5e4 };
   /* ① 두 번째 바닥. o = {from, to 사는 시간, out 정리, touch 얼마나 더 아래까지 거래돼야 산 것인지} → {T 매매들, now 지금 상태} */
   function second(A, pc, o) {
     var H = pc, Hm = -1, L = 1 / 0, Lm = 0, B = 0, Bm = 0, T = [], p = null, i, b, z = o.touch || 1, armed, lim;
@@ -24,18 +24,21 @@
     }
     b = A[A.length - 1]; return { T: T, open: p, H: H, Hm: Hm, L: L, Lm: Lm, B: B, Bm: Bm, last: b ? b[4] : 0, m: b ? b[0] : 0, pc: pc, dep: L < 1 / 0 ? 1 - L / H : 0, armed: L <= H * (1 - K.drop) && B >= L * (1 + K.reb), lim: L * K.lim, tp: B * K.tp, stop: L * K.sl };
   }
-  /* ② 음전배팅. A의 분은 10:00 = 0, now도 같음. 시험과 같게 5분봉으로 묶어서 봄: 11:30까지 전날 종가 +90% 넘게 쏘고, 10:40~13:00에 전날 종가 아래에서 끝난 첫 5분봉, 그때까지 거래대금 5만 달러 넘음. 신호 다음 봉 시가 */
+  /* ② 음전배팅. A의 분은 10:00 = 0, now도 같음. 버터 12/28 00:17 "80%로 해 … 15분으로 하고" (원래: +90% 넘게 쏨, 전날 종가 아래에서 끝난 첫 5분봉에서 바로)
+     11:35까지 전날 종가 +80% 넘게 쏘고, 10:40~13:05에 전날 종가 아래에서 15분 넘게 새 저점이 없는 첫 1분봉, 그때까지 거래대금 5만 달러 넘음. 마쯔가는 몇 %라고 말한 적이 없고 버티기는 "10분이상"이라고 씀. 80%와 15분은 버터가 정함
+     red = 전날 종가 아래로 내려온 뒤인지, held = 새 저점 없이 버틴 분 */
   function fade(A, pc, now) {
-    var Q = [], H = 0, Hm = 0, V = 0, i, b, q;
-    for (i = 0; i < A.length; i++) { b = A[i]; if (b[0] < 0 || b[0] >= 480) continue; q = Q[Q.length - 1]; if (!q || q[0] !== Math.floor(b[0] / 5) * 5) Q.push([Math.floor(b[0] / 5) * 5, b[1], b[2], b[3], b[4], b[5] || 0]); else { q[2] = Math.max(q[2], b[2]); q[3] = Math.min(q[3], b[3]); q[4] = b[4]; q[5] += b[5] || 0; } }
-    for (i = 0; i < Q.length; i++) {
-      q = Q[i]; if (q[0] + 5 > now) break; if (q[0] <= 90 && q[2] > H) { H = q[2]; Hm = q[0]; } V += q[5] * q[4];
-      if (q[0] >= 40 && q[0] <= 180 && H >= pc * (1 + K.spike) && q[4] < pc && V >= K.val) return { k: "sig", i: i, m: q[0], c: q[4], H: H, Hm: Hm, V: V };
+    var H = 0, Hm = 0, V = 0, L = 0, Lm = 0, u = -1, i, b, big;
+    for (i = 0; i < A.length; i++) {
+      b = A[i]; if (b[0] < 0 || b[0] >= 480) continue; if (b[0] + 1 > now) break;
+      if (b[0] < 95 && b[2] > H) { H = b[2]; Hm = b[0]; L = 0; } if (!L || b[3] < L) { L = b[3]; Lm = b[0]; } V += (b[5] || 0) * b[4];
+      u = b[4] < pc ? (u < 0 ? b[0] : u) : -1; big = H > pc * (1 + K.spike);
+      if (b[0] >= 40 && b[0] < 185 && big && u >= 0 && b[0] - Math.max(u, Lm) >= K.hold && V >= K.val) return { k: "sig", i: i, m: b[0], c: b[4], H: H, Hm: Hm, V: V, L: L, Lm: Lm };
     }
-    return { k: H >= pc * (1 + K.spike) && now <= 185 ? (V >= K.val ? "hold" : "thin") : "no", H: H, Hm: Hm, V: V };
+    return { k: H > pc * (1 + K.spike) && now <= 185 ? (V >= K.val ? "hold" : "thin") : "no", H: H, Hm: Hm, V: V, L: L, Lm: Lm, red: u >= 0, held: u < 0 ? 0 : Math.max(0, now - 1 - Math.max(u, Lm)) };
   }
   /* 성적: 비용 3% 뺌. 걸어 둔 값에 닿으면 산 것으로 셈 (1% 더 내려와야 산 것으로 치면 더 나쁨) */
-  var REC = { day: "시험 101번 중 16% 이김, 평균 −3.1%", pre: "시험 262번 중 23% 이김, 평균 −2.7%", reg: "시험 890번 중 27% 이김, 평균 −1.9%", aft: "시험 280번 중 22% 이김, 평균 −2.5%", fade: "시험 12번 중 7번 이김, 평균 +7.0%. 10번은 규칙을 만든 날이라 아직 못 믿어요" }, N = { buy: "사지 말고 보기", wait: "볼 값 있음", watch: "관망해요" }, LATE = 3;
+  var REC = { day: "시험 101번 중 16% 이김, 평균 −3.1%", pre: "시험 262번 중 23% 이김, 평균 −2.7%", reg: "시험 890번 중 27% 이김, 평균 −1.9%", aft: "시험 280번 중 22% 이김, 평균 −2.5%", fade: "80%와 15분은 버터가 정한 새 기준이에요. 아직 시험한 적이 없어요" }, N = { buy: "사지 말고 보기", wait: "볼 값 있음", watch: "관망해요" }, LATE = 3;
   function fm(p) { return !(p > 0) ? "-" : p >= 1 ? "$" + p.toFixed(2) : "$" + p.toFixed(4); }
   function pc_(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%"; }
   /* 마쯔가 경험: butter-team 자료/마쯔가 체결 256줄(12/10~12/21)과 본인 글 */
@@ -65,9 +68,9 @@
     past = r.T.length ? "오늘 두 번째 바닥: " + r.T.slice(-3).map(function (q) { return t(q.m) + " " + fm(q.e) + (q.why === "tp" ? " 반등 " + pc_(q.x / q.e - 1) : q.why === "sl" ? " 바닥 깨짐" : q.why ? " 시간 정리" : " 진행 중"); }).join(", ") : "";
     p = r.open;
     if (d) { j = fade(x.A.map(function (b) { return [b[0] + 240, b[1], b[8] || b[2], b[3], b[4], vol(b)]; }), x.pc, x.now + 240); var n = x.now + 240;
-      if (j.k === "sig" && n - j.m <= 10) { q = o("buy", fm(j.c * 1.03) + "에서 연습 중이에요. 음전배팅 자리예요", fm(j.c * 1.2) + "에 전부 팔고, 안 튀고 안 흐르면 본장까지 봐요", REC.fade + "(데이장 끝에 판 시험). 버릴 값을 먼저 정해요", [["연습 값", fm(j.c * 1.03) + "까지", t(j.m - 240 + 10) + "까지만"], ["전부 팔 값", fm(j.c * 1.2), "+20%"], ["쏜 고점", fm(j.H), t(j.Hm - 240)]]); q.life = "fade"; return q; }
-      if (j.k === "sig" && !(p && x.now - p.m <= LATE + 1)) { q = o("watch", "음전배팅 자리는 지나갔어요. 쫓아가지 않아요", t(j.m - 240 + 5) + "에 " + fm(j.c) + "에서 나왔던 자리예요", "샀다면 " + fm(j.c * 1.2) + "에 전부 팔아요", [["지금", fm(r.last), pc_(r.last / j.c - 1)], ["전부 팔 값", fm(j.c * 1.2), "+20%"]]); q.life = "fade"; return q; }
-      if (j.k === "hold" && !p) { q = o("wait", fm(x.pc) + " 아래로 내려오면 봐요", "전날 종가보다 " + Math.round((j.H / x.pc - 1) * 100) + "% 쐈어요. 전날 종가 아래로 내려오는 게 음전배팅 자리예요", REC.fade, [["전날 종가", fm(x.pc), "이 아래에서만"], ["쏜 고점", fm(j.H), t(j.Hm - 240)], ["지금", fm(r.last), pc_(r.last / x.pc - 1)]]); q.life = "fade"; return q; } }
+      if (j.k === "sig" && n - j.m <= 10) { q = o("buy", fm(j.c * 1.03) + "에서 연습 중이에요. 음전배팅 자리예요", fm(j.c * 1.2) + "에 전부 팔고, 안 튀고 안 흐르면 본장까지 봐요", REC.fade + ". 버릴 값을 먼저 정해요", [["연습 값", fm(j.c * 1.03) + "까지", t(j.m - 240 + 11) + "까지만"], ["버틴 저점", fm(j.L), "깨지면 버려요"], ["전부 팔 값", fm(j.c * 1.2), "+20%"], ["쏜 고점", fm(j.H), t(j.Hm - 240)]]); q.life = "fade"; return q; }
+      if (j.k === "sig" && !(p && x.now - p.m <= LATE + 1)) { q = o("watch", "음전배팅 자리는 지나갔어요. 쫓아가지 않아요", t(j.m - 240 + 1) + "에 " + fm(j.c) + "에서 나왔던 자리예요", "샀다면 " + fm(j.c * 1.2) + "에 전부 팔아요", [["지금", fm(r.last), pc_(r.last / j.c - 1)], ["전부 팔 값", fm(j.c * 1.2), "+20%"]]); q.life = "fade"; return q; }
+      if (j.k === "hold" && !p) { if (j.red) q = o("wait", "꺼진 뒤 " + j.held + "분째예요. 15분 넘게 버티는지 봐요", "전날 종가보다 " + Math.round((j.H / x.pc - 1) * 100) + "% 쏘고 전날 종가 아래로 내려왔어요. 새 저점이 나오면 다시 세요", REC.fade, [["전날 종가", fm(x.pc), "이 아래에서만"], ["버틴 저점", fm(j.L), t(j.Lm - 240)], ["지금", fm(r.last), pc_(r.last / x.pc - 1)]]); else q = o("wait", fm(x.pc) + " 아래로 내려오면 봐요", "전날 종가보다 " + Math.round((j.H / x.pc - 1) * 100) + "% 쐈어요. 전날 종가 아래로 내려오는 게 음전배팅 자리예요", REC.fade, [["전날 종가", fm(x.pc), "이 아래에서만"], ["쏜 고점", fm(j.H), t(j.Hm - 240)], ["지금", fm(r.last), pc_(r.last / x.pc - 1)]]); q.life = "fade"; return q; } }
     if (p && x.now - p.m <= LATE + 1) return o("buy", fm(p.e) + "에서 연습 중이에요. 두 번째 바닥이에요 (책자 방식)", "손절 " + fm(p.stop) + " · 팔 값 " + fm(p.tp), BOOK + rec, [["연습 값", fm(p.e), t(p.m + 1 + LATE) + "까지만"], ["손절", fm(p.stop), "바닥이 깨지면"], ["팔 값", fm(p.tp), "첫 반등 고가 앞"]]);
     if (p) return o("watch", "이번 자리는 지나갔어요. 쫓아가지 않아요", t(p.m) + "에 " + fm(p.e) + "에서 나왔던 자리예요", fm(p.stop) + "가 깨지면 새 바닥부터 다시 봐요", [["지금", fm(r.last), pc_(r.last / p.e - 1)], ["손절", fm(p.stop), ""], ["팔 값", fm(p.tp), ""]]);
     var top = r.H > x.pc ? "고점 " : "전날 종가 ";
