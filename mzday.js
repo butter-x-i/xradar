@@ -30,16 +30,31 @@
       c: [["g1", "기다린 것이 튀어 전부 팔았어요", "“전량익절” 12/25 01:06 머스탱, 약 +47%"], ["g2", "잘 벌었으면 그만뒀어요", "“돈좀 잘벌었다 싶은 생각들면 그만하기” 12/26"], ["g3", "피곤하면 멈췄고, 들고 자지 않았어요", "“피곤하면 매매 중단 수면매매하지 않기” 12/26"]],
       r: ["12/25 01:06 머스탱을 팔고 “매매는 여기서 끝낼게요”", "01:30부터 아침까지는 기록이 거의 없음"] }
   ];
-  /* 오늘 꼭 볼 것: 위 32개에서 여덟 개를 고름 (버터 12/28 "내가 오늘 매매할 때 신경 써야 되는 거"). 같은 체크를 함께 씀. 고른 것은 와이 */
-  var MUST = ["p3", "a3", "b2", "b4", "b5", "c1", "c4", "g2"];
+  /* 마쯔가 타임라인 = 매일 체크리스트 (버터 12/28 01:38 "마츠가의 타임라인을 정리해서 내가 체크리스트 확인할 수 있도록 만들라는 거잖아")
+     [10:00부터 센 분, 시각, 그가 그 시각에 한 것, 체크할 것]. 12/23~25의 음전배팅 이틀이 뼈대, 빈 시간은 다른 날. 시각은 화면이나 글에 찍힌 것. 체크는 위 칸들과 같이 씀 */
+  var TL = [
+    [-240, "10시 전", "12/21 “모든 봐둔거 많다”", ["p1", "p3"]],
+    [0, "10:00", "12/10 전날 넘긴 팜미를 +6.1%에 팔았어요", ["a1"]],
+    [61, "11:01", "12/23 아베와 NFT, 12/24 티즈와 머스탱이 가장 높이 쏜 시각이에요", ["a2", "a3"]],
+    [84, "11:24", "12/24 전날보다 15% 아래인 티즈를 들고 있었어요. “음전배팅 본장서 보자”", ["b1", "b2"]],
+    [108, "11:48", "12/23 아베를 들고 있었어요. “데이종배 본장에서 만나”", ["b4", "b5"]],
+    [169, "12:49", "12/24 티즈를 약 +70%에 전부 팔았어요. 13:18에는 허브를 약 +29%에 전부 팔았어요", ["c1"]],
+    [247, "14:07", "12/24 안 튄 머스탱은 그대로 들고 있었어요. “정규장에서 보장”", ["c3", "c4"]],
+    [332, "15:32", "12/23 아베가 +40%였어요. 뒤에 “망가져서 걍 빨리 정리했구”", ["d3"]],
+    [375, "16:15", "12/23 NFT를 넘기기로 했어요. “너로 종배한다 본장서 보자”", ["d1", "d2"]],
+    [499, "18:19", "12/24 머스탱을 계속 기다렸어요. “안흐른다는거 자체가 80%는 성공한듯”", ["e1"]],
+    [708, "21:48", "12/22 뉴스 보고 탄 디코이가 밀렸어요. “-10%에 걍 버린다”", ["f3"]],
+    [906, "01:06", "12/25 머스탱을 약 +47%에 전부 팔았어요. “전량익절”", ["g1"]],
+    [907, "이어서", "12/25 “매매는 여기서 끝낼게요”", ["g2", "g3"]]
+  ];
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   /* t(시각) → {i 지금 칸, day 체크를 모으는 날(06:00에 바뀜), off 장이 쉬는 날} */
   function at(t, E) {
     var k = new Date(t + 324e5), m = k.getUTCHours() * 60 + k.getUTCMinutes(), d = new Date(t + 324e5 - 216e5), off = !!E && E.zone(t).k === "off", i, x = m >= 600 ? m - 600 : m < 360 ? m + 840 : -1;
     if (off || x < 0) i = 0; else for (i = 1; i < S.length - 1 && x >= S[i].to; i++);
-    return { i: i, off: off, day: d.toISOString().slice(0, 10) };
+    return { i: i, off: off, x: off ? -240 : x, day: d.toISOString().slice(0, 10) };
   }
-  var X = { MUST: MUST, S: S, at: at, all: S.reduce(function (a, s) { return a.concat(s.c.map(function (c) { return c[0]; })); }, []) }; root.BXDAY = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
+  var X = { S: S, TL: TL, at: at, all: TL.reduce(function (a, r) { return a.concat(r[3]); }, []) }; root.BXDAY = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
@@ -63,6 +78,7 @@
     "#mzp .in{max-height:86%;overflow-y:auto;padding:14px 14px 18px;overscroll-behavior:contain}#mzp h3{margin:0;font-size:18px;line-height:1.35}#mzp .tp{display:flex;align-items:center;gap:8px;margin-bottom:8px}#mzp .tp b{flex:1;font-size:14px;color:#A9B5C9}#mzp .tp button{min-width:44px;height:44px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font-size:15px}" +
     "#mzp .mzl{display:flex;gap:5px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}#mzp .mzl button{flex:none;min-height:42px;padding:0 13px;border-radius:21px;border:1px solid #2B3D5C;background:#13233D;color:#A9B5C9;font:700 13.5px/1 -apple-system,'Noto Sans KR',Roboto,sans-serif}#mzp .mzl button.on{background:#fff;color:#0B1628}#mzp .mzl button.nw{border-color:#F5C451}#mzp .mzl button.nw:not(.on){color:#F5C451}" +
     "#mzp .dd{color:#E8EEF8;margin:4px 0 12px;font-size:15px}#mzp label{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid #24344F;min-height:48px;cursor:pointer}#mzp input{flex:none;width:24px;height:24px;margin:0;accent-color:#34D399}#mzp label span{font-size:15.5px;line-height:1.4;color:#fff}#mzp label small{display:block;font-size:12.5px;color:#A9B5C9;margin-top:2px}#mzp label.ok span{color:#8C9BB4}#mzp h4{margin:16px 0 4px;font-size:14px;color:#F5C451}#mzp .rr{margin:0;padding-left:18px;color:#C9D3E3;font-size:14px;line-height:1.55}" +
+    "#mzp .tl{position:relative;padding-left:62px;border-left:0}#mzp .tl+.tl{border-top:1px solid #24344F}#mzp .tl{padding-top:10px;padding-bottom:6px}#mzp .tl>b{position:absolute;left:0;top:11px;width:56px;font-size:14px;color:#A9B5C9;font-variant-numeric:tabular-nums}#mzp .tl>p{margin:0;font-size:13.5px;line-height:1.45;color:#A9B5C9}#mzp .tl label{border-top:0;padding:8px 0;min-height:44px;align-items:center}#mzp .tl.nw{background:#3A2E0E;margin:0 -14px;padding-left:76px;padding-right:14px;border-top:1px solid #F5C451;border-bottom:1px solid #F5C451}#mzp .tl.nw>b{left:14px;color:#FFE27A}#mzp .tl.nw>b small{display:block;font-size:12px;color:#F5C451}#mzp .tl.nw>p{color:#F2E3BC}" +
     "#mzp .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mzp .go button{min-height:44px;padding:4px 12px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font:700 14px/1.3 -apple-system,'Noto Sans KR',Roboto,sans-serif;text-align:left}#mzp .go small{display:block;font-weight:400;font-size:12px;color:#A9B5C9}#mzp .go .d{color:#6CA6FF}#mzp .go .u{color:#FF6B6B}#mzp .ft{margin-top:14px;font-size:12.5px;color:#8C9BB4}";
   document.head.appendChild(css);
   var BOLT = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M12 1L3 14h6l-2 9 10-14h-6z" fill="#FFE27A" stroke="#F5C451" stroke-width="1"/></svg>';
@@ -71,25 +87,32 @@
     return ((window.__xD && window.__xD.items) || []).map(function (x) { var p = +x.pc, h = Math.max(+x.hi || 0, +x.rh || 0), l = +x.rh; return p > 0 && h > p && l > 0 ? { s: x.s, h: h / p - 1, g: l / p - 1 } : null; }).filter(Boolean).sort(function (a, b) { return b.h - a.h; }).slice(0, 8);
   }
   function pct(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%"; }
+  function find(k) { return S.reduce(function (a, x) { return a || x.c.filter(function (q) { return q[0] === k; })[0]; }, null); }
+  /* 그의 시각 순서대로: 그가 한 것 → 내 체크. 지금 줄은 번개로 밝힘 */
+  function line(n, o) {
+    var w = -1; D.TL.forEach(function (r, i) { if (!n.off && n.x >= r[0]) w = i; }); if (!n.off && w < 0) w = 0;
+    return "<h3>마쯔가 타임라인으로 체크하기</h3><p class='dd'>작은 글씨는 그가 그 시각에 한 것이에요. 나도 했으면 체크해요</p>" + D.TL.map(function (r, i) { return '<div class="tl' + (i === w ? " nw" : "") + '"><b>' + r[1] + (i === w ? "<small>⚡ 지금</small>" : "") + "</b><p>" + esc(r[2]) + "</p>" + r[3].map(function (k) { var q = find(k); return '<label class="' + (o[k] ? "ok" : "") + '"><input type="checkbox" data-c="' + k + '"' + (o[k] ? " checked" : "") + "><span>" + esc(q[1]) + "</span></label>"; }).join("") + "</div>"; }).join("");
+  }
   function body() {
-    var n = now(), s = sel < 0 ? { t: "오늘 매매할 때 꼭 볼 것", d: "사기 전에 다섯, 산 뒤에 셋만 기억해요", c: D.MUST.map(function (k) { return S.reduce(function (a, x) { return a || x.c.filter(function (q) { return q[0] === k; })[0]; }, null); }), r: [] } : S[sel], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="mzl"><button type="button" data-mz="t" data-i="-1" class="' + (sel < 0 ? "on" : "") + '">★ 꼭 볼 것</button>' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
-    h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
+    var n = now(), s = S[Math.max(0, sel)], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="mzl"><button type="button" data-mz="t" data-i="-1" class="' + (sel < 0 ? "on" : "") + '">⚡ 타임라인</button>' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
+    if (sel < 0) h += line(n, o); else h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
     var L = sel >= 0 && sel < 5 && !n.off ? shot() : [];
     if (L.length) h += "<h4>오늘 레이더에서 크게 쏜 차례</h4><div class='go'>" + L.map(function (x) { return '<button type="button" data-mz="s" data-s="' + esc(x.s) + '">' + esc(x.s) + " <span class='u'>" + pct(x.h) + "</span><small>지금 <span class='" + (x.g < 0 ? "d" : "u") + "'>" + pct(x.g) + "</span>" + (x.g < 0 ? " · 전날 값 아래" : "") + "</small></button>"; }).join("") + "</div>";
-    if (window.BXSG && BXSG.ok() && sel < 2) h += '<div class="go"><button type="button" data-mz="g">📈 이번 주 급등 이력 보기</button></div>'; if (s.r.length) h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
+    if (window.BXSG && BXSG.ok() && sel < 2) h += '<div class="go"><button type="button" data-mz="g">📈 이번 주 급등 이력 보기</button></div>'; if (sel >= 0) h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
     var P = Object.keys(ST).filter(function (d) { return d < n.day && got(d); }).sort().slice(-5).reverse();
     return h + (P.length ? '<p class="ft">지난 체크: ' + P.map(function (d) { return +d.slice(5, 7) + "/" + +d.slice(8) + " " + got(d) + "/" + D.all.length; }).join(" · ") + "</p>" : "") + '<p class="ft">사라는 신호가 아니에요. 그가 글로 올린 매매만 본 것이라 이대로 하면 버는지는 아직 몰라요. 체크는 아침 6시에 새로 시작해요</p>';
   }
   function draw() { if (!pop) return; var b = pop.querySelector(".in"), y = b.scrollTop, x = (b.querySelector(".mzl") || {}).scrollLeft || 0; b.innerHTML = body(); b.scrollTop = y; var l = b.querySelector(".mzl"); l.scrollLeft = x; var a = l.querySelector(".on"); if (a && (a.offsetLeft < l.scrollLeft || a.offsetLeft + a.offsetWidth > l.scrollLeft + l.clientWidth)) l.scrollLeft = a.offsetLeft - 40; }
+  function near() { var b = pop && pop.querySelector(".in"), w = b && sel < 0 && b.querySelector(".tl.nw"); if (w) b.scrollTop = Math.max(0, w.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 120); }
   function open(i) {
     if (pop && pop.isConnected) return; sel = i; pop = document.createElement("div"); pop.className = "bxpop"; pop.id = "mzp"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "마쯔가라면 지금 할 일"); pop.innerHTML = '<div class="in"></div>';
     pop.addEventListener("click", function (e) {
       e.stopPropagation(); var b = e.target.closest("[data-mz]"); if (e.target === pop || b && b.dataset.mz === "x") { pop.remove(); return; } if (!b) return;
-      if (b.dataset.mz === "t") { sel = +b.dataset.i; pop.querySelector(".in").scrollTop = 0; draw(); }
+      if (b.dataset.mz === "t") { sel = +b.dataset.i; pop.querySelector(".in").scrollTop = 0; draw(); near(); }
       if (b.dataset.mz === "g") { pop.remove(); setTimeout(BXSG.open, 60); } if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
     });
     pop.addEventListener("change", function (e) { var k = e.target.dataset.c, d = now().day; if (!k) return; var o = ST[d] || (ST[d] = {}); if (e.target.checked) o[k] = Date.now(); else delete o[k]; save(); draw(); paint(); });
-    document.body.appendChild(pop); draw();
+    document.body.appendChild(pop); draw(); near();
   }
   bar = document.createElement("div"); bar.id = "mzb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "마쯔가의 하루");
   bar.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return; if (b.dataset.b === "x") { try { localStorage.setItem(OFF, "0"); } catch (z) {} paint(); return; } open(b.dataset.b === "c" ? -1 : +b.dataset.b); });
