@@ -7,7 +7,7 @@
   if (window.__bxCalm || !document.body) return; window.__bxCalm = 1;
   var KEY = "bx:hh", B = document.body, H = document.querySelector("header"), N = document.getElementById("nav"), IDS = ["bxcd", "bxsp", "bxld", "xt4", "xtt"], ALL = IDS.concat(["bxw", "main", "xtp"]), hh = {}, was = null, t0 = 0, end = 0, sig = "", same = 0, raf = 0, freed = 0;
   try { hh = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-  var css = document.createElement("style"); css.textContent = IDS.map(function (k) { return "body.bxoff #" + k; }).join() + "{display:none!important}" + ALL.map(function (k) { return "body.bxhold #" + k; }).join() + "{opacity:0!important}" + ALL.map(function (k) { return "#" + k; }).join() + "{transition:opacity .12s}";
+  var css = document.createElement("style"); css.textContent = IDS.map(function (k) { return "body.bxoff #" + k; }).join() + "{display:none!important}" + ALL.map(function (k) { return "body.bxhold #" + k; }).join() + "{opacity:0!important;pointer-events:none!important}" + ALL.map(function (k) { return "#" + k; }).join() + "{transition:opacity .12s}";
   document.head.appendChild(css);
   function tab() { var v = N && N.querySelector("button.on"), x = document.getElementById("xtp"); if (!v) return "alert"; if (v.dataset.v === "alert" && !(x && x.style.display !== "none")) return "alert"; return v.textContent.trim() || "x"; }
   function shape() { return ALL.map(function (k) { var e = document.getElementById(k); return e ? e.offsetHeight : 0; }).join() + "|" + (H ? H.scrollHeight : 0); }
