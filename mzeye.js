@@ -52,7 +52,7 @@
     q1 = Math.floor(m * .3 / p); q2 = Math.floor(m * .7 / p); if (x > 0 && x >= p) return "<p>버릴 값은 살 값보다 낮아야 해요</p>"; if (q1 < 1) return "<p>이 돈으로는 1주도 못 나눠 사요</p>";
     o += "<li>먼저 <b>" + q1.toLocaleString() + "주</b> (" + money(q1 * p) + "), 더 살 돈 " + money(m - q1 * p) + " 남김</li><li>더 산다면 " + fm(p) + " 근처나 아래에서만, 많아야 " + q2.toLocaleString() + "주</li>";
     o += x > 0 ? "<li>" + fm(x) + "가 깨지면 버려요. 먼저 산 것만이면 <b class='d'>−" + money(q1 * (p - x)) + "</b>, 다 샀으면 <b class='d'>−" + money((q1 + q2) * (p - x)) + "</b></li>" : "<li>버릴 값을 정해 주세요</li>";
-    return "<ul>" + o + "<li>튀면 전부 팔아요. 20~30%는 <b class='u'>" + fm(p * 1.2) + "~" + fm(p * 1.3) + "</b>. 그가 이긴 것은 절반이 +4~14%에서 팔렸어요</li></ul><p class='ft'>나누는 몫은 그의 “600불에 1400불”을 따랐어요. 수수료와 밀리는 값은 뺀 셈이에요</p>";
+    return "<ul>" + o + "<li>튀면 전부 팔아요. 20~30%는 <b class='u'>" + fm(p * 1.2) + "~" + fm(p * 1.3) + "</b>. 그가 이긴 것은 절반이 +5~14%에서 팔렸어요</li></ul><p class='ft'>나누는 몫은 그의 “600불에 1400불”을 따랐어요. 수수료와 밀리는 값은 뺀 셈이에요</p>";
   }
   function html(s) {
     var r = view(s), w = r && Y.word(r, r.k), o = OPEN[s], d = day() + s, c = ST.c[d] || {}, R = Y.raised(trades(s)), F = ST.f && ST.f[s] || {}, h = '<div class="h">👁 마쯔가 눈으로 보기</div>';

@@ -15,7 +15,7 @@
     var M = o.M, p = o.px, g = p / o.avg - 1, r = halfOf(M, o.p0), wall = !!(M && M.res && M.res.l <= r), up = r / p - 1, dn = o.stop ? o.stop / p - 1 : 0, ns = M && M.sup ? M.sup.l * .99 : 0, k, a, b, nx = "";
     if (o.out) { k = "out"; a = "나와요. 이 판은 끝났어요"; b = o.out + "에 " + fm(o.stop) + "이 깨진 채로 봉이 끝났어요"; nx = p < o.stop ? "미련 두지 말고 현금 들고 다음 바닥을 봐요. 20분 넘게 버티고 돌아서면 바로 말할게요" : "지금은 다시 위예요. 안 팔았으면 손절을 새로 잡고 다시 붙어요"; }
     else if (p <= o.stop) { k = "warn"; a = "깨졌어요. 팔 준비해요"; b = "이 봉이 " + fm(o.stop) + " 아래로 끝나면 다 던져요"; nx = "봉 끝까지 " + o.left + "초"; }
-    else if (p >= r) { k = "half"; a = g > 0 ? "여기서 절반 챙겨요" : "줄일 기회예요"; b = g > 0 ? (wall ? fm(r) + "부터 파는 사람이 몰리는 자리예요. " : "20% 올랐어요. ") + "나머지는 " + fm(o.stop) + "까지 태워요" : "본전 기다리다 다시 밀리는 자리예요. 절반은 여기서 덜어요"; }
+    else if (p >= r) { k = "half"; a = g > 0 ? "여기서 절반 챙겨요" : "줄일 기회예요"; b = g > 0 ? (wall ? fm(r) + "부터 파는 사람이 몰리는 자리예요. " : "20% 올랐어요. ") + "나머지는 " + fm(o.stop) + "까지 태워요" : "본전 기다리다 다시 밀리는 자리예요. 매도벽이 두꺼우면 팔고 나와요"; }
     else if (dn > -.02) { k = "low"; a = "손가락 올려 둬요"; b = fm(o.stop) + "까지 " + pc(dn) + "예요. 깨지면 미련 없이 나와요"; nx = "여기서 더 사는 건 안 해요. 지키는지부터 봐요"; }
     else if (up < .02) { k = "near"; a = "남들보다 먼저 준비해요"; b = fm(r) + "까지 " + pc(up) + "예요. 절반 주문을 미리 걸어 둬요"; }
     else { k = "keep"; a = g > 0 ? "잘 들고 있어요. 더 태워요" : "아직 안 틀렸어요. 버텨요"; b = fm(o.stop) + " 안 깨지면 흔들기로 봐요"; nx = fm(r) + "에 오면 절반 챙겨요"; }
@@ -79,7 +79,7 @@
   /* 지금 할 일 한 줄 (버터 12/24 "행동가이드를 같이 띄워"). 안 들고 있을 때는 v로, 들고 있을 때는 k로. 신호는 다시 켜는 조건을 채울 때까지 사지 않는 쪽으로만 말함 */
   function todo(c, held) {
     if (held) { if (c.t) return c.t; var s = c.stop > 0 ? fm(c.stop) : "", cut = s ? s + " 아래로 1분봉이 끝나면 전부 팔아요" : "손절 값부터 정해요";
-      return c.k === "out" ? (c.px >= c.stop ? "더 사지 않아요. 아직 안 팔았으면 '손절 새로 잡기'를 눌러요" : "남은 주식을 전부 팔아요. 더 사지 않아요") : c.k === "warn" ? "팔 준비를 해요. 이 1분봉이 " + s + " 아래로 끝나면 전부 팔아요" : c.k === "half" ? "지금 3분의 1을 팔아요. 나머지는 " + cut : c.k === "low" ? "더 사지 않아요. " + cut : c.k === "near" ? fm(c.res) + "에 팔 주문을 걸어 둬요. " + cut : "그대로 들고 있어요. " + fm(c.res) + "에 오면 매도벽을 보고, " + cut; }
+      return c.k === "out" ? (c.px >= c.stop ? "더 사지 않아요. 아직 안 팔았으면 '손절 새로 잡기'를 눌러요" : "남은 주식을 전부 팔아요. 더 사지 않아요") : c.k === "warn" ? "팔 준비를 해요. 이 1분봉이 " + s + " 아래로 끝나면 전부 팔아요" : c.k === "half" ? "매도벽을 보고 정해요. 두꺼우면 팔고 나와요. " + cut : c.k === "low" ? "더 사지 않아요. " + cut : c.k === "near" ? fm(c.res) + "에 팔 주문을 걸어 둬요. " + cut : "그대로 들고 있어요. " + fm(c.res) + "에 오면 매도벽을 보고, " + cut; }
     var B = c.box || [], f = function (r) { var x = B.filter(function (z) { return r.test(z[0]); })[0]; return x ? x[1] : ""; }, t = f(/팔 값|팔기/), l = f(/^손절/);
     return c.v === "buy" ? "사지 마세요. " + (t ? t + "에 " + (l ? "먼저 닿는지, " + l + "가 먼저 깨지는지" : "닿는지") + " 지켜보기만 해요" : "지켜보기만 해요") : c.v === "wait" ? "사지 마세요. " + ((l = f(/^(연습 값|전날 종가|첫 반등|바닥)/)) ? l + "에 닿으면 다시 열어 봐요. 그 전에는 따라 사지 않아요" : "따라 사지 않아요") : "사지 말고 넘겨요. 이미 샀다면 아래 '들고 있어요'를 눌러요";
   }
@@ -160,7 +160,7 @@
     if (tab === "h" && avg) {
       c = say(s); if (!c) return "";
       top = '<b class="a ' + c.k + '">' + c.a + "</b>" + doLine(c.todo) + "<p>" + c.b + "</p>";
-      var rh = c.o.out ? call(s) : null; more = (c.nx ? "<p>" + c.nx + "</p>" : "") + (rh ? '<p><b>다시 들어간다면</b> ' + rh.n + " · " + rh.a + "</p>" : "") + '<div class="kv">' + box("산 값", fm(avg), pc(c.g)) + box("손절", fm(c.stop), c.stop ? pc(c.dn) : "아직 없음") + box("나눠 팔기", fm(c.res), c.up > 0 ? pc(c.up) : "지금") + "</div>" +
+      var rh = c.o.out ? call(s) : null; more = (c.nx ? "<p>" + c.nx + "</p>" : "") + (rh ? '<p><b>다시 들어간다면</b> ' + rh.n + " · " + rh.a + "</p>" : "") + '<div class="kv">' + box("산 값", fm(avg), pc(c.g)) + box("손절", fm(c.stop), c.stop ? pc(c.dn) : "아직 없음") + box("팔 값", fm(c.res), c.up > 0 ? pc(c.up) : "지금") + "</div>" +
         (c.o.log.length > 1 ? '<p class="sc">' + c.o.log.slice(-3).map(function (z) { return hm(z[0]) + " " + z[1]; }).join(" → ") + "</p>" : "") +
         '<div class="bt">' + (c.raise ? '<button type="button" data-g="raise">손절을 ' + fm(c.raise) + "로 올리기</button>" : "") + (c.o.out ? '<button type="button" data-g="new">손절 새로 잡기</button>' : "") + (my ? "" : '<button type="button" data-g="sold">다 팔았어요</button>') + "</div>";
     } else if (tab === "h") {
@@ -203,7 +203,7 @@
   /* 차트에도 산 값, 손절, 절반 팔기를 그음 */
   var P0 = window.__bxPick.draw; window.__bxPick.draw = function (g, s, q) {
     var r = P0.apply(this, arguments); try {
-      var avg = avgOf(s), o = ST[s]; if (avg > 0 && TAB[s] !== "n" && o) { var L = lev(s), M = L && L.M; g.save(); [[avg, "산 값", "#F5C451"], [o.stop, "손절", "#6CA6FF"], [G.halfOf(M, o.p0), "나눠 팔기", "#FF6B6B"]].forEach(function (z) { if (!(z[0] > q.lo && z[0] < q.hi)) return; var y = q.Y(z[0]); g.strokeStyle = z[2]; g.lineWidth = 1.6; g.setLineDash([6, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(q.W - q.R, y); g.stroke(); q.tag(y, z[1] + " " + fm(z[0]), z[2]); }); g.restore(); }
+      var avg = avgOf(s), o = ST[s]; if (avg > 0 && TAB[s] !== "n" && o) { var L = lev(s), M = L && L.M; g.save(); [[avg, "산 값", "#F5C451"], [o.stop, "손절", "#6CA6FF"], [G.halfOf(M, o.p0), "팔 값", "#FF6B6B"]].forEach(function (z) { if (!(z[0] > q.lo && z[0] < q.hi)) return; var y = q.Y(z[0]); g.strokeStyle = z[2]; g.lineWidth = 1.6; g.setLineDash([6, 3]); g.beginPath(); g.moveTo(0, y); g.lineTo(q.W - q.R, y); g.stroke(); q.tag(y, z[1] + " " + fm(z[0]), z[2]); }); g.restore(); }
     } catch (e) { window.__bxGuideErr = e.message; } return r;
   };
   window.__bxGuide = { say: say, call: call, dress: dress, tick: tick, st: function () { return ST; }, lev: lev, again: again }; setInterval(tick, 500); tick();
