@@ -1,5 +1,5 @@
 /* 📈 급등 이력 (아이 위클리 → 와이 12/28, 버터 "위클리 공유해. 와이한테도 그거 반영해서 앱 고쳐야 될 거 아니야. 급등의 이력")
-   surge.json = {d 기준일, s: {티커: [이번 주 순서(0 = 없음), 1년 횟수, 2년 횟수, 마지막 뒤 거래일, 평균 간격, 급등일들]}}. 매주 일요일 이 파일만 새로 바꿈
+   surge.json = {d 기준일, s: {티커: [이번 주 순서(0 = 없음), 1년 횟수, 2년 횟수, 마지막 뒤 거래일, 평균 간격, 급등일들]}}. p = 최근 5거래일 안에 급등한 것 [티커, 종가, 며칠 전, 위험] (장 열기 전 후보). 매주 일요일 이 파일만 새로 바꿈
    급등 = 하루 고가가 전날 종가의 1.3배 이상, 거래대금 5백만 달러 이상, 3거래일 안은 한 번. 야후 일봉. 보기만: 주문·소리·알림·봇은 안 건드림
    메인은 차트 아래에 붙음. 베타 차트에는 이미 이력 칸(hist.js)이 있어 목록만 엶. 끄기: 이 파일 줄 하나를 지움 */
 (function () {
@@ -36,5 +36,5 @@
     });
   }
   function get(k) { fetch(src.replace(/surge\.js.*$/, "surge.json") + "?" + Math.floor(Date.now() / 36e5)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.s && j.d) { D = j; tick(); } }).catch(function () { if (k < 5) setTimeout(function () { get(k + 1); }, 6e4); }); }
-  window.BXSG = { open: list, ok: function () { return !!D; }, html: html }; get(0); setInterval(tick, 900);
+  window.BXSG = { open: list, ok: function () { return !!D; }, prep: function () { return D && D.p ? { d: md(D.d.replace(/-/g, "")), L: D.p.map(function (x) { var L = (D.s[x[0]] || [])[5]; return { s: x[0], c: x[1], z: L ? md(L.split(" ").pop()) : "", w: x[3] }; }) } : null; }, html: html }; get(0); setInterval(tick, 900);
 })();

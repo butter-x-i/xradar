@@ -19,7 +19,7 @@
       r: ["12/24 12:49 티즈 “0.15 전량익절”, 약 +70%", "12/24 13:18 허브 “0.13 전량익절”, 약 +29%", "12/21 11:50 GMEX +4.3% “단타붙음 걍 나간다”"] },
     { k: "d", to: 480, h: "16시", n: "넘길 것 남기기", t: "16:00~18:00 · 데이장 접고 넘길 것 남기기", d: "안 튀고 안 흐른 것만 남기고 나머지는 정리해요",
       c: [["d1", "넘길 것과 팔 것을 나눴어요", "“너로 종배한다 본장서 보자” 12/23 16:15 NFT"], ["d2", "넘길 것마다 버릴 값을 다시 적었어요", "“저점 깨지면 나갈예정” 11/18"], ["d3", "망가진 것은 정리했어요", "“망가져서 걍 빨리 정리했구” 12/23 아베"]],
-      r: ["12/15 16:38 아까 판 종목을 되사서 3분 뒤 +9.2%", "17시가 넘으면 거의 안 삼. 12/9~21에 다섯 번뿐"] },
+      r: ["12/15 16:38 아까 판 종목을 되사서 3분 뒤 +9.2%", "17~18시에는 거의 안 삼. 12/9~21에 다섯 번뿐"] },
     { k: "e", to: 600, h: "18시", n: "안 흐르면 기다리기", t: "18:00~20:00 · 안 흐르면 기다리기", d: "새것을 급히 사지 않고, 든 것이 안 흐르는지 봐요",
       c: [["e1", "든 것이 안 흐르는지 봤어요", "“안흐른다는거 자체가 80%는 성공한듯” 12/24 18:19 머스탱"], ["e2", "크게 쏘면 바로 팔았어요", "“프리장때 크게 쏘는거 확인후 시장가로 차익실현” 10/18"], ["e3", "그 뒤 거래 많은 종목 중 저점인 것을 둘러봤어요", "10/18 “제 매매 특징”"]],
       r: ["12/15 18:20 가장 큰돈을 넣은 CDT가 6분 뒤 −18.3%", "12/9~21에 이 시간에 처음 보는 종목을 산 적은 없음"] },
@@ -40,7 +40,7 @@
     [108, "11:48", "12/23 아베를 들고 있었어요. “데이종배 본장에서 만나”", ["b4", "b5"]],
     [169, "12:49", "12/24 티즈를 약 +70%에 전부 팔았어요. 13:18에는 허브를 약 +29%에 전부 팔았어요", ["c1"]],
     [247, "14:07", "12/24 안 튄 머스탱은 그대로 들고 있었어요. “정규장에서 보장”", ["c3", "c4"]],
-    [332, "15:32", "12/23 아베가 +40%였어요. 뒤에 “망가져서 걍 빨리 정리했구”", ["d3"]],
+    [332, "15:32", "12/23 아베가 +40%였어요. 16:15에 “망가져서 걍 빨리 정리했구”", ["d3"]],
     [375, "16:15", "12/23 NFT를 넘기기로 했어요. “너로 종배한다 본장서 보자”", ["d1", "d2"]],
     [499, "18:19", "12/24 머스탱을 계속 기다렸어요. “안흐른다는거 자체가 80%는 성공한듯”", ["e1"]],
     [708, "21:48", "12/22 뉴스 보고 탄 디코이가 밀렸어요. “-10%에 걍 버린다”", ["f3"]],
@@ -60,7 +60,7 @@
 (function () {
   "use strict";
   if (typeof document === "undefined" || !document.body || window.__mzday) return; window.__mzday = 1;
-  var D = window.BXDAY, S = D.S, KEY = "bx:mzday", OFF = "bx:mzbar", BETA = /\/bix2\/(index\.html)?$/.test(location.pathname), ST = {}, bar, pop = null, sel = 0, sig = "";
+  var D = window.BXDAY, S = D.S, KEY = "bx:mzday", OFF = "bx:mzbar", BETA = /\/bix2\/(index\.html)?$/.test(location.pathname), ST = {}, bar, pop = null, MORE = false, sel = 0, sig = "";
   try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   if (!ST || typeof ST !== "object" || Array.isArray(ST)) ST = {};
   function save() { try { Object.keys(ST).sort().slice(0, -40).forEach(function (k) { delete ST[k]; }); localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
@@ -79,25 +79,39 @@
     "#mzp .mzl{display:flex;gap:5px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}#mzp .mzl button{flex:none;min-height:42px;padding:0 13px;border-radius:21px;border:1px solid #2B3D5C;background:#13233D;color:#A9B5C9;font:700 13.5px/1 -apple-system,'Noto Sans KR',Roboto,sans-serif}#mzp .mzl button.on{background:#fff;color:#0B1628}#mzp .mzl button.nw{border-color:#F5C451}#mzp .mzl button.nw:not(.on){color:#F5C451}" +
     "#mzp .dd{color:#E8EEF8;margin:4px 0 12px;font-size:15px}#mzp label{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-top:1px solid #24344F;min-height:48px;cursor:pointer}#mzp input{flex:none;width:24px;height:24px;margin:0;accent-color:#34D399}#mzp label span{font-size:15.5px;line-height:1.4;color:#fff}#mzp label small{display:block;font-size:12.5px;color:#A9B5C9;margin-top:2px}#mzp label.ok span{color:#8C9BB4}#mzp h4{margin:16px 0 4px;font-size:14px;color:#F5C451}#mzp .rr{margin:0;padding-left:18px;color:#C9D3E3;font-size:14px;line-height:1.55}" +
     "#mzp .tl{position:relative;padding-left:62px;border-left:0}#mzp .tl+.tl{border-top:1px solid #24344F}#mzp .tl{padding-top:10px;padding-bottom:6px}#mzp .tl>b{position:absolute;left:0;top:11px;width:56px;font-size:14px;color:#A9B5C9;font-variant-numeric:tabular-nums}#mzp .tl>p{margin:0;font-size:13.5px;line-height:1.45;color:#A9B5C9}#mzp .tl label{border-top:0;padding:8px 0;min-height:44px;align-items:center}#mzp .tl.nw{background:#3A2E0E;margin:0 -14px;padding-left:76px;padding-right:14px;border-top:1px solid #F5C451;border-bottom:1px solid #F5C451}#mzp .tl.nw>b{left:14px;color:#FFE27A}#mzp .tl.nw>b small{display:block;font-size:12px;color:#F5C451}#mzp .tl.nw>p{color:#F2E3BC}" +
+    "#mzp .cd{margin:8px 0 6px;padding:10px;border:1px solid #F5C451;border-radius:12px;background:#0B1628}#mzp .cd h4{margin:2px 0 4px}#mzp .cd .go+h4{margin-top:12px}#mzp .cd p{margin:4px 0;font-size:13px;line-height:1.45;color:#A9B5C9}#mzp .pr{padding:7px 0;border-top:1px solid #24344F;font-size:14px;color:#E8EEF8}#mzp .pr b{font-size:15.5px;color:#fff}#mzp .pr small{display:block;font-size:12.5px;color:#A9B5C9}#mzp .go .hd{border-color:#F5C451}#mzp .tl .cd{margin:16px 0 6px -62px}" +
     "#mzp .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mzp .go button{min-height:44px;padding:4px 12px;border:1px solid #3B4C69;border-radius:10px;background:#0B1628;color:#fff;font:700 14px/1.3 -apple-system,'Noto Sans KR',Roboto,sans-serif;text-align:left}#mzp .go small{display:block;font-weight:400;font-size:12px;color:#A9B5C9}#mzp .go .d{color:#6CA6FF}#mzp .go .u{color:#FF6B6B}#mzp .ft{margin-top:14px;font-size:12.5px;color:#8C9BB4}";
   document.head.appendChild(css);
   var BOLT = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M12 1L3 14h6l-2 9 10-14h-6z" fill="#FFE27A" stroke="#F5C451" stroke-width="1"/></svg>';
-  /* 오늘 크게 쏜 차례. 레이더에 뜬 종목의 고점과 전날 값만 봄. 숫자로 자르지 않음 */
-  function shot() {
-    return ((window.__xD && window.__xD.items) || []).map(function (x) { var p = +x.pc, h = Math.max(+x.hi || 0, +x.rh || 0), l = +x.rh; return p > 0 && h > p && l > 0 ? { s: x.s, h: h / p - 1, g: l / p - 1 } : null; }).filter(Boolean).sort(function (a, b) { return b.h - a.h; }).slice(0, 8);
+  /* 시간에 맞는 후보를 앱이 모아 둠 (버터 12/28 01:46 "종목을 모아 놓는 것까지는 네가 할 수 있는 거잖아. 후보를 골라 놓는 거")
+     장 전: 아이 위클리에서 5거래일 안에 급등한 것 · 장 중: 레이더에 뜬 것 중 +80% 넘게 쏜 것을 꺼져서 버티는 것 / 아직 위인 것으로 나눔. 분과 저점은 마쯔가 눈(mzeye.js)과 같은 셈 */
+  function live() {
+    var A = ((window.__xD && window.__xD.items) || []).map(function (x) { var p = +x.pc, h = Math.max(+x.hi || 0, +x.rh || 0), l = +x.rh; return p > 0 && h > p && l > 0 ? { s: x.s, h: h / p - 1, g: l / p - 1, red: l < p, held: -1 } : null; }).filter(Boolean).sort(function (a, b) { return b.h - a.h; });
+    A.slice(0, 12).forEach(function (o) { var v = null; try { v = window.__mzEye && __mzEye.view(o.s); } catch (e) {} if (v) { o.h = Math.max(o.h, v.up); o.g = v.g; o.red = v.red; o.held = v.held; o.L = v.L; } }); return A.sort(function (a, b) { return b.h - a.h; });
+  }
+  function px(p) { return !(p > 0) ? "" : p >= 1 ? "$" + p.toFixed(2) : "$" + p.toFixed(4); }
+  function chip(x) { return '<button type="button" data-mz="s" data-s="' + esc(x.s) + '"' + (x.red && x.held >= 15 ? ' class="hd"' : "") + ">" + esc(x.s) + " <span class='u'>" + pct(x.h) + "</span><small>지금 <span class='" + (x.g < 0 ? "d" : "u") + "'>" + pct(x.g) + "</span>" + (x.red && x.held >= 0 ? " · " + x.held + "분째 버팀" + (x.L ? "<br>버틴 저점 " + px(x.L) : "") : "") + "</small></button>"; }
+  function cand(i, n) {
+    if (n.off || n.x < 0) {
+      var P = i < 1 && window.BXSG && BXSG.prep && BXSG.prep(); if (i > 0) return "<div class='cd'><h4>후보</h4><p>장이 열리면 이 시간에 맞는 종목을 여기에 모아 둘게요</p></div>"; if (!P) return "";
+      return "<div class='cd'><h4>장 열기 전 후보 " + P.L.length + "종목</h4><p>" + P.d + "까지 5거래일 안에 급등한 것이에요. 지금 얼마나 빠졌는지는 장이 열려야 보여요</p>" + P.L.slice(0, MORE ? 99 : 6).map(function (x) { return '<div class="pr"><b>' + esc(x.s) + "</b> " + esc(x.c) + " · 급등 " + x.z + "<small>" + esc(x.w || "최근 증자, 병합 서류 없음") + "</small></div>"; }).join("") + (P.L.length > 6 ? '<div class="go"><button type="button" data-mz="m">' + (MORE ? "접기" : "나머지 " + (P.L.length - 6) + "종목 더 보기") + "</button></div>" : "") + "</div>";
+    }
+    var A = live(), B = A.filter(function (x) { return x.h >= .8; }), R = B.filter(function (x) { return x.red; }).sort(function (a, b) { return b.held - a.held; }), U = B.filter(function (x) { return !x.red; }), late = i >= 4, h = "";
+    if (i > 1 || R.length) h += "<h4>" + (late ? "꺼져서 버티는 것 (노란 칸은 15분 넘음)" : "크게 쏘고 꺼진 것 (노란 칸은 15분 넘음)") + "</h4>" + (R.length ? "<div class='go'>" + R.slice(0, 8).map(chip).join("") + "</div>" : "<p>지금은 없어요. +80% 넘게 쏘고 전날 값 아래로 내려오면 여기에 떠요</p>");
+    if (U.length) h += "<h4>크게 쏘고 아직 위인 것</h4><div class='go'>" + U.slice(0, 6).map(chip).join("") + "</div>";
+    if (!B.length) h += (h ? "" : "<h4>크게 쏜 것</h4>") + (A.length ? "<p>아직 +80% 넘게 쏜 종목이 없어요. 지금 많이 쏜 차례예요</p><div class='go'>" + A.slice(0, 5).map(chip).join("") + "</div>" : "<p>아직 레이더에 뜬 종목이 없어요</p>");
+    return "<div class='cd'>" + h + "<p>레이더에 뜬 종목만 골랐어요. 누르면 차트로 가요</p></div>";
   }
   function pct(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%"; }
   function find(k) { return S.reduce(function (a, x) { return a || x.c.filter(function (q) { return q[0] === k; })[0]; }, null); }
   /* 그의 시각 순서대로: 그가 한 것 → 내 체크. 지금 줄은 번개로 밝힘 */
   function line(n, o) {
-    var w = -1; D.TL.forEach(function (r, i) { if (!n.off && n.x >= r[0]) w = i; }); if (!n.off && w < 0) w = 0;
-    return "<h3>마쯔가 타임라인으로 체크하기</h3><p class='dd'>작은 글씨는 그가 그 시각에 한 것이에요. 나도 했으면 체크해요</p>" + D.TL.map(function (r, i) { return '<div class="tl' + (i === w ? " nw" : "") + '"><b>' + r[1] + (i === w ? "<small>⚡ 지금</small>" : "") + "</b><p>" + esc(r[2]) + "</p>" + r[3].map(function (k) { var q = find(k); return '<label class="' + (o[k] ? "ok" : "") + '"><input type="checkbox" data-c="' + k + '"' + (o[k] ? " checked" : "") + "><span>" + esc(q[1]) + "</span></label>"; }).join("") + "</div>"; }).join("");
+    var w = n.off || n.x < 0 ? 0 : -1; D.TL.forEach(function (r, i) { if (!n.off && n.x >= r[0]) w = i; }); if (!n.off && w < 0) w = 0;
+    return "<h3>마쯔가 타임라인으로 체크하기</h3><p class='dd'>작은 글씨는 그가 그 시각에 한 것이에요. 나도 했으면 체크해요</p>" + D.TL.map(function (r, i) { return '<div class="tl' + (i === w ? " nw" : "") + '"><b>' + r[1] + (i === w ? "<small>⚡ " + (n.off || n.x < 0 ? "준비" : "지금") + "</small>" : "") + "</b><p>" + esc(r[2]) + "</p>" + (i === w ? cand(n.i, n) : "") + r[3].map(function (k) { var q = find(k); return '<label class="' + (o[k] ? "ok" : "") + '"><input type="checkbox" data-c="' + k + '"' + (o[k] ? " checked" : "") + "><span>" + esc(q[1]) + "</span></label>"; }).join("") + "</div>"; }).join("");
   }
   function body() {
     var n = now(), s = S[Math.max(0, sel)], o = ST[n.day] || {}, c = got(n.day), h = '<div class="tp"><b>오늘 체크 ' + c + "/" + D.all.length + '</b><button type="button" data-mz="x" aria-label="닫기">✕</button></div><div class="mzl"><button type="button" data-mz="t" data-i="-1" class="' + (sel < 0 ? "on" : "") + '">⚡ 타임라인</button>' + S.map(function (x, i) { var a = x.c.filter(function (q) { return o[q[0]]; }).length; return '<button type="button" data-mz="t" data-i="' + i + '" class="' + (i === sel ? "on " : "") + (i === n.i ? "nw" : "") + '">' + (i === n.i ? "⚡ " : "") + x.h + (a ? " " + a + "/" + x.c.length : "") + "</button>"; }).join("") + "</div>";
-    if (sel < 0) h += line(n, o); else h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
-    var L = sel >= 0 && sel < 5 && !n.off ? shot() : [];
-    if (L.length) h += "<h4>오늘 레이더에서 크게 쏜 차례</h4><div class='go'>" + L.map(function (x) { return '<button type="button" data-mz="s" data-s="' + esc(x.s) + '">' + esc(x.s) + " <span class='u'>" + pct(x.h) + "</span><small>지금 <span class='" + (x.g < 0 ? "d" : "u") + "'>" + pct(x.g) + "</span>" + (x.g < 0 ? " · 전날 값 아래" : "") + "</small></button>"; }).join("") + "</div>";
+    if (sel < 0) h += line(n, o); else h += "<h3>" + esc(s.t) + "</h3><p class='dd'>" + esc(s.d) + "</p>" + cand(sel, n) + s.c.map(function (q) { return '<label class="' + (o[q[0]] ? "ok" : "") + '"><input type="checkbox" data-c="' + q[0] + '"' + (o[q[0]] ? " checked" : "") + "><span>" + esc(q[1]) + "<small>" + esc(q[2]) + "</small></span></label>"; }).join("");
     if (window.BXSG && BXSG.ok() && sel < 2) h += '<div class="go"><button type="button" data-mz="g">📈 이번 주 급등 이력 보기</button></div>'; if (sel >= 0) h += "<h4>마쯔가가 실제로 한 것</h4><ul class='rr'>" + s.r.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>";
     var P = Object.keys(ST).filter(function (d) { return d < n.day && got(d); }).sort().slice(-5).reverse();
     return h + (P.length ? '<p class="ft">지난 체크: ' + P.map(function (d) { return +d.slice(5, 7) + "/" + +d.slice(8) + " " + got(d) + "/" + D.all.length; }).join(" · ") + "</p>" : "") + '<p class="ft">사라는 신호가 아니에요. 그가 글로 올린 매매만 본 것이라 이대로 하면 버는지는 아직 몰라요. 체크는 아침 6시에 새로 시작해요</p>';
@@ -109,7 +123,7 @@
     pop.addEventListener("click", function (e) {
       e.stopPropagation(); var b = e.target.closest("[data-mz]"); if (e.target === pop || b && b.dataset.mz === "x") { pop.remove(); return; } if (!b) return;
       if (b.dataset.mz === "t") { sel = +b.dataset.i; pop.querySelector(".in").scrollTop = 0; draw(); near(); }
-      if (b.dataset.mz === "g") { pop.remove(); setTimeout(BXSG.open, 60); } if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
+      if (b.dataset.mz === "m") { MORE = !MORE; draw(); } if (b.dataset.mz === "g") { pop.remove(); setTimeout(BXSG.open, 60); } if (b.dataset.mz === "s") { var s = b.dataset.s; pop.remove(); setTimeout(function () { if (BETA && window.BX && BX.act.say) { BX.act.say({ dataset: { s: s } }); } else if (window.bixGoMain) window.bixGoMain(s); }, 60); }
     });
     pop.addEventListener("change", function (e) { var k = e.target.dataset.c, d = now().day; if (!k) return; var o = ST[d] || (ST[d] = {}); if (e.target.checked) o[k] = Date.now(); else delete o[k]; save(); draw(); paint(); });
     document.body.appendChild(pop); draw(); near();
@@ -125,6 +139,6 @@
     if (g === sig) return; sig = g;
     bar.innerHTML = S.map(function (s, i) { return i === n.i ? '<button type="button" class="on" data-b="' + i + '" aria-label="지금: ' + esc(s.t) + '"><i></i>' + BOLT + "<span>" + esc(s.n) + "</span><small>" + s.h + "</small></button>" : '<button type="button" class="' + (i < n.i ? "dn" : "") + '" data-b="' + i + '" aria-label="' + esc(s.t) + '">' + s.h + "</button>"; }).join("") + '<button type="button" class="ck" data-b="c" aria-label="오늘 체크리스트">☑<span>' + c + "/" + D.all.length + '</span></button><button type="button" class="xx" data-b="x" aria-label="막대 접기">‹</button>';
   }
-  paint(); setInterval(function () { if (!document.hidden) paint(); }, 1000); addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint);
+  paint(); setInterval(function () { if (!document.hidden) paint(); }, 1000); setInterval(function () { if (pop && pop.isConnected && !document.hidden) draw(); }, 15000); addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint);
   window.__mzOpen = open;
 })();
