@@ -634,6 +634,7 @@
     b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); copySym(s); }); return b; }
   /* 17:15 버터 "티커를 누르면 복사 · 복사 아이콘은 삭제" · 17:30 "떠다니는 동그라미 없애" → 티커 옆 작은 ⚡ (메인·보유·타점) */
   function openSA(s) { MODE = "sa"; if (s) { SYM = s; remember(s); } open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); }
+  window.bixFab = function () { fabTxt(); };
   function openTR(s) { MODE = "tr"; if (s) { SYM = s; remember(s); } open_ = true; root.innerHTML = '<div class="pn"></div>'; body(); listen(); }
   window.bixOpenTR = openTR;
   window.bixOpenSA = openSA;
@@ -796,7 +797,8 @@
   /* ── 화면 ── */
   var root = document.createElement("div"); root.id = "saf"; var open_ = false;
   /* 17:30 반자동 동그라미 없앰 → 19:29 버터 "노란 버튼을 트레이닝으로" · 메인 화면에만 */
-  function fabTxt() { if (open_) return; var h = document.getElementById("bxhead") ? "" : '<button class="fab">🎮<small>트레이닝</small></button>'; if (root.innerHTML !== h) root.innerHTML = h; }
+  /* 버터 12/29 "노란색 트레이닝 버튼을 나우라는 이름으로 해서 … 지금 당장 봐야 되는 거 그 내용으로": 글자와 누름은 fast.js가 정함(__nowFab). 트레이닝 창은 나우 목록에서 엶(bixOpenTR) */
+  function fabTxt() { if (open_) return; var h = document.getElementById("bxhead") ? "" : window.__nowFab ? window.__nowFab() : '<button class="fab">🎮<small>트레이닝</small></button>'; if (root.innerHTML !== h) root.innerHTML = h; }
   function f4(v) { return v >= 1 ? v.toFixed(2) : v.toFixed(4); }
   function calc() {
     var px = parseFloat($("#sapx").value), sp = parseFloat($("#sast").value), r1 = parseFloat($("#sar1").value), r2 = parseFloat($("#sar2").value), fx = ST.fx || 1400, o = $("#saca"), g = $("#sago");
