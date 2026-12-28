@@ -1,10 +1,10 @@
 {
-"t": "2026-12-28T09:14",
+"t": "2026-12-28T15:48",
 "L": [
 [
 "RETO",
-"2달러에 600만 달러 새 주식 판매. 12/24 프리장에서 90% 넘게 빠짐",
-"12/28 마감",
+"2달러에 600만 달러 새 주식 판매. 워런트 하나로 돈을 안 내고 최대 12.5주까지 받을 수 있음. 12/24 프리장에서 90% 넘게 빠짐",
+"12/28 마감 예정",
 "https://www.nasdaq.com/articles/reto-eco-solutions-announces-6-mln-registered-direct-offering-2-share-shares-down"
 ],
 [
@@ -15,9 +15,9 @@
 ],
 [
 "CJMB",
-"주가 1달러 기준을 맞출 기한. 180일을 더 받을 수도 있음",
-"12/28 기한",
-"https://simplywall.st/ko/stocks/us/transportation/nasdaq-cjmb/callan-jmb/health"
+"주가 1달러 기준을 맞추라는 새 통지를 받음. 자기자본 기준은 3/31까지 따로 맞춰야 함",
+"2027/6/2 기한",
+"https://www.sec.gov/Archives/edgar/data/0002032545/000149315226056027/form8-k.htm"
 ],
 [
 "BDRX",
@@ -57,9 +57,22 @@
 ]
 ],
 "m": [
-"MIRA 60주",
+[
+"12/28",
+[
 "ADBT 100주",
-"TRAW 15주"
+"TRAW 15주",
+"TCRX 50주"
+]
 ],
-"md": "12/28"
+[
+"12/29",
+[
+"MIRA 60주",
+"KTTA 20주",
+"SEGG 6주",
+"HOWL 16주"
+]
+]
+]
 }
