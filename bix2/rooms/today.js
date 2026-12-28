@@ -35,13 +35,18 @@
     return out + '<p class="s" style="margin-top:8px">연습 신호는 데이·프리·본장에서 봐요. <b class="g">금색</b>은 가상 자동매매가 사는 시간이에요 · ' + E.hm(h.from) + "~" + E.hm(h.to) + (z.half ? ' · <b class="w">이날은 ' + E.hm(E.at(d, c)) + "에 일찍 닫아요</b>" : "") + "</p></div>";
   }
 
+  /* 가상으로 산 것은 산 자리에서도 바로 팔 수 있게. 어느 화면이든 같은 단추 (버터 12/28 "팔 수 있는 칸이 동일하지 않아서 못 팔았어") */
+  X.sellBtn = function (s) {
+    var o = X.mine().filter(function (x) { return !x.done && x.s === s; })[0]; if (!o) return "";
+    return '<button class="go b" style="margin:10px 0" data-a="msell" data-id="' + X.esc(o.id) + '">가상으로 지금 팔기 <b style="margin-left:8px" class="' + X.cls(o.won) + '">' + X.won(o.won) + "</b></button>";
+  };
+
   /* 들고 있는 종목 한 줄: 손절 ─ 산 값 ─ 1차 ─ 2차 사이 어디쯤인지 */
   X.pos = function (t, own) {
     var v = X.live(t.s), last = own ? v.l : (T.by[t.s] || {}).last || v.l, lo = t.stop, hi = t.tp2, f = function (p) { return Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)); }, half = (t.legs || []).some(function (l) { return l[2] === "tp1"; });
     return '<div class="card"><div style="display:flex;align-items:baseline;gap:8px"><b class="nm">' + X.esc(t.s) + "</b>" + (t.led ? '<span class="tag">대장</span>' : "") + (t.re ? '<span class="tag g">' + t.re + "번째</span>" : "") + (half ? '<span class="tag g">절반 팔았어요</span>' : "") + '<b class="gn ' + X.cls(t.won) + '" style="margin-left:auto">' + X.won(t.won) + "</b></div>" +
-      '<div class="sub">' + t.q + "주를 " + X.px(t.e) + "에 " + X.mt(t.m, t.d) + " · 지금 " + X.px(last) + ' <b class="' + X.cls(last / t.e - 1) + '">' + X.pct(last / t.e - 1, 1) + "</b></div>" + (X.histBox ? X.histBox(t.s) : "") + X.gapBox(t.s, 1) +
-      '<div class="pos" style="--e:' + f(t.e).toFixed(1) + '%"><i class="tr"></i><i class="t1" style="left:' + f(t.tp1).toFixed(1) + '%"></i><i class="cu" style="left:' + f(last).toFixed(1) + '%"></i><em style="left:0">손절 ' + X.px(t.stop) + '</em>' + (t.re ? '<em style="right:0">다 팔기 ' + X.px(t.tp2) + "</em>" : '<em style="left:' + f(t.tp1).toFixed(1) + '%;transform:translateX(-50%)">1차 ' + X.px(t.tp1) + '</em><em style="right:0">2차</em>') + "</div>" + X.relay(X.relayOf(t.s, own)) +
-      (own ? '<button class="go b" style="margin-top:12px" data-a="msell" data-id="' + X.esc(t.id) + '">가상으로 지금 팔기</button>' : "") + "</div>";
+      '<div class="sub">' + t.q + "주를 " + X.px(t.e) + "에 " + X.mt(t.m, t.d) + " · 지금 " + X.px(last) + ' <b class="' + X.cls(last / t.e - 1) + '">' + X.pct(last / t.e - 1, 1) + "</b></div>" + (own ? X.sellBtn(t.s) : "") + (X.histBox ? X.histBox(t.s) : "") + X.gapBox(t.s, 1) +
+      '<div class="pos" style="--e:' + f(t.e).toFixed(1) + '%"><i class="tr"></i><i class="t1" style="left:' + f(t.tp1).toFixed(1) + '%"></i><i class="cu" style="left:' + f(last).toFixed(1) + '%"></i><em style="left:0">손절 ' + X.px(t.stop) + '</em>' + (t.re ? '<em style="right:0">다 팔기 ' + X.px(t.tp2) + "</em>" : f(t.tp1) > 60 ? '<em style="right:0">1차 ' + X.px(t.tp1) + " · 2차</em>" : '<em style="left:' + f(t.tp1).toFixed(1) + '%;transform:translateX(-50%)">1차 ' + X.px(t.tp1) + '</em><em style="right:0">2차</em>') + "</div>" + X.relay(X.relayOf(t.s, own)) + "</div>";
   };
 
   function ladder() {
@@ -50,7 +55,7 @@
   }
 
   X.act.todo = function (a) { if (a.dataset.s) X.open = a.dataset.s; if (a.dataset.f) X.tab = a.dataset.f; X.go(a.dataset.to); };
-  X.act.msell = function (a) { X.sell(a.dataset.id); };
+  X.act.msell = function (a) { if (X.now() - a.dataset.id < 1500) return; X.sell(a.dataset.id); };                                 // 사기를 두 번 눌러 바로 팔리는 것을 막음
 
   X.room({
     id: "today", name: "오늘", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',

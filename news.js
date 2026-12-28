@@ -33,7 +33,7 @@
     });
   }
   function tick() { if (document.hidden) return; try { main(); charts(); } catch (e) {} }
-  function get() { fetch(src.replace(/news\.js.*$/, "news.json") + "?" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (j) { if (j && Array.isArray(j.L) && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(j.t)) { D = j; try { localStorage.setItem("bx:nw", JSON.stringify(j)); } catch (e) {} tick(); } }).catch(function () {}); }
+  function get() { fetch(src.replace(/news\.js.*$/, "news.json") + "?" + Math.floor(Date.now() / 3e5)).then(function (r) { return r.json(); }).then(function (j) { if (j && Array.isArray(j.L) && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(j.t)) { D = j; try { if (!/\/bix2\//.test(location.pathname)) localStorage.setItem("bx:nw", JSON.stringify(j)); } catch (e) {} tick(); } }).catch(function () {}); }
   window.BXNW = { of: of, line: function (s) { var x = of(s)[0]; return x ? x[2] + " · " + x[1] : ""; } };
   /* 지난번에 받은 것을 먼저 그려 늦게 끼어들지 않게 함 (아이 검수 12/28) */
   try { var P = JSON.parse(localStorage.getItem("bx:nw")); if (P && Array.isArray(P.L) && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(P.t)) D = P; } catch (e) {}
