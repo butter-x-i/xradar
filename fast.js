@@ -12,10 +12,10 @@
   function pc(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%"; }
   /* 어떤 매매법에서 나온 말인지와 채운 조건 (버터 12/29 "현재 이 신호를 준 종목이 어떤 매매법에 해당해서 사인을 준 건지 표시해"). 조건은 mz.js와 spot.js(engine.js)의 기준 그대로 */
   var W = {
-    fade: ["음전배팅", "전날 값보다 80% 넘게 쏜 뒤, 전날 값 아래에서 15분 넘게 버텼어요", "6번뿐인데 모두 +8%에 닿았어요"],
+    fade: ["음전배팅", "전날 값보다 80% 넘게 쏜 뒤, 전날 값 아래에서 15분 넘게 버텼어요", "데이장에서 산 6번이 모두 +8%에 닿았어요. 번수가 적어요", "데이장 10:40~13:05"],
     red: ["음전배팅", "전날 값보다 80% 넘게 쏘고 전날 값 아래로 내려와 버티는 중이에요"],
-    two: ["두 번째 바닥", "고점에서 30% 넘게 빠지고 10% 튄 뒤, 첫 바닥 값으로 다시 왔어요", "541번 중 72%가 +8%에 닿았어요"],
-    lead: ["대장 −30%", "오늘 많이 오른 3등 안 종목이 30% 넘게 빠진 뒤, 바닥을 지키고 다시 올랐어요", "246번 중 68%가 +8%에 닿았어요"],
+    two: ["두 번째 바닥", "고점에서 30% 넘게 빠지고 10% 튄 뒤, 첫 바닥 값으로 다시 왔어요", "프리장과 본장에서 산 541번 중 72%가 +8%에 닿았어요. 애프터는 40%, 데이장은 아직 안 쟀어요", "모든 장"],
+    lead: ["대장 −30%", "오늘 많이 오른 3등 안 종목이 30% 넘게 빠진 뒤, 바닥을 지키고 다시 올랐어요", "본장 00:00~04:30에 산 76번 중 78%가 +8%에 닿았어요. 데이장은 아직 안 쟀어요", "데이장, 본장 00:00~04:30"],
     leadw: ["대장 −30%", "오늘 많이 오른 3등 안 종목이 30% 넘게 빠지고 바닥을 지키는 중이에요"],
     stop: ["버릴 값", "차트 아래 튜터에 정해 둔 버릴 값이에요"],
     own: ["마쯔가 파는 법", ""],
@@ -159,7 +159,7 @@
     function press() { hush(); unlock(); var m = document.querySelector('nav button[data-v="alert"]'); if (m && !m.classList.contains("on")) m.click(); think(); PG = stay([], R).map(function (p) { p.fresh = false; return p; }); open = true; paint(); if (list) list.querySelector(".in").scrollTop = 0; }
     function paint() { if (window.bixFab) window.bixFab(); if (!open) return; PG = stay(PG, R).slice(0, 20); bars(); sheet(); }
     /* 신호마다 어떤 전략인지, 지난 기록 (와이 12/29, 버터 21:37 "그 나우 타점이 어떤 전략에서 근거하는지를 표시를 좀 해"). 기록 = 그 자리에 사서 +8%에 걸고 그 밤 끝까지 둔 것. butter-team 연구/나우_팔퍼센트_1229 */
-    function how() { return "<b>나우가 보내는 살 신호 3가지</b>" + [W.fade, W.two, W.lead].map(function (y, i) { return "<div><i>" + (i + 1) + " " + esc(y[0]) + "</i>" + esc(y[1]) + "<u>지난 기록: " + esc(y[2]) + "</u></div>"; }).join("") + "<div>세 가지 모두 많이 올랐다가 떨어진 종목이에요. 안 팔린 것은 크게 빠진 적이 많아서, 늘 버는 방법은 아니에요</div><div>직접 적은 살 값과, 산 종목의 버릴 값·팔 때도 같이 나와요</div>"; }
+    function how() { return "<b>나우가 보내는 살 신호 3가지</b>" + [W.fade, W.two, W.lead].map(function (y, i) { return "<div><i>" + (i + 1) + " " + esc(y[0]) + "</i>" + esc(y[1]) + "<br>나오는 장: " + esc(y[3]) + "<u>지난 기록: " + esc(y[2]) + "</u></div>"; }).join("") + "<div>세 가지 모두 많이 올랐다가 떨어진 종목이에요. 안 팔린 것은 크게 빠진 적이 많아서, 늘 버는 방법은 아니에요</div><div>직접 적은 살 값과, 산 종목의 버릴 값·팔 때도 같이 나와요</div>"; }
     function sheet() {
       if (!list || !list.isConnected) { list = document.createElement("div"); list.id = "ftp"; list.className = "bxpop"; list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "나우, 지금 볼 종목"); list.addEventListener("click", tap); list.innerHTML = '<div class="in"><div class="tp"><b></b><button type="button" class="ft-s" data-fts></button><button type="button" data-ftx aria-label="닫기">✕</button></div><div class="un" role="status"></div><div class="cs"></div><div class="hw"></div><p>연습 신호는 뜬 지 2분 안에만 나와요. 살 종목은 매도호가가 목표 값과 5% 안으로 가까울 때만 나와요. <b>급한 순서일 뿐, 오를 확률 순서가 아니에요.</b> 연습 신호는 아직 돈을 번다고 확인된 것이 없어요</p><p>칸 맨 위 노란 네모가 신호를 낸 매매법이고, 그 뒤 글은 채운 조건이에요. 노란 점선은 산 값, 살 값, 버릴 값 같은 기준 값이에요. 칸을 누르면 큰 차트로 가요. 값은 한투가 먼저이고, 못 받으면 로빈후드예요. 주문 전에 한투 값을 한 번 더 봐요</p><p>살 종목이 목표 값과 2% 안으로 오거나, 산 종목이 버릴 값에 가깝거나 팔 때가 되면 소리와 진동으로 알려요. 이 앱이 화면에 켜져 있을 때만 울려요</p></div>'; document.body.appendChild(list); }
       var n = PG.length; put(list.querySelector(".tp b"), n ? "나우 · 지금 볼 종목 " + n + "개" : "나우"); put(list.querySelector("[data-fts]"), bell() ? "🔔 소리·진동 켜짐" : "🔕 꺼짐"); put(list.querySelector(".un"), said()); put(list.querySelector(".hw"), how()); put(list.querySelector(".cs"), PG.length ? PG.map(card).join("") : "<p>지금 볼 종목이 없어요. 지나간 신호는 안 보여 줘요. 새로 뜨면 여기에 바로 나와요</p>");
