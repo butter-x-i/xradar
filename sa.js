@@ -797,8 +797,9 @@
   /* ── 화면 ── */
   var root = document.createElement("div"); root.id = "saf"; var open_ = false;
   /* 17:30 반자동 동그라미 없앰 → 19:29 버터 "노란 버튼을 트레이닝으로" · 메인 화면에만 */
-  /* 버터 12/29 "노란색 트레이닝 버튼을 나우라는 이름으로 해서 … 지금 당장 봐야 되는 거 그 내용으로": 글자와 누름은 fast.js가 정함(__nowFab). 트레이닝 창은 나우 목록에서 엶(bixOpenTR) */
-  function fabTxt() { if (open_) return; var h = document.getElementById("bxhead") ? "" : window.__nowFab ? window.__nowFab() : '<button class="fab">🎮<small>트레이닝</small></button>'; if (root.innerHTML !== h) root.innerHTML = h; }
+  /* 버터 12/29 "노란색 트레이닝 버튼을 나우라는 이름으로 해서 … 지금 당장 봐야 되는 거 그 내용으로": 글자와 누름은 fast.js가 정함(__nowFab). 트레이닝 창은 트레이닝룸 탭의 단추(index.html#tr)로 엶 */
+  var T00 = Date.now();
+  function fabTxt() { if (open_) return; var h = document.getElementById("bxhead") ? "" : window.__nowFab ? window.__nowFab() : Date.now() - T00 < 2e4 ? '<button class="fab">나우<small>준비 중</small></button>' : '<button class="fab">🎮<small>트레이닝</small></button>'; if (root.innerHTML !== h) root.innerHTML = h; }
   function f4(v) { return v >= 1 ? v.toFixed(2) : v.toFixed(4); }
   function calc() {
     var px = parseFloat($("#sapx").value), sp = parseFloat($("#sast").value), r1 = parseFloat($("#sar1").value), r2 = parseFloat($("#sar2").value), fx = ST.fx || 1400, o = $("#saca"), g = $("#sago");
@@ -889,9 +890,11 @@
     }).catch(function () { h.textContent = "호가 정보 못 받음 · 가격을 직접 넣어 주세요"; });
   }
   root.addEventListener("click", function (e) {
+    if (e.target.closest(".fab") && !window.__nowFab && Date.now() - T00 < 2e4 && !document.body.classList.contains("bx-fs")) return;   // 켜진 직후에 나우를 눌러도 트레이닝으로 안 감 (버터 12/29)
     if (e.target.closest(".fab")) openTR(inView() || SYM || "");
   });
   function boot() { if (BETA) { setInterval(function () { fsFix(); kkFix(); }, 500); return; } lockScreen(); navFix(); ttBar(); document.body.appendChild(root); fabTxt(); topBtn(); listen();
     new MutationObserver(function () { if (!document.body.contains(root)) document.body.appendChild(root); topBtn(); }).observe(document.body, { childList: true, subtree: false }); setInterval(function () { topBtn(); tpWatch(); cpFix(); navFix(); ttBar(); autoFix(); fsFix(); newsFix(); kkFix(); }, 1000); }
+  if (!BETA && location.hash === "#tr") setTimeout(function () { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} openTR(inView() || SYM || ""); }, 1500);
   if (document.body) boot(); else document.addEventListener("DOMContentLoaded", boot);
 })();

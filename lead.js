@@ -254,7 +254,7 @@
   var tick = safe(function () {
     var t = Date.now(), z = D.night(t), K = rank(), L; if (N && (N.d !== z.d || (N.k === "day") !== (z.k === "day"))) {          // 데이장 대장은 본장까지 잘 안 이어져서(19번 중 1번) 18:00에 새로 셈
       RAW = {}; Q = {}; PC = {}; loadAt = {}; dead = {}; S = []; R = []; told = {}; doneAt = barOk = 0; first = true; barMin = -1; open = ""; Z = { top: "", c: "", at: 0 }; topAt = 0; } N = z;
-    if (document.hidden) return; if (!z.k || !(shown() || get("ldsnd", 0))) return paint();   // 카드가 안 보이고 소리도 꺼져 있으면 아무것도 안 받아요
+    if (document.hidden) return; if (!z.k || !(shown() || get("ldsnd", 0) || window.__nowBell)) return paint();   // 카드가 안 보이고 소리도 꺼져 있으면 아무것도 안 받아요
     if (z.k === "day") { L = want(); if (!L.length && !S.length && window.__xD) doneAt = t; if (t - qAt > 1e4) { qAt = t; quotes(); } day(); if (z.s % 2 === 0) paint(); return; }
     if (!shown() && kis() && XRN.kisRank && t - Math.max(rkAsk, K ? K.t : 0) > 45e3) { rkAsk = t; ask("kisRank", [], 25000).then(function (j) { if (j && j.r && j.r.length) MYRK = j; }); }   // 앞 화면에선 앱이 30초마다 받으므로 안 부름. 소리를 켜고 다른 탭을 볼 때만 45초에 한 번
     L = want(); var nw = L.some(function (s) { return !loadAt[s]; }); if (!L.length && !S.length && (K || window.__xD)) doneAt = t;                    // 크게 오른 종목이 하나도 없음

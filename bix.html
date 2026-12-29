@@ -97,7 +97,7 @@ function vTrain(){
   let h=`<div class="card"><div class="r3"><div><div class="k">가상 잔액</div><div class="big">${Math.round(bal).toLocaleString()}<small style="font-size:13px">원</small></div></div>
   <div><div class="k">오늘 손익</div><div class="big ${s0.sum>=0?"u":"d"}">${won(s0.sum)}</div></div><div><div class="k">오늘 승률</div><div class="big">${s0.n?s0.wr+"%":"-"}</div><div class="m">${s0.n}건</div></div></div>
   <div class="m">시작 ${ST0().toLocaleString()}원 · 1건 = 잃어도 1,000원 (최대 3만 원) · 실제 주문 없음 <a href="#" id="setst" style="color:#6CB6FF">시작 금액 바꾸기</a></div></div>`;
-  h+=`<div class="card"><b>가상으로 사는 곳</b><div class="m" style="margin-top:4px">레이더 메인 오른쪽 아래 노란 <b style="color:#F5C451">🎮 트레이닝</b> 버튼 → 보고 있는 종목으로 창이 열려요 · 유형 고르고 ${esc(C.base)}만 넣으면 매수가·손절가 자동</div><a class="btn s" href="index.html" style="text-align:center;text-decoration:none">📡 레이더로 가서 트레이닝</a></div>`;
+  h+=`<div class="card"><b>가상으로 사는 곳</b><div class="m" style="margin-top:4px">아래 단추를 누르면 레이더에서 트레이닝 창이 열려요 · 유형 고르고 ${esc(C.base)}만 넣으면 매수가·손절가 자동</div><a class="btn s" href="index.html#tr" style="text-align:center;text-decoration:none">📡 레이더로 가서 트레이닝</a></div>`;
   h+=`<div class="card"><b>유형별 규칙</b><div class="ty" style="margin-top:6px">${Object.keys(TY).map(k=>`<button data-t="${k}" class="${k===ty?"on":""}">${k}<small>${TY[k].d}</small></button>`).join("")}</div>${C.warn?`<div class="warn">⚠ ${C.warn}</div>`:""}
   <ol class="steps">${C.steps.map((x,i)=>`<li data-i="${i}" class="${done[ty+i]?"ok":""}">${esc(x)}</li>`).join("")}</ol>
   <div class="m">기본값: 매수 ${C.buy?C.base+" +"+Math.round((C.buy-1)*100)+"%":"매도1호가"} · 손절 ${C.base} −${Math.round((1-C.stop)*100)}% · 익절 손절폭 ×${C.r1}에서 절반, ×${C.r2}에서 나머지</div></div>`;

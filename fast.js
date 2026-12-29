@@ -2,12 +2,12 @@
    새 신호를 만들지 않음. 앱이 이미 내는 말을 한 곳에 모아 급한 순서로 세움. 아래 노란 동그라미 "나우"를 누르면 급한 종목을 차트와 함께 한 페이지에 모아 보여 줌 (버터 12/29 "해당 페이지 몰아 있는 페이지로 넘어가게 해. 5개를 다 확인하는데 5번 클릭하라는 건 좀 아닌 거 같애"). 칸을 누르면 메인의 그 종목
    순서: 산 종목의 버릴 값 → 산 종목의 팔 때 → 버릴 값 코앞 → 관심 살 값에 닿음 → 방금 뜬 연습 신호 → 살 값 2% 안 → 산 종목이 10% 넘게 밀림 → 곧 나올 수 있는 자리. 같은 칸이면 여러 곳에 나온 종목, 그다음 남은 시간이 짧은 것
    버터 12/29 "Now가 now가 아니라 다 지나간걸 보내는데?" → 연습 신호는 나온 지 2분 안(NOW)일 때만, 살 값은 지금 값이 그 자리일 때만. 봇의 급등 알림(이미 오른 뒤에 옴)과 "하루가 지났어요"는 뺌. 지나간 칸은 바로 사라짐
-   버터 12/29 "목표 호가차이가 별로 안날때 보내" → 사는 쪽은 모두 매도호가(지금 살 수 있는 값)와 목표 값의 차이가 GAP(2%, 숫자는 아이가 정함) 안일 때만. 호가를 모르면 안 보냄
+   버터 12/29 "목표 호가차이가 별로 안날때 보내" → 사는 쪽은 모두 매도호가(지금 살 수 있는 값)와 목표 값의 차이가 GAP(5%, 버터가 정함) 안일 때만, RING(2%) 안이면 울림. 호가를 모르면 안 보냄
    버릴 값은 차트 아래 튜터가 정해 둔 것만 씀(없으면 산 값에서 10% 밀렸을 때 알림)
-   순서는 급한 순서일 뿐 오를 확률이 아님. 보기만: 주문·소리·알림·봇은 안 건드림. 끄기: index.html에서 이 파일 줄 하나를 지움 */
+   순서는 급한 순서일 뿐 오를 확률이 아님. 주문·봇은 안 건드림. 새 종목이 뜨면 소리와 진동 (버터 12/29 12:53 "나우 알람소리나오게", "알람과 진동"). 트레이닝 단추는 뺌 (버터 12/29 "나우 누르니 트레이닝으로 가"). 끄기: index.html에서 이 파일 줄 하나를 지움 */
 (function (g, f) { var c = f(); if (typeof module === "object" && module.exports) module.exports = c; else { g.BXFT = c; c.start(); } })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { stop: 100, sell: 95, near: 90, ping: 85, sig: 70, close: 60, low: 50, soon: 40 }, NOW = 12e4, GAP = .02;
+  var K = { stop: 100, sell: 95, near: 90, ping: 85, sig: 70, close: 60, low: 50, soon: 40 }, NOW = 12e4, GAP = .05, RING = .02;   // 버터 12/29 12:55 "5퍼까지 리스트에 넣고 2퍼 인근 일경우 알람과 진동"
   function px(v) { return !(v > 0) ? "-" : "$" + (v < 1 ? v.toFixed(4) : v.toFixed(2)); }
   function pc(v) { return (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%"; }
   /* 어떤 매매법에서 나온 말인지와 채운 조건 (버터 12/29 "현재 이 신호를 준 종목이 어떤 매매법에 해당해서 사인을 준 건지 표시해"). 조건은 mz.js와 spot.js(engine.js)의 기준 그대로 */
@@ -23,13 +23,20 @@
   };
   /* L = [{s, k 종류, a 할 말, b 까닭, src 어디서 나온 말, end 끝나는 시각 ms}] → 종목마다 가장 급한 것 하나, 나온 곳 수 n */
   function rank(L) {
-    var o = {}; L.forEach(function (x) { var e = o[x.s]; if (!e) { e = o[x.s] = { s: x.s, src: [], ways: [] }; } if (x.y) { var y = x.y[0]; if (e.ways.indexOf(y) < 0) e.ways.push(y); } if (e.src.indexOf(x.src) < 0) e.src.push(x.src); if (e.w == null || K[x.k] > e.w || K[x.k] === e.w && (x.at || 0) > (e.at || 0)) { e.w = K[x.k]; e.k = x.k; e.a = x.a; e.f = x.f || x.a; e.b = x.b; e.at = x.at || 0; e.lv = x.lv; e.y = x.y; e.top = x.src; } });
+    var o = {}; L.forEach(function (x) { var e = o[x.s]; if (!e) { e = o[x.s] = { s: x.s, src: [], ways: [] }; } if (x.y) { var y = x.y[0]; if (e.ways.indexOf(y) < 0) e.ways.push(y); } if (e.src.indexOf(x.src) < 0) e.src.push(x.src); if (e.w == null || K[x.k] > e.w || K[x.k] === e.w && (x.at || 0) > (e.at || 0)) { e.w = K[x.k]; e.k = x.k; e.a = x.a; e.f = x.f || x.a; e.b = x.b; e.at = x.at || 0; e.lv = x.lv; e.y = x.y; e.d = x.d; e.top = x.src; } });
     return Object.keys(o).map(function (s) { o[s].n = o[s].src.length; return o[s]; }).sort(function (a, b) { return b.w - a.w || b.n - a.n || (b.at || 0) - (a.at || 0) || (a.s < b.s ? -1 : 1); });
   }
   /* 페이지를 보는 동안 칸이 자리를 안 옮기게: 처음 순서를 지키고, 새로 뜬 것은 맨 아래, 지나간 것은 바로 뺌. P = [{x, fresh}] */
   function stay(P, R) {
     var by = {}, had = {}; R.forEach(function (x) { by[x.s] = x; }); P = P.filter(function (p) { return by[p.x.s]; }).map(function (p) { had[p.x.s] = 1; return { x: by[p.x.s], fresh: p.fresh }; });
     R.forEach(function (x) { if (!had[x.s]) P.push({ x: x, fresh: true }); }); return P;
+  }
+  /* 새로 떠서 울릴 것. TOLD = {종목: [급한 정도, 마지막으로 본 때]}. 더 급해지면 다시 울리고, 10분 동안 안 보이다 다시 뜨면 새것. 살 값에 닿은 것(ping)은 ping.js가 이미 울림 */
+  /* 울릴 만한 것: 살 종목은 매도호가가 목표와 2% 안일 때(d = 차이), 산 종목은 버릴 값과 팔 때 */
+  function loud(x) { return x.d != null ? Math.abs(x.d) <= RING + 1e-9 : x.k === "stop" || x.k === "sell" || x.k === "near"; }
+  function fresh(R, TOLD, now) {
+    var N = R.filter(loud).filter(function (x) { var o = TOLD[x.s], hit = !o || now - o[1] > 6e5 || x.w > o[0]; TOLD[x.s] = [hit ? x.w : o[0], now]; return hit; });
+    return N.filter(function (x) { return x.k !== "ping"; });
   }
   /* 매도호가 v가 목표 값 t와 가까운지 */
   function near(v, t) { return v > 0 && t > 0 && Math.abs(v / t - 1) <= GAP + 1e-9; }
@@ -50,11 +57,21 @@
   /* 관심 살 값. x = ping.js 저장값 {p, up, hit:{t}}, v = 매도호가 */
   function ping(s, x, v, from) {
     if (!near(v, x.p)) return null;   // 닿은 뒤 값이 떠났거나 아직 먼 것은 지금 것이 아님
-    return { s: s, k: x.hit ? "ping" : "close", a: x.hit ? "살 값 닿음" : "살 값 근처", f: x.hit ? "지금 살 값에 있어요" : "적어 둔 살 값이 가까워요", b: "살 값 " + px(x.p) + ". " + gap(v, x.p, from), lv: x.p, y: W.ping, src: "관심 살 값" };
+    return { s: s, k: x.hit ? "ping" : "close", a: x.hit ? "살 값 닿음" : "살 값 근처", f: x.hit ? "지금 살 값에 있어요" : "적어 둔 살 값이 가까워요", b: "살 값 " + px(x.p) + ". " + gap(v, x.p, from), lv: x.p, d: v / x.p - 1, y: W.ping, src: "관심 살 값" };
   }
   function start() {
     if (!window.XRN || !XRN.req || !window.BXAC || !BXAC.ask || !document.body) return;
     var E = window.BXE, Q = {}, qAt = 0, HI = {}, R = [], PG = [], C = {}, cAt = {}, open = false, list, MZ = {}, bad = 0, T = 0, WANT = {}, KA = {}, kBusy = 0, kLast = 0, SRC = {};
+    /* 소리·진동: 처음부터 켜짐. 끄고 켜기는 나우 페이지 위 단추 */
+    var AC = null, TOLD = {}, OS = [];
+    function bell() { try { return localStorage.getItem("bx:nowsnd") !== "0"; } catch (e) { return true; } }
+    function unlock() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} }
+    function hush() { OS.forEach(function (o) { try { o.stop(); } catch (e) {} }); OS = []; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
+    function ring(few) {
+      hush(); unlock(); try { navigator.vibrate && navigator.vibrate(few ? [300, 120, 300] : [500, 150, 500, 150, 500, 150, 900]); } catch (e) {}
+      if (!AC) return; var t0 = Date.now(); function play() { if (Date.now() - t0 > 2e3) return; for (var i = 0, n = few ? 3 : 15; i < n; i++) { var o = AC.createOscillator(), g = AC.createGain(), a = AC.currentTime + .05 + Math.floor(i / 3) * 1.1 + i % 3 * .2; o.type = "triangle"; o.frequency.value = [1047, 1319, 1568][i % 3]; g.gain.setValueAtTime(.001, a); g.gain.linearRampToValueAtTime(.35, a + .02); g.gain.exponentialRampToValueAtTime(.001, a + .19); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + .2); OS.push(o); } }
+      try { if (AC.state === "running") play(); else AC.resume().then(play, function () {}); } catch (e) {}   // 화면을 안 눌러 막힌 소리가 나중에 뒤늦게 울리지 않게
+    }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function lead() { try { return BXLD.state(); } catch (e) { return null; } }                                         // 켜진 직후 1초는 아직 답이 없음
     function items() { return (window.__xD && window.__xD.items) || []; }
@@ -85,13 +102,13 @@
         if (!e || e.key !== key) { var B = z.k === "day" ? A.map(function (b) { return [b[0], b[1], Math.max(b[1], b[4]), Math.min(b[1], b[4]), b[4], 0, 0, b[5] || 0, b[2]]; }) : BXSP.bars(A, E.close(z.day)); try { c = BXMZ.say({ A: B, pc: x.pc, k: z.k, now: m, c: E.close(z.day), t: function (y) { return E.hm(E.at(z.day, y)); } }); } catch (q) { c = null; } e = MZ[x.s] = { key: key, c: c, fd: c && c.life === "fade" }; }
         c = e.c; if (!c) return;
         if (c.v === "buy") { var lim = c.box && c.box[0], q = /(\d\d):(\d\d)까지만/.exec((lim && lim[2]) || ""), end = 0, cap = parseFloat(((lim && lim[1]) || "").replace(/^\$/, "")), stop = parseFloat(((c.box && c.box[1] && c.box[1][1]) || "").replace(/^\$/, "")), at; if (q) { var w = new Date(n + 324e5); end = Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate(), +q[1], +q[2]) - 324e5; if (end < n - 12 * 36e5) end += 864e5; if (end > n + 12 * 36e5) end -= 864e5; }
-          at = end ? end - (e.fd ? 10 : 3) * 6e4 : 0; WANT[x.s] = n; var tg = e.fd ? cap / 1.03 : cap, v = ask(x.s); if (!live(at, v, tg, stop, n)) return; out.push({ s: x.s, k: "sig", a: e.fd ? "음전 연습" : "바닥 연습", f: (e.fd ? "음전배팅" : "두 번째 바닥") + " 연습 신호", b: "목표 " + px(tg) + ". " + gap(v, tg, SRC[x.s]), lv: tg, y: e.fd ? W.fade : W.two, src: "튜터", at: at }); }
+          at = end ? end - (e.fd ? 10 : 3) * 6e4 : 0; WANT[x.s] = n; var tg = e.fd ? cap / 1.03 : cap, v = ask(x.s); if (!live(at, v, tg, stop, n)) return; out.push({ s: x.s, k: "sig", a: e.fd ? "음전 연습" : "바닥 연습", f: (e.fd ? "음전배팅" : "두 번째 바닥") + " 연습 신호", b: "목표 " + px(tg) + ". " + gap(v, tg, SRC[x.s]), lv: tg, d: v / tg - 1, y: e.fd ? W.fade : W.two, src: "튜터", at: at }); }
         else if (c.v === "wait" && e.fd && /^꺼진 뒤 1\d분째/.test(c.a)) out.push({ s: x.s, k: "soon", a: "곧 음전", f: c.a.replace(/\. .*/, ""), b: "15분을 버티면 음전배팅 연습 신호가 떠요", y: W.red, src: "튜터" });
       });
     }
     function spot(out) {
       var N = (lead() || {}).N, v, n = Date.now(); if (!N || !N.k || !window.BXSP || !BXSP.view) return; v = BXSP.view();
-      var open = BXSP.live(N.m, E.close(N.d)); v.R.forEach(function (r, i) { var w = v.words[i], left; if (!w || N.m - r.m > 2) return; if (w[1] === "b") { left = (Math.floor(n / 6e4) - (N.m - r.t.sig - 1)) * 6e4; WANT[r.s] = n; var v2 = ask(r.s); if (!live(left, v2, r.t.lim, r.t.stop || 0, n)) return; out.push({ s: r.s, k: "sig", a: "대장 연습", f: "대장 연습 신호", b: "목표 " + px(r.t.lim) + ". " + gap(v2, r.t.lim, SRC[r.s]), lv: r.t.lim, y: W.lead, src: "대장", at: left }); } else if (open && w[1] === "r") { WANT[r.s] = n; if (near(ask(r.s), r.S.b[2])) out.push({ s: r.s, k: "soon", a: "바닥 지킴", f: "바닥 지키는 중", b: "1분봉이 " + px(r.S.b[2]) + " 위에서 끝나면 대장 신호가 떠요", lv: r.S.b[2], y: W.leadw, src: "대장" }); } });
+      var open = BXSP.live(N.m, E.close(N.d)); v.R.forEach(function (r, i) { var w = v.words[i], left; if (!w || N.m - r.m > 2) return; if (w[1] === "b") { left = (Math.floor(n / 6e4) - (N.m - r.t.sig - 1)) * 6e4; WANT[r.s] = n; var v2 = ask(r.s); if (!live(left, v2, r.t.lim, r.t.stop || 0, n)) return; out.push({ s: r.s, k: "sig", a: "대장 연습", f: "대장 연습 신호", b: "목표 " + px(r.t.lim) + ". " + gap(v2, r.t.lim, SRC[r.s]), lv: r.t.lim, d: v2 / r.t.lim - 1, y: W.lead, src: "대장", at: left }); } else if (open && w[1] === "r") { WANT[r.s] = n; if (near(ask(r.s), r.S.b[2])) out.push({ s: r.s, k: "soon", a: "바닥 지킴", f: "바닥 지키는 중", b: "1분봉이 " + px(r.S.b[2]) + " 위에서 끝나면 대장 신호가 떠요", lv: r.S.b[2], d: ask(r.s) / r.S.b[2] - 1, y: W.leadw, src: "대장" }); } });
     }
     function think() {
       var n = Date.now(), z = E ? E.zone(n) : { k: "off" }, H = mine(), P = {}, out = [], G = window.__bxGuide && __bxGuide.st ? __bxGuide.st() : {}, reg = z.k === "reg"; try { P = JSON.parse(localStorage.getItem("bx:ping")) || {}; } catch (e) {}
@@ -99,7 +116,7 @@
       if (z.k !== "off") pullK(Object.keys(WANT).filter(function (s) { return n - WANT[s] < 3e4; }), Object.keys(H).concat(Object.keys(P).filter(function (s) { return !H[s]; })));
       if (z.k !== "off") Object.keys(H).forEach(function (s) { var h = H[s], v = price(s), t = G[s] && Math.abs(G[s].avg / h.avg - 1) < .001 ? G[s] : null, g = v / h.avg - 1, i = items().filter(function (x) { return x.s === s; })[0], hk = s + h.avg, x; if (!(v > 0)) return; HI[hk] = Math.max(HI[hk] == null ? -9 : HI[hk], g, t && t.hi || -9); x = held({ s: s, avg: h.avg, px: v, stop: t && t.stop || 0, hi: HI[hk], zone: z.k, day: h.t ? (n - h.t) / 864e5 : 1, red: !!(i && i.pc > 0 && h.avg < i.pc) }, window.BXMZ && BXMZ.own); if (x) out.push(x); });
       if (z.k !== "off") { Object.keys(P).forEach(function (s) { if (H[s] || !P[s] || !(P[s].p > 0)) return; var x = ping(s, P[s], ask(s), SRC[s]); if (x) out.push(x); }); mz(z, out); spot(out); }
-      R = rank(out);
+      R = rank(out); var N = fresh(R, TOLD, n); window.__nowBell = bell(); if (N.length && bell()) ring();
     }
     function ago(x) { var m = x.at ? Math.floor((Date.now() - x.at) / 6e4) : -1; return m < 0 ? "" : m < 1 ? "방금 떴어요" : m + "분 전에 떴어요"; }
     function put(e, h) { if (e.__h !== h) { e.innerHTML = h; e.__h = h; } }
@@ -123,20 +140,21 @@
       return '<button type="button" class="ft-c ' + x.k + '" data-ft="' + esc(x.s) + '"><span class="l"><span class="h"><i>' + (i + 1) + "</i><b>" + esc(x.s) + "</b>" + (t ? "<em>" + t + "</em>" : p.fresh ? "<em>새로 떴어요</em>" : "") + '</span><span class="f">' + esc(x.f) + "</span><small>" + esc(x.b) + "</small>" + '</span><span class="r"><span class="p">' + (v > 0 ? px(v) : "-") + (g == null ? "" : ' <u class="' + (g < 0 ? "d" : "") + '">' + pc(g) + "</u>") + "</span>" + chart(V, x.lv) + "</span>" + (x.y ? '<span class="y">' + [x.y[0]].concat(x.ways.filter(function (n) { return n !== x.y[0]; })).map(function (n) { return "<b>" + esc(n) + "</b>"; }).join("") + "<small>" + esc(x.y[1]) + "</small></span>" : "") + "</button>";
     }
     /* 대장과 튜터 신호는 메인 탭일 때만 새로 받으므로, 다른 탭이면 메인으로 옮긴 뒤 엶 */
-    function press() { var m = document.querySelector('nav button[data-v="alert"]'); if (m && !m.classList.contains("on")) m.click(); think(); PG = stay([], R).map(function (p) { p.fresh = false; return p; }); open = true; paint(); if (list) list.querySelector(".in").scrollTop = 0; }
+    function press() { hush(); unlock(); var m = document.querySelector('nav button[data-v="alert"]'); if (m && !m.classList.contains("on")) m.click(); think(); PG = stay([], R).map(function (p) { p.fresh = false; return p; }); open = true; paint(); if (list) list.querySelector(".in").scrollTop = 0; }
     function paint() { if (window.bixFab) window.bixFab(); if (!open) return; PG = stay(PG, R).slice(0, 20); bars(); sheet(); }
     function sheet() {
-      if (!list || !list.isConnected) { list = document.createElement("div"); list.id = "ftp"; list.className = "bxpop"; list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "나우, 지금 볼 종목"); list.addEventListener("click", tap); list.innerHTML = '<div class="in"><div class="tp"><b></b><button type="button" data-ftx aria-label="닫기">✕</button></div><div class="cs"></div><p>연습 신호는 뜬 지 2분 안에만 나와요. 살 종목은 매도호가가 목표 값과 2% 안으로 가까울 때만 나와요. <b>급한 순서일 뿐, 오를 확률 순서가 아니에요.</b> 연습 신호는 아직 돈을 번다고 확인된 것이 없어요</p><p>노란 네모는 신호를 낸 매매법이고, 그 뒤 글은 채운 조건이에요. 노란 점선은 산 값, 살 값, 버릴 값 같은 기준 값이에요. 칸을 누르면 큰 차트로 가요. 값은 한투가 먼저이고, 못 받으면 로빈후드예요. 주문 전에 한투 값을 한 번 더 봐요</p><button type="button" class="ft-t" data-ftt>🎮 트레이닝 (가상 매매) 열기</button></div>'; document.body.appendChild(list); }
-      var n = PG.length; put(list.querySelector(".tp b"), n ? "나우 · 지금 볼 종목 " + n + "개" : "나우"); put(list.querySelector(".cs"), PG.length ? PG.map(card).join("") : "<p>지금 볼 종목이 없어요. 지나간 신호는 안 보여 줘요. 새로 뜨면 여기에 바로 나와요</p>");
+      if (!list || !list.isConnected) { list = document.createElement("div"); list.id = "ftp"; list.className = "bxpop"; list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "나우, 지금 볼 종목"); list.addEventListener("click", tap); list.innerHTML = '<div class="in"><div class="tp"><b></b><button type="button" class="ft-s" data-fts></button><button type="button" data-ftx aria-label="닫기">✕</button></div><div class="cs"></div><p>연습 신호는 뜬 지 2분 안에만 나와요. 살 종목은 매도호가가 목표 값과 5% 안으로 가까울 때만 나와요. <b>급한 순서일 뿐, 오를 확률 순서가 아니에요.</b> 연습 신호는 아직 돈을 번다고 확인된 것이 없어요</p><p>노란 네모는 신호를 낸 매매법이고, 그 뒤 글은 채운 조건이에요. 노란 점선은 산 값, 살 값, 버릴 값 같은 기준 값이에요. 칸을 누르면 큰 차트로 가요. 값은 한투가 먼저이고, 못 받으면 로빈후드예요. 주문 전에 한투 값을 한 번 더 봐요</p><p>살 종목이 목표 값과 2% 안으로 오거나, 산 종목이 버릴 값에 가깝거나 팔 때가 되면 소리와 진동으로 알려요. 이 앱이 화면에 켜져 있을 때만 울려요</p></div>'; document.body.appendChild(list); }
+      var n = PG.length; put(list.querySelector(".tp b"), n ? "나우 · 지금 볼 종목 " + n + "개" : "나우"); put(list.querySelector("[data-fts]"), bell() ? "🔔 소리·진동 켜짐" : "🔕 꺼짐"); put(list.querySelector(".cs"), PG.length ? PG.map(card).join("") : "<p>지금 볼 종목이 없어요. 지나간 신호는 안 보여 줘요. 새로 뜨면 여기에 바로 나와요</p>");
     }
     function shut() { open = false; if (list) list.remove(); list = null; }
-    function tap(e) { var r = e.target.closest("[data-ft]"); e.stopPropagation(); e.preventDefault(); if (e.target.closest("[data-ftx]")) shut(); else if (r) { shut(); if (window.bixGoMain) window.bixGoMain(r.dataset.ft); } else if (e.target.closest("[data-ftt]")) { shut(); if (window.bixOpenTR) window.bixOpenTR(""); } }
-    function tick() { if (document.hidden) return; if (open && (!list || !list.isConnected)) open = false; try { think(); paint(); bad = 0; } catch (e) { window.__ftErr = e.message; if (++bad >= 6) { clearInterval(T); shut(); window.__nowFab = null; } } }
-    var css = document.createElement("style"); css.textContent = "#saf .fab{position:relative}#saf .fab i{position:absolute;right:-3px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:#FF4D4F;color:#fff;font:800 12px/19px -apple-system,Roboto,sans-serif;letter-spacing:0;padding:0 4px;box-sizing:border-box}body.bx-fs #saf .fab i{display:none}#ftp .ft-t{width:100%;min-height:44px;margin-top:12px;border:1px solid #3B4C69;border-radius:12px;background:#0B1628;color:#C9D3E3;font:700 14px/1.2 -apple-system,'Noto Sans KR',Roboto,sans-serif}#ftp .in{height:100%;box-sizing:border-box;border-radius:0;overflow-y:auto;padding:10px 12px 20px;overscroll-behavior:contain;background:#0B1628}#ftp .tp{position:sticky;top:-10px;z-index:1;display:flex;align-items:center;gap:8px;background:#0B1628;margin:-10px -12px 0;padding:10px 12px 6px}#ftp .tp b{flex:1;font-size:18px}#ftp .tp button{min-width:44px;height:44px;border:1px solid #3B4C69;border-radius:10px;background:#16243C;color:#fff;font-size:15px}#ftp p{color:#A9B5C9;font-size:13px;line-height:1.5;margin:10px 0 0}#ftp p b{color:#fff}" +
+    function tap(e) { var r = e.target.closest("[data-ft]"); e.stopPropagation(); e.preventDefault(); if (e.target.closest("[data-ftx]")) shut(); else if (r) { shut(); if (window.bixGoMain) window.bixGoMain(r.dataset.ft); } else if (e.target.closest("[data-fts]")) { var on = !bell(); try { localStorage.setItem("bx:nowsnd", on ? "1" : "0"); } catch (x) {} if (on) ring(1); else hush(); sheet(); } }
+    function tick() { if (document.hidden) return; if (open && (!list || !list.isConnected)) open = false; try { think(); paint(); bad = 0; } catch (e) { window.__ftErr = e.message; if (++bad >= 6) { clearInterval(T); shut(); window.__nowFab = null; window.__nowBell = false; hush(); } } }
+    var css = document.createElement("style"); css.textContent = "#saf .fab{position:relative}#saf .fab i{position:absolute;right:-3px;top:-5px;min-width:19px;height:19px;border-radius:10px;background:#FF4D4F;color:#fff;font:800 12px/19px -apple-system,Roboto,sans-serif;letter-spacing:0;padding:0 4px;box-sizing:border-box}body.bx-fs #saf .fab i{display:none}#ftp .in{height:100%;box-sizing:border-box;border-radius:0;overflow-y:auto;padding:10px 12px 20px;overscroll-behavior:contain;background:#0B1628}#ftp .tp{position:sticky;top:-10px;z-index:1;display:flex;align-items:center;gap:8px;background:#0B1628;margin:-10px -12px 0;padding:10px 12px 6px}#ftp .tp b{flex:1;font-size:18px}#ftp .tp button{min-width:44px;height:44px;border:1px solid #3B4C69;border-radius:10px;background:#16243C;color:#fff;font-size:15px}#ftp .tp .ft-s{font-size:12.5px;font-weight:700;padding:0 10px;white-space:nowrap}#ftp p{color:#A9B5C9;font-size:13px;line-height:1.5;margin:10px 0 0}#ftp p b{color:#fff}" +
       "#ftp .ft-c{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;width:100%;margin-top:8px;padding:8px 10px;text-align:left;border:2px solid #F5C451;border-radius:14px;background:#16243C;color:#fff;font:500 13px/1.35 -apple-system,'Noto Sans KR',Roboto,sans-serif}#ftp .ft-c.stop,#ftp .ft-c.near,#ftp .ft-c.low{border-color:#6CA6FF}#ftp .ft-c.sell{border-color:#FF6B6B}#ftp .ft-c.close,#ftp .ft-c.soon{border-color:#3B4C69}#ftp .l,#ftp .r{display:block;min-width:0}#ftp .h{display:flex;align-items:center;gap:6px}#ftp .h i{font-style:normal;font-weight:800;color:#F5C451}#ftp .h b{font-size:18px;font-weight:900}#ftp .h em{margin-left:auto;font-style:normal;font-weight:700;font-size:12px;color:#F5C451;white-space:nowrap}#ftp .f{display:block;font-size:14.5px;font-weight:700;margin-top:2px}#ftp .ft-c small{display:block;font-size:12.5px;color:#C9D3E3;margin-top:1px}#ftp .p{display:block;text-align:right;font-weight:800;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}#ftp .p u{text-decoration:none;font-size:12px;color:#FF6B6B}#ftp .p u.d{color:#6CA6FF}#ftp svg{display:block;width:100%;height:50px;margin-top:3px}#ftp .y{grid-column:1/-1;display:block;border-top:1px solid #2A3A55;margin-top:-3px;padding-top:5px;line-height:1.55}#ftp .y b{display:inline-block;margin:0 5px 0 0;padding:2px 7px;border-radius:7px;background:#0B1628;border:1px solid #F5C451;color:#F5C451;font-size:12.5px;font-weight:800;line-height:1.3}#ftp .ft-c .y small{display:inline;margin:0}#ftp .nc{height:50px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8C9BB4}"; document.head.appendChild(css);
+    document.addEventListener("click", function () { if (bell()) unlock(); }, true);   // 화면을 한 번 눌러야 브라우저가 소리를 허락함
     T = setInterval(tick, 1000); tick(); api.view = function () { return R; }; window.__nowFab = fab;
     /* 큰 차트에서는 전처럼 ⚡ 창 */
     document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#saf .fab"); if (!b || document.body.classList.contains("bx-fs")) return; e.stopPropagation(); e.preventDefault(); try { press(); } catch (x) { window.__ftErr = x.message; } }, true); paint();
   }
-  var api = { rank: rank, stay: stay, live: live, near: near, held: held, ping: ping, start: start, K: K, W: W }; return api;
+  var api = { rank: rank, stay: stay, fresh: fresh, loud: loud, live: live, near: near, held: held, ping: ping, start: start, K: K, W: W }; return api;
 });
