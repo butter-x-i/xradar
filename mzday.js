@@ -166,4 +166,10 @@
   }
   paint(); setInterval(function () { if (!document.hidden) paint(); }, 1000); setInterval(function () { if (pop && pop.isConnected && !document.hidden) draw(); }, 15000); addEventListener("scroll", paint, { passive: true }); addEventListener("resize", paint);
   window.__mzOpen = open; window.__mzPaint = paint;
+  /* 타점 탭의 "지금 할 일" 칸(tpnow.js)이 같은 체크를 씀: 부르면 지금 구간과 체크, 이름표를 주면 체크하거나 풂 */
+  window.__mzTodo = function (k, v) {
+    var t = D.at(Date.now(), window.BXE, D.S4), d = t.day, o = ST[d] || {}, x = D.S4[t.i];
+    if (k) { o = ST[d] || (ST[d] = {}); if (v) o[k] = Date.now(); else delete o[k]; save(); paint(); if (pop && pop.isConnected) draw(); }
+    return { rest: t.off || t.x < 0, t: x.t, w: x.w, d: x.d, L: x.ks.map(function (q) { return { k: q, n: find(q)[1], ok: !!o[q] }; }) };
+  };
 })();
