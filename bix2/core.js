@@ -80,7 +80,7 @@
       if (!d || !d.items) throw new Error("모양이 달라요"); BX.take(d); S.err = ""; return true;
     }).catch(function (e) { S.err = String(e && e.message || e); return false; });
   };
-  BX.take = function (d) { S.upd = (d.upd || 0) * 1000; S.items = d.items || []; S.sa = d.sa || null; S.ats = d.at || null; S.ai = d.ai || null; S.hb = botOnly(d.hb); S.kk = d.kk || {}; if (d.sa && d.sa.fx > 900) S.fx = d.sa.fx; track(); keep(); };
+  BX.take = function (d) { S.upd = (d.upd || 0) * 1000; S.items = window.BXOW && BXOW.clean ? BXOW.clean(d.items || []) : d.items || []; S.sa = d.sa || null; S.ats = d.at || null; S.ai = d.ai || null; S.hb = botOnly(d.hb); S.kk = d.kk || {}; if (d.sa && d.sa.fx > 900) S.fx = d.sa.fx; track(); keep(); };
   /* 봇이 밤새 돌리는 가상 매매 (봇에 조각을 붙였을 때만 'hb'가 옴). 있으면 앱이 다시 계산한 것보다 봇의 기록을 먼저 믿음 */
   BX.hb = function () { return !!S.hb && S.hb.mode === "paper" && BX.now() / 1e3 - S.hb.t < 600; };
   function botOnly(h) { if (!h || !h.mode) return null; function L(a) { return Array.isArray(a) ? a.filter(whole) : []; } return { mode: h.mode, t: +h.t || 0, d: h.d, since: h.since, on: L(h.on), end: L(h.end), nights: h.nights && typeof h.nights === "object" ? h.nights : {} }; }

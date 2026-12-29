@@ -82,15 +82,15 @@
     function put2(k, o) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; } }
     function guide() { return window.__bxGuide && __bxGuide.st ? __bxGuide.st() : {}; }
     function del(s) {
-      var it = items().filter(function (x) { return x.s === s; })[0], a = it && it.hold && it.hold.avg > 0 ? +it.hold.avg : 0, G = guide(), u = { s: s, t: Date.now(), g: G[s], h: dels()[s], a: a, D: window.BXOW && BXOW.drop ? BXOW.drop(s) : [] }, o;
+      var it = items().filter(function (x) { return x.s === s; })[0], a = it && it.hold && it.hold.avg > 0 ? +it.hold.avg : 0, G = guide(), u = { s: s, t: Date.now(), g: G[s], h: dels()[s], a: a, D: [], n: window.BXOW && BXOW.no ? BXOW.no(s) : null }, o; if (!u.n && window.BXOW && BXOW.drop) u.D = BXOW.drop(s);
       if (G[s]) { delete G[s]; put2("bx:guide", G); } if (a) { o = dels(); o[s] = a; put2(GK, o); }
       u.bad = !!mine()[s]; UN = u; hush(); think(); paint();
     }
     function undo() {
-      var u = UN, o, G; if (!u) return; UN = null; if (u.D.length) BXOW.back(u.D); if (u.g) { G = guide(); G[u.s] = u.g; put2("bx:guide", G); }
+      var u = UN, o, G; if (!u) return; UN = null; if (u.n) BXOW.yes(u.n); if (u.D.length) BXOW.back(u.D); if (u.g) { G = guide(); G[u.s] = u.g; put2("bx:guide", G); }
       if (u.a) { o = dels(); if (u.h) o[u.s] = u.h; else delete o[u.s]; put2(GK, o); } think(); paint();
     }
-    function said() { var u = UN; if (!u) return ""; if (Date.now() - u.t > 1e4) { UN = null; return ""; } return "<span>" + esc(u.s) + (u.bad ? " 기록을 못 지웠어요. 폰 저장 공간을 봐 주세요" : u.a ? " 지웠어요. 한투에 있는 종목으로 온 것이라 나우에서만 뺐어요. 한투 잔고는 그대로예요" : " 산 기록을 지웠어요") + "</span>" + (u.bad ? "" : '<button type="button" data-ftu>되돌리기</button>'); }
+    function said() { var u = UN; if (!u) return ""; if (Date.now() - u.t > 1e4) { UN = null; return ""; } return "<span>" + esc(u.s) + (u.bad ? " 기록을 못 지웠어요. 폰 저장 공간을 봐 주세요" : " 지웠어요. 보유와 알림에서 모두 뺐어요. 한투 잔고는 그대로예요") + "</span>" + (u.bad ? "" : '<button type="button" data-ftu>되돌리기</button>'); }
     function mine() { var o = {}, A = window.BXOW ? BXOW.all() : {}; Object.keys(A).forEach(function (s) { if (A[s].avg > 0) o[s] = { avg: A[s].avg, t: A[s].t }; }); items().forEach(function (x) { if (x.hold && x.hold.avg > 0 && !gone(x.s, +x.hold.avg)) o[x.s] = { avg: +x.hold.avg, t: (o[x.s] || {}).t || 0 }; }); return o; }
     /* 값은 한투 먼저 (주문을 한투로 하므로). 데이장의 로빈후드 호가는 묵거나 뒤집힌 것이 섞여 안 씀. k = 한투 {l 마지막 값, b 매수호가, a 매도호가, t 받은 때} */
     function kis() { try { return !!(XRN.kisAsk && XRN.kisOn && XRN.kisOn()); } catch (e) { return false; } }
