@@ -35,7 +35,7 @@
   function near(v, t) { return v > 0 && t > 0 && Math.abs(v / t - 1) <= GAP + 1e-9; }
   /* 연습 신호가 지금 것인지. at = 신호 봉이 끝난 때, v = 매도호가, t = 목표 값, stop = 깨지면 버릴 값 */
   function live(at, v, t, stop, now) { return at > 0 && now - at <= NOW && near(v, t) && !(stop > 0 && v <= stop); }
-  function gap(v, t) { return "살 수 있는 값 " + px(v) + " · 목표와 차이 " + pc(v / t - 1); }
+  function gap(v, t, from) { return (from || "") + " 매도호가 " + px(v) + ", 차이 " + pc(v / t - 1); }
   /* 산 종목 하나. o = {s, avg, px, stop, hi 가장 높았던 수익, zone, day 산 지 며칠, red}, own = 마쯔가 방식의 파는 말(mz.js) */
   function held(o, own) {
     var r = o.px / o.avg - 1, st = o.stop > 0 ? o.stop : 0, u; if (!(o.px > 0 && o.avg > 0)) return null;
@@ -48,22 +48,34 @@
     return null;
   }
   /* 관심 살 값. x = ping.js 저장값 {p, up, hit:{t}}, v = 매도호가 */
-  function ping(s, x, v) {
+  function ping(s, x, v, from) {
     if (!near(v, x.p)) return null;   // 닿은 뒤 값이 떠났거나 아직 먼 것은 지금 것이 아님
-    return { s: s, k: x.hit ? "ping" : "close", a: x.hit ? "살 값 닿음" : "살 값 근처", f: x.hit ? "지금 살 값에 있어요" : "적어 둔 살 값이 가까워요", b: "살 값 " + px(x.p) + ". " + gap(v, x.p), lv: x.p, y: W.ping, src: "관심 살 값" };
+    return { s: s, k: x.hit ? "ping" : "close", a: x.hit ? "살 값 닿음" : "살 값 근처", f: x.hit ? "지금 살 값에 있어요" : "적어 둔 살 값이 가까워요", b: "살 값 " + px(x.p) + ". " + gap(v, x.p, from), lv: x.p, y: W.ping, src: "관심 살 값" };
   }
   function start() {
     if (!window.XRN || !XRN.req || !window.BXAC || !BXAC.ask || !document.body) return;
-    var E = window.BXE, Q = {}, qAt = 0, HI = {}, R = [], PG = [], C = {}, cAt = {}, open = false, list, MZ = {}, bad = 0, T = 0, WANT = {};
+    var E = window.BXE, Q = {}, qAt = 0, HI = {}, R = [], PG = [], C = {}, cAt = {}, open = false, list, MZ = {}, bad = 0, T = 0, WANT = {}, KA = {}, kBusy = 0, kLast = 0, SRC = {};
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function lead() { try { return BXLD.state(); } catch (e) { return null; } }                                         // 켜진 직후 1초는 아직 답이 없음
     function items() { return (window.__xD && window.__xD.items) || []; }
     function mine() { var o = {}, A = window.BXOW ? BXOW.all() : {}; Object.keys(A).forEach(function (s) { if (A[s].avg > 0) o[s] = { avg: A[s].avg, t: A[s].t }; }); items().forEach(function (x) { if (x.hold && x.hold.avg > 0) o[x.s] = { avg: +x.hold.avg, t: (o[x.s] || {}).t || 0 }; }); return o; }
-    function price(s) { var q = Q[s]; return q && Date.now() - q.t < 3e4 ? q.p : 0; }
-    function ask(s) { var q = Q[s]; return q && Date.now() - q.t < 2e4 ? q.a : 0; }
+    /* 값은 한투 먼저 (주문을 한투로 하므로). 데이장의 로빈후드 호가는 묵거나 뒤집힌 것이 섞여 안 씀. k = 한투 {l 마지막 값, b 매수호가, a 매도호가, t 받은 때} */
+    function kis() { try { return !!(XRN.kisAsk && XRN.kisOn && XRN.kisOn()); } catch (e) { return false; } }
+    function dayz() { var h = new Date(Date.now() + 324e5).getUTCHours(); return h >= 10 && h < 18; }
+    function price(s) { var n = Date.now(), k = KA[s], q = Q[s]; if (k && k.l > 0 && n - k.t < 6e4) return k.l; return !(kis() && dayz()) && q && n - q.t < 3e4 ? q.p : 0; }
+    function ask(s) { var n = Date.now(), k = KA[s], q = Q[s]; SRC[s] = "한투"; if (k && n - k.t < 2e4) return k.a > 0 && k.a >= k.b ? k.a : 0; if (kis() && !(k && (k.bad || k.ask && n - k.ask > 4e3))) return 0; SRC[s] = "로빈"; return !dayz() && q && n - q.t < 2e4 && q.a >= q.b && q.up > n - 12e4 ? q.a : 0; }
+    function code(s, d) { var m = /\/info\/(20[0-2])\//.exec((items().filter(function (x) { return x.s === s; })[0] || {}).url || ""), e = m && m[1], K = window.BXKX || {}; if (!e) e = Object.keys(K).filter(function (k) { return (" " + K[k] + " ").indexOf(" " + s + " ") >= 0; })[0] || "201"; return { 201: ["NAS", "BAQ"], 200: ["NYS", "BAY"], 202: ["AMS", "BAA"] }[e][d ? 1 : 0]; }
+    /* 한투 호가: 1초에 한 종목. 신호가 뜬 것(6초마다) → 산 종목과 살 값을 적은 종목(12초마다) */
+    function pullK(A, B) {
+      var n = Date.now(), L; if (!kis() || kBusy && n - kBusy < 15e3 || n - kLast < 1e3) return;
+      function due(gap) { return function (s) { return n - (KA[s] && KA[s].ask || 0) >= gap; }; }
+      L = A.filter(due(6e3)); if (!L.length) L = B.filter(due(12e3)); if (!L.length) return;
+      var s = L.sort(function (a, b) { return (KA[a] && KA[a].ask || 0) - (KA[b] && KA[b].ask || 0); })[0], o = KA[s] || (KA[s] = { t: 0 }); o.ask = kBusy = kLast = n;
+      BXAC.ask("kisAsk", [code(s, dayz()), s], function (d) { kBusy = 0; if (d && !d.err && (+d.l > 0 || +d.a > 0)) { o.l = +d.l || 0; o.b = +d.b || 0; o.a = +d.a || 0; o.t = Date.now(); o.bad = 0; } else o.bad = Date.now(); });
+    }
     function pull(L, reg) {
       var n = Date.now(); if (!L.length || n - qAt < 5e3) return; qAt = n;
-      BXAC.ask("req", ["https://api.robinhood.com/marketdata/quotes/?bounds=24_5&symbols=" + L.slice(0, 30).join(",")], function (d) { ((d && d.results) || []).forEach(function (q) { var p = q && q.symbol ? (reg ? +q.last_trade_price : +q.last_non_reg_trade_price || +q.last_extended_hours_trade_price || +q.last_trade_price) : 0; if (p > 0) Q[q.symbol] = { p: p, a: +q.ask_price || 0, t: Date.now() }; }); });
+      BXAC.ask("req", ["https://api.robinhood.com/marketdata/quotes/?bounds=24_5&symbols=" + L.slice(0, 30).join(",")], function (d) { ((d && d.results) || []).forEach(function (q) { var p = q && q.symbol ? (reg ? +q.last_trade_price : +q.last_non_reg_trade_price || +q.last_extended_hours_trade_price || +q.last_trade_price) : 0; if (p > 0) Q[q.symbol] = { p: p, a: +q.ask_price || 0, b: +q.bid_price || 0, up: Date.parse(q.updated_at) || 0, t: Date.now() }; }); });
     }
     /* 대장 감지가 지켜보는 종목에 마쯔가 방식 규칙(차트 아래 튜터와 같은 말)을 봉이 바뀔 때만 다시 물음 */
     function mz(z, out) {
@@ -73,19 +85,20 @@
         if (!e || e.key !== key) { var B = z.k === "day" ? A.map(function (b) { return [b[0], b[1], Math.max(b[1], b[4]), Math.min(b[1], b[4]), b[4], 0, 0, b[5] || 0, b[2]]; }) : BXSP.bars(A, E.close(z.day)); try { c = BXMZ.say({ A: B, pc: x.pc, k: z.k, now: m, c: E.close(z.day), t: function (y) { return E.hm(E.at(z.day, y)); } }); } catch (q) { c = null; } e = MZ[x.s] = { key: key, c: c, fd: c && c.life === "fade" }; }
         c = e.c; if (!c) return;
         if (c.v === "buy") { var lim = c.box && c.box[0], q = /(\d\d):(\d\d)까지만/.exec((lim && lim[2]) || ""), end = 0, cap = parseFloat(((lim && lim[1]) || "").replace(/^\$/, "")), stop = parseFloat(((c.box && c.box[1] && c.box[1][1]) || "").replace(/^\$/, "")), at; if (q) { var w = new Date(n + 324e5); end = Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate(), +q[1], +q[2]) - 324e5; if (end < n - 12 * 36e5) end += 864e5; if (end > n + 12 * 36e5) end -= 864e5; }
-          at = end ? end - (e.fd ? 10 : 3) * 6e4 : 0; WANT[x.s] = n; var tg = e.fd ? cap / 1.03 : cap, v = ask(x.s); if (!live(at, v, tg, stop, n)) return; out.push({ s: x.s, k: "sig", a: e.fd ? "음전 연습" : "바닥 연습", f: (e.fd ? "음전배팅" : "두 번째 바닥") + " 연습 신호", b: "목표 " + px(tg) + ". " + gap(v, tg), lv: tg, y: e.fd ? W.fade : W.two, src: "튜터", at: at }); }
+          at = end ? end - (e.fd ? 10 : 3) * 6e4 : 0; WANT[x.s] = n; var tg = e.fd ? cap / 1.03 : cap, v = ask(x.s); if (!live(at, v, tg, stop, n)) return; out.push({ s: x.s, k: "sig", a: e.fd ? "음전 연습" : "바닥 연습", f: (e.fd ? "음전배팅" : "두 번째 바닥") + " 연습 신호", b: "목표 " + px(tg) + ". " + gap(v, tg, SRC[x.s]), lv: tg, y: e.fd ? W.fade : W.two, src: "튜터", at: at }); }
         else if (c.v === "wait" && e.fd && /^꺼진 뒤 1\d분째/.test(c.a)) out.push({ s: x.s, k: "soon", a: "곧 음전", f: c.a.replace(/\. .*/, ""), b: "15분을 버티면 음전배팅 연습 신호가 떠요", y: W.red, src: "튜터" });
       });
     }
     function spot(out) {
       var N = (lead() || {}).N, v, n = Date.now(); if (!N || !N.k || !window.BXSP || !BXSP.view) return; v = BXSP.view();
-      var open = BXSP.live(N.m, E.close(N.d)); v.R.forEach(function (r, i) { var w = v.words[i], left; if (!w || N.m - r.m > 2) return; if (w[1] === "b") { left = (Math.floor(n / 6e4) - (N.m - r.t.sig - 1)) * 6e4; WANT[r.s] = n; var v2 = ask(r.s); if (!live(left, v2, r.t.lim, r.t.stop || 0, n)) return; out.push({ s: r.s, k: "sig", a: "대장 연습", f: "대장 연습 신호", b: "목표 " + px(r.t.lim) + ". " + gap(v2, r.t.lim), lv: r.t.lim, y: W.lead, src: "대장", at: left }); } else if (open && w[1] === "r") { WANT[r.s] = n; if (near(ask(r.s), r.S.b[2])) out.push({ s: r.s, k: "soon", a: "바닥 지킴", f: "바닥 지키는 중", b: "1분봉이 " + px(r.S.b[2]) + " 위에서 끝나면 대장 신호가 떠요", lv: r.S.b[2], y: W.leadw, src: "대장" }); } });
+      var open = BXSP.live(N.m, E.close(N.d)); v.R.forEach(function (r, i) { var w = v.words[i], left; if (!w || N.m - r.m > 2) return; if (w[1] === "b") { left = (Math.floor(n / 6e4) - (N.m - r.t.sig - 1)) * 6e4; WANT[r.s] = n; var v2 = ask(r.s); if (!live(left, v2, r.t.lim, r.t.stop || 0, n)) return; out.push({ s: r.s, k: "sig", a: "대장 연습", f: "대장 연습 신호", b: "목표 " + px(r.t.lim) + ". " + gap(v2, r.t.lim, SRC[r.s]), lv: r.t.lim, y: W.lead, src: "대장", at: left }); } else if (open && w[1] === "r") { WANT[r.s] = n; if (near(ask(r.s), r.S.b[2])) out.push({ s: r.s, k: "soon", a: "바닥 지킴", f: "바닥 지키는 중", b: "1분봉이 " + px(r.S.b[2]) + " 위에서 끝나면 대장 신호가 떠요", lv: r.S.b[2], y: W.leadw, src: "대장" }); } });
     }
     function think() {
       var n = Date.now(), z = E ? E.zone(n) : { k: "off" }, H = mine(), P = {}, out = [], G = window.__bxGuide && __bxGuide.st ? __bxGuide.st() : {}, reg = z.k === "reg"; try { P = JSON.parse(localStorage.getItem("bx:ping")) || {}; } catch (e) {}
       pull(Object.keys(H).concat(Object.keys(P).filter(function (s) { return !H[s]; }), Object.keys(WANT).filter(function (s) { return n - WANT[s] < 6e5; })), reg);
+      if (z.k !== "off") pullK(Object.keys(WANT).filter(function (s) { return n - WANT[s] < 3e4; }), Object.keys(H).concat(Object.keys(P).filter(function (s) { return !H[s]; })));
       if (z.k !== "off") Object.keys(H).forEach(function (s) { var h = H[s], v = price(s), t = G[s] && Math.abs(G[s].avg / h.avg - 1) < .001 ? G[s] : null, g = v / h.avg - 1, i = items().filter(function (x) { return x.s === s; })[0], hk = s + h.avg, x; if (!(v > 0)) return; HI[hk] = Math.max(HI[hk] == null ? -9 : HI[hk], g, t && t.hi || -9); x = held({ s: s, avg: h.avg, px: v, stop: t && t.stop || 0, hi: HI[hk], zone: z.k, day: h.t ? (n - h.t) / 864e5 : 1, red: !!(i && i.pc > 0 && h.avg < i.pc) }, window.BXMZ && BXMZ.own); if (x) out.push(x); });
-      if (z.k !== "off") { Object.keys(P).forEach(function (s) { if (H[s] || !P[s] || !(P[s].p > 0)) return; var x = ping(s, P[s], ask(s)); if (x) out.push(x); }); mz(z, out); spot(out); }
+      if (z.k !== "off") { Object.keys(P).forEach(function (s) { if (H[s] || !P[s] || !(P[s].p > 0)) return; var x = ping(s, P[s], ask(s), SRC[s]); if (x) out.push(x); }); mz(z, out); spot(out); }
       R = rank(out);
     }
     function ago(x) { var m = x.at ? Math.floor((Date.now() - x.at) / 6e4) : -1; return m < 0 ? "" : m < 1 ? "방금 떴어요" : m + "분 전에 떴어요"; }
@@ -113,7 +126,7 @@
     function press() { var m = document.querySelector('nav button[data-v="alert"]'); if (m && !m.classList.contains("on")) m.click(); think(); PG = stay([], R).map(function (p) { p.fresh = false; return p; }); open = true; paint(); if (list) list.querySelector(".in").scrollTop = 0; }
     function paint() { if (window.bixFab) window.bixFab(); if (!open) return; PG = stay(PG, R).slice(0, 20); bars(); sheet(); }
     function sheet() {
-      if (!list || !list.isConnected) { list = document.createElement("div"); list.id = "ftp"; list.className = "bxpop"; list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "나우, 지금 볼 종목"); list.addEventListener("click", tap); list.innerHTML = '<div class="in"><div class="tp"><b></b><button type="button" data-ftx aria-label="닫기">✕</button></div><div class="cs"></div><p>연습 신호는 뜬 지 2분 안에만 나와요. 살 종목은 살 수 있는 값(매도호가)이 목표 값과 2% 안으로 가까울 때만 나와요. <b>급한 순서일 뿐, 오를 확률 순서가 아니에요.</b> 연습 신호는 아직 돈을 번다고 확인된 것이 없어요</p><p>노란 네모는 신호를 낸 매매법이고, 그 뒤 글은 채운 조건이에요. 노란 점선은 산 값, 살 값, 버릴 값 같은 기준 값이에요. 칸을 누르면 큰 차트로 가요. 값은 로빈후드라 주문 전에 한투 값을 봐요</p><button type="button" class="ft-t" data-ftt>🎮 트레이닝 (가상 매매) 열기</button></div>'; document.body.appendChild(list); }
+      if (!list || !list.isConnected) { list = document.createElement("div"); list.id = "ftp"; list.className = "bxpop"; list.setAttribute("role", "dialog"); list.setAttribute("aria-label", "나우, 지금 볼 종목"); list.addEventListener("click", tap); list.innerHTML = '<div class="in"><div class="tp"><b></b><button type="button" data-ftx aria-label="닫기">✕</button></div><div class="cs"></div><p>연습 신호는 뜬 지 2분 안에만 나와요. 살 종목은 매도호가가 목표 값과 2% 안으로 가까울 때만 나와요. <b>급한 순서일 뿐, 오를 확률 순서가 아니에요.</b> 연습 신호는 아직 돈을 번다고 확인된 것이 없어요</p><p>노란 네모는 신호를 낸 매매법이고, 그 뒤 글은 채운 조건이에요. 노란 점선은 산 값, 살 값, 버릴 값 같은 기준 값이에요. 칸을 누르면 큰 차트로 가요. 값은 한투가 먼저이고, 못 받으면 로빈후드예요. 주문 전에 한투 값을 한 번 더 봐요</p><button type="button" class="ft-t" data-ftt>🎮 트레이닝 (가상 매매) 열기</button></div>'; document.body.appendChild(list); }
       var n = PG.length; put(list.querySelector(".tp b"), n ? "나우 · 지금 볼 종목 " + n + "개" : "나우"); put(list.querySelector(".cs"), PG.length ? PG.map(card).join("") : "<p>지금 볼 종목이 없어요. 지나간 신호는 안 보여 줘요. 새로 뜨면 여기에 바로 나와요</p>");
     }
     function shut() { open = false; if (list) list.remove(); list = null; }
