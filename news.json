@@ -1,11 +1,17 @@
 {
-"t": "2026-12-28T15:48",
+"t": "2026-12-29T09:20",
 "L": [
 [
 "RETO",
-"2달러에 600만 달러 새 주식 판매. 워런트 하나로 돈을 안 내고 최대 12.5주까지 받을 수 있음. 12/24 프리장에서 90% 넘게 빠짐",
-"12/28 마감 예정",
-"https://www.nasdaq.com/articles/reto-eco-solutions-announces-6-mln-registered-direct-offering-2-share-shares-down"
+"600만 달러 새 주식 판매를 마침. 딸린 워런트로 돈을 안 내고 최대 3,750만 주가 더 나올 수 있음. 30일 동안 600만 달러어치를 더 팔 수 있음",
+"12/28 마감",
+"https://www.panabee.com/news/reto-s-6-million-offering-includes-warrants-for-up-to-37-5-million-zero-price-shares"
+],
+[
+"VRAX",
+"4주를 1주로 합침. 12/21에 나스닥 상장폐지 결정을 받아 심사를 요청함. 심사 동안 거래는 이어짐",
+"12/30 병합",
+"https://www.prnewswire.com/news-releases/virax-biolabs-announces-1-for-4-share-consolidation-and-receipt-of-nasdaq-staff-delisting-determination-302975061.html"
 ],
 [
 "CLRO",
@@ -48,23 +54,9 @@
 "분기 보고서가 늦어 나스닥에 진행 상황을 내야 함",
 "1/4 기한",
 "https://www.quiverquant.com/news/Netcapital+Inc.+Receives+Additional+Nasdaq+Noncompliance+Notice+for+Delayed+SEC+Filings"
-],
-[
-"VRAX",
-"4주를 1주로 합치는 병합 통과. 거래에 적용되는 날은 모름",
-"12/19 통과",
-"https://www.stocktitan.net/sec-filings/VRAX/6-k-virax-biolabs-group-ltd-current-report-foreign-issuer-4891a4cee7c0.html"
 ]
 ],
 "m": [
-[
-"12/28",
-[
-"ADBT 100주",
-"TRAW 15주",
-"TCRX 50주"
-]
-],
 [
 "12/29",
 [
@@ -73,6 +65,13 @@
 "KTTA 20주",
 "SEGG 6주",
 "HOWL 16주"
+]
+],
+[
+"12/30",
+[
+"ONCY 40주",
+"RENX 6주"
 ]
 ]
 ]
