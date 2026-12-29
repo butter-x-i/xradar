@@ -360,6 +360,17 @@ const ic = await p.evaluate(() => { const R = [...document.querySelectorAll(".ro
     for (const t of ["tm", "sig", "hold"]) { await p.click(`button[data-t="${t}"]`); await p.clock.runFor(1500); const c = await p.evaluate(() => [...document.querySelectorAll("main .gapx")].map(g => !!g.parentNode.querySelector(".info"))); ok(t + " 판의 종목 카드도 같은 줄", c.every(Boolean), c); }
     await p.click("nav button[data-room=today]"); await p.clock.runFor(1500); ok("오늘 방의 보유 카드도 같은 줄", await p.evaluate(() => [...document.querySelectorAll("main .pos")].every(g => !!g.parentNode.querySelector(".info")))); ok("화면이 안 넘침", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok("오류 없음", !p.errs.length, p.errs); await p.context().close();
   },
+  async "네 구간 타임라인"() {
+    for (const [w, t, i] of [[320, "2026-12-22 10:30", 0], [360, "2026-12-22 13:20", 1], [360, "2026-12-22 19:00", 2], [400, "2026-12-22 00:20", 3]]) {
+      const p = await open(t, { w }), n = w + " " + t.slice(11) + " "; await p.waitForTimeout(200); await p.clock.runFor(2000);
+      const b = await p.evaluate(() => { const q = [...document.querySelectorAll("#mzb button:not(.ck):not(.xx)")].map(e => { const r = e.getBoundingClientRect(); return { h: Math.round(r.height), on: e.classList.contains("on"), over: e.scrollWidth > e.clientWidth + 1, t: e.innerText.replace(/\s/g, "") }; }); return { q, ck: document.querySelector("#mzb .ck").innerText }; });
+      ok(n + "막대가 네 칸, 지금 칸", b.q.length === 4 && b.q[i].on && !b.q.some(x => x.over) && /0\/11/.test(b.ck), b); await p.evaluate(() => __mzOpen(-1)); await p.waitForTimeout(80);
+      const v = await p.evaluate(() => { const e = document.querySelector("#mzp .in"); return { n: e.querySelectorAll(".f4").length, now: [...e.querySelectorAll(".f4")].findIndex(x => x.classList.contains("nw")), box: e.querySelectorAll("input").length, wide: e.scrollWidth > e.clientWidth, H: e.scrollHeight }; }); ok(n + "지금 구간만 펼쳐짐", v.n === 4 && v.now === i && v.box === [2, 5, 2, 2][i] && !v.wide, v);
+      if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/f4_" + i + ".png" });
+      await p.evaluate(() => document.querySelector("#mzp input").click()); ok(n + "체크하면 셈", /1\/11/.test(await p.evaluate(() => document.querySelector("#mzp .tp b").innerText))); await p.evaluate(() => document.querySelector('#mzp [data-mz="o"]').click()); ok(n + "시각별 기록도 볼 수 있음", await p.evaluate(() => document.querySelectorAll("#mzp .tl").length > 15 && document.querySelector("#mzp .in").scrollWidth <= document.querySelector("#mzp .in").clientWidth));
+      for (let k = 0; k < 4; k++) { await p.evaluate(k => document.querySelector(`#mzp [data-mz=t][data-i="${k}"]`).click(), k); ok(n + "구간 " + k + " 자세히", await p.evaluate(() => document.querySelectorAll("#mzp .rr li").length > 0 && document.querySelector("#mzp .in").scrollWidth <= document.querySelector("#mzp .in").clientWidth)); } ok(n + "오류 없음", !p.errs.length, p.errs); await p.context().close();
+    }
+  },
   async "산 자리에서 팔기"() {
     for (const w of [360, 400]) {
       const p = await open("2026-12-22 00:56", { w, hash: "#trade" }), t = w + " ", wide = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), mine = () => p.evaluate(() => BX.get("mine", []));
