@@ -59,4 +59,34 @@
     });
   }
   api.html = html; setInterval(tick, 900);
+  /* 요일순 정렬 (와이 12/29, 버터 "요일 경향 별 정렬하고 싶어"): 오늘 요일에 "가장 크게 오른 한 시간"의 보통 폭이 큰 종목부터. 위 칸의 첫 숫자와 같은 셈
+     그 요일이 3번이 안 되면 꼴등. 정렬을 골랐을 때만 다섯 종목씩 받고, 그날 잰 값은 폰에 적어 두고 다시 씀 */
+  var KEY = "bx:wks", MINN = 3, V = {}, VD = "", TRY = {}, going = 0, goAt = 0, drawn = 0, left = 0;
+  function dkey() { var t = Date.now(); return new Date(t - 36e5).toISOString().slice(0, 10) + "/" + today(t); }              // 한국 10시에 바뀜
+  function sum(R) { var r = R[today(Date.now())], u = r && r.n ? top(r.uh) : null; return u ? [+mid(r.up).toFixed(4), u.h[0], u.n, r.n, u.h.length] : [0, 0, 0, 0, 0]; }
+  function same() { var k = dkey(); if (VD === k) return; VD = k; V = {}; TRY = {}; try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.d === k && o.V) V = o.V; } catch (e) {} }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify({ d: VD, V: V })); } catch (e) {} }
+  function picked() { var a = document.getElementById("xsortSel"), b = document.querySelector(".bx-x2 select"); return !!(a && a.value === "o:wk" || b && b.value === "wk"); }
+  function good(s) { var v = V[s]; return v && v[3] >= MINN ? v : null; }
+  function again(f) { var n = Date.now(); if (window.__xRender && (f || n - drawn > 4e3)) { drawn = n; try { window.__xRender(); } catch (e) {} } }
+  function sorter() {
+    if (document.hidden) return; var y = picked(), n = Date.now(); if (y) { same(); if (going && n - goAt > 2e4) going = 0;
+      var I = ((window.__xD && window.__xD.items) || []).map(function (x) { return x.s; }).filter(function (s) { return /^[A-Z.]{1,8}$/.test(s) && !V[s]; }), L = I.filter(function (s) { return n - (TRY[s] || 0) > 12e4; }).slice(0, 5); left = I.length;
+      if (L.length && !going && window.BXAC && BXAC.ask) { going = 1; goAt = n; L.forEach(function (s) { TRY[s] = n; });
+        BXAC.ask("req", ["https://api.robinhood.com/marketdata/historicals/?symbols=" + L.join(",") + "&interval=hour&span=3month&bounds=24_7"], function (d) { going = 0; ((d && d.results) || []).forEach(function (r) { if (!r || !r.symbol || !(r.historicals || []).length) return; try { var R = calc(r.historicals, Date.now()); DB[r.symbol] = R; AT[r.symbol] = Date.now(); V[r.symbol] = sum(R); } catch (e) {} }); if (d && d.results) L.forEach(function (s) { if (!V[s]) V[s] = [0, 0, 0, 0, 0]; }); left = I.filter(function (s) { return !V[s]; }).length; keep(); again(left <= 0); paint(); });
+      } }
+    paint();
+  }
+  function paint() {
+    var y = picked(), h = document.getElementById("sorts"), e = document.getElementById("bxwk"), t = Date.now(), w = W[today(t)], x = y ? w + "요일에 크게 오르던 순" + (left > 0 ? " · " + left + "종목 받는 중" : "") + " · 몇 번뿐이라 우연일 수 있어요" : "";
+    if (x && h && !e) { e = document.createElement("div"); e.id = "bxwk"; h.after(e); } if (e) { if (e.textContent !== x) e.textContent = x; e.style.display = x ? "" : "none"; }
+    document.querySelectorAll("#main .row[data-s]").forEach(function (r) {
+      var v = y && good(r.dataset.s), q = r.querySelector(".bx-wk"), z = v ? "🗓 " + w + "요일 보통 " + pc(v[0]) + (v[2] > 1 && v[4] === 1 ? " · " + kr(v[1], t) + "시에 " + v[3] + "번 중 " + v[2] + "번" : " · 시간은 매번 달라요") : y && V[r.dataset.s] ? "🗓 " + w + "요일 기록이 모자라요" : "";
+      if (!q) { if (!z) return; q = document.createElement("div"); q.className = "bx-wk"; var c = r.querySelector(".xtv"); c = c && c.closest(".sub"); if (c) c.after(q); else { c = r.querySelector(".nm"); if (!c) return; c.parentNode.appendChild(q); } } if (q.textContent !== z) q.textContent = z; q.style.display = z ? "" : "none";
+    });
+  }
+  css.textContent += ".bx-wk{order:8;flex:0 0 100%;font-size:12px;color:#FFD166;font-weight:700}#bxwk{flex:0 0 100%;font-size:11.5px;color:#A9B5C9;padding:2px 0 0}";
+  window.__wkNow = function (s) { var v = good(s); return v ? v[0] : null; };                                          // 클수록 앞. 모르면 null(꼴등)
+  var MM = document.getElementById("main"); if (MM && window.MutationObserver) new MutationObserver(paint).observe(MM, { childList: true });
+  document.addEventListener("change", function (e) { if (e.target.closest && e.target.closest("#sorts")) setTimeout(function () { sorter(); again(true); }, 0); }); setInterval(sorter, 1500);
 })(typeof window !== "undefined" ? window : globalThis);
