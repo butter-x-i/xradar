@@ -63,7 +63,7 @@
     function kis() { try { return !!(XRN.kisAsk && XRN.kisOn && XRN.kisOn()); } catch (e) { return false; } }
     function dayz() { var h = new Date(Date.now() + 324e5).getUTCHours(); return h >= 10 && h < 18; }
     function price(s) { var n = Date.now(), k = KA[s], q = Q[s]; if (k && k.l > 0 && n - k.t < 6e4) return k.l; return !(kis() && dayz()) && q && n - q.t < 3e4 ? q.p : 0; }
-    function ask(s) { var n = Date.now(), k = KA[s], q = Q[s]; SRC[s] = "한투"; if (k && n - k.t < 2e4) return k.a > 0 && k.a >= k.b ? k.a : 0; if (kis() && !(k && (k.bad || k.ask && n - k.ask > 4e3))) return 0; SRC[s] = "로빈"; return !dayz() && q && n - q.t < 2e4 && q.a >= q.b && q.up > n - 12e4 ? q.a : 0; }
+    function ask(s) { var n = Date.now(), k = KA[s], q = Q[s]; SRC[s] = "한투"; if (k && n - k.t < 2e4) return k.a > 0 && k.a >= k.b ? k.a : 0; if (kis() && !(k && (k.bad || k.ask > k.t && n - k.ask > 4e3))) return 0; SRC[s] = "로빈"; return !dayz() && q && n - q.t < 2e4 && q.a >= q.b && q.up > n - 12e4 ? q.a : 0; }
     function code(s, d) { var m = /\/info\/(20[0-2])\//.exec((items().filter(function (x) { return x.s === s; })[0] || {}).url || ""), e = m && m[1], K = window.BXKX || {}; if (!e) e = Object.keys(K).filter(function (k) { return (" " + K[k] + " ").indexOf(" " + s + " ") >= 0; })[0] || "201"; return { 201: ["NAS", "BAQ"], 200: ["NYS", "BAY"], 202: ["AMS", "BAA"] }[e][d ? 1 : 0]; }
     /* 한투 호가: 1초에 한 종목. 신호가 뜬 것(6초마다) → 산 종목과 살 값을 적은 종목(12초마다) */
     function pullK(A, B) {
