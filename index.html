@@ -61,6 +61,7 @@ SORTS.push(["drop","하락순"]);  // 버터 12/18 13:02 · 위 줄은 앱(APK)�
 SORTS.push(["acc","매집순"]);  // 버터 12/23 "매집 흔적 한 시간 전으로 · 거래대금처럼" (acc.js가 재고 cross.js가 줄 세움)
 SORTS.push(["flr","바닥 반등순"]);  // 버터 12/23 "바닥 반등순 만들어줘" (floor.js)
 SORTS.push(["wk","요일순"]);  // 버터 12/29 "요일 경향 별 정렬하고 싶어" (week.js가 재고 cross.js가 줄 세움)
+SORTS.push(["fq","자주 쏜 순"]);  // 버터 12/29 20:31 "어 만들어" (freq.js가 세고 cross.js가 줄 세움)
 TABS.splice(1, 3, ["s1","급등 초기"], ["s2","급등 진행"], ["s3","상승 지속"], ["s4","재가속"], ["s5","새 파동"]);  // 버터 12/18 22:25 "보기 5단계로" · 위 TABS 줄은 그대로 두고 여기서 바꿈
 let D = null, tab = "all", sort = "new", view = "alert", open = null, seen = null, etag = "", notify = false;
 const $ = id => document.getElementById(id);
@@ -202,7 +203,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 <script src="maejip.js"></script>
 <script src="kbar.js"></script>
 <script src="floor.js"></script>
-<script src="cross.js?1"></script>
+<script src="cross.js?2"></script>
 <script src="ping.js"></script>
 <script src="watch.js?2"></script>
 <script src="live.js"></script>
@@ -216,6 +217,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 <script src="mzeye.js?4"></script>
 <script src="surge.js?2"></script>
 <script src="week.js?2"></script>
+<script src="freq.js?1"></script>
 <script src="news.js?3"></script>
 <script src="tidy.js?2"></script>
 <script src="keep.js"></script>
