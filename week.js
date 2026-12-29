@@ -1,0 +1,61 @@
+/* 🗓 요일별 움직인 시간 (아이 12/29, 버터 "종목별로 최근 두 달간 요일별 경향을 넣어 줘" · "주포가 움직이는 시간을 보는 거야" · "완벽하진 않더라도 … 순간적으로 오르는 시간들이 있었는지 … 상승과 하락의 폭을 보는 건데")
+   자료: 로빈후드 1시간봉 두 달. 지난 데이장 거래는 거의 없어서 "데이" 칸은 데이장 전 마지막 값과 18시 첫 값만 비교. 거래대금 3천 달러가 안 되는 시간은 값이 튀어 보일 수 있어 뺌(숫자는 아이가 정함)
+   누가 샀는지는 거래 자료에 없음 → "세력"이라고 적지 않고 크게 움직인 시간만 보여 줌. 보기만: 주문·소리·알림·봇은 안 건드림. 끄기: index.html에서 이 파일 줄 하나를 지움 */
+(function (root) {
+  "use strict";
+  var BIG = .05, MIN = 3000, DAYS = 61, W = ["월", "화", "수", "목", "금"], C = [], i; C.push("데이"); for (i = 4; i < 20; i++) C.push(i);
+  var F = null; function ny(t) { F = F || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }); var o = {}; F.formatToParts(new Date(t)).forEach(function (p) { o[p.type] = p.value; }); return { d: o.year + "-" + o.month + "-" + o.day, h: +o.hour }; }
+  function wd(d) { return (new Date(d + "T00:00Z").getUTCDay() + 6) % 7; }
+  /* 지금 장의 요일. 한국 10시에 다음 날로 넘어감. 주말은 월 */
+  function today(t) { var a = ny(t), w = wd(a.d) + (a.h >= 20 ? 1 : 0); return w > 4 ? 0 : w; }
+  /* 뉴욕 시 → 지금 한국 시 (여름과 겨울이 섞여도 장 시각으로 맞춤) */
+  function kr(h, t) { var d = (new Date(t).getUTCHours() + 9 - ny(t).h + 48) % 24; return (h + d) % 24; }
+  function mid(a) { var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length; return !n ? null : n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; }
+  function top(a) { var c = {}, m = 0, L; a.forEach(function (h) { c[h] = (c[h] || 0) + 1; m = Math.max(m, c[h]); }); L = Object.keys(c).filter(function (h) { return c[h] === m; }).map(Number); return { h: L, n: m }; }
+  /* 봉들 → 요일마다 {n 날수, up/dn 하루에 가장 큰 한 시간 오름·내림, g 데이장 사이 변화, tv 거래 가장 많은 시, U/D 칸마다 5% 넘게 움직인 횟수} */
+  function calc(H, now) {
+    var D = {}, K, cut = new Date(now - DAYS * 864e5).toISOString().slice(0, 10), cur = ny(now).d, R = W.map(function () { return { n: 0, up: [], dn: [], g: [], uh: [], dh: [], tv: [], U: {}, D: {} }; });
+    (H || []).forEach(function (x) { if (!x || x.interpolated || !(+x.volume > 0)) return; var o = +x.open_price, h = +x.high_price, l = +x.low_price, c = +x.close_price, t = Date.parse(x.begins_at), a; if (!(o > 0 && h > 0 && l > 0 && c > 0) || !t) return; a = ny(t); if (a.h < 4 || a.h >= 20) return; (D[a.d] = D[a.d] || []).push([a.h, o, h, l, c, +x.volume * c]); });
+    K = Object.keys(D).sort(); K.forEach(function (d, k) {
+      if (!k || d < cut || d >= cur) return; var r = R[wd(d)]; if (!r) return; var p = D[K[k - 1]], q = D[d][0][1], g = q / p[p.length - 1][4] - 1, u = null, n = null, v = null;
+      D[d].forEach(function (b) { if (b[5] >= MIN) { var a = b[2] / q - 1, z = b[3] / q - 1; if (!u || a > u[0]) u = [a, b[0]]; if (!n || z < n[0]) n = [z, b[0]]; if (a >= BIG) r.U[b[0]] = (r.U[b[0]] || 0) + 1; if (z <= -BIG) r.D[b[0]] = (r.D[b[0]] || 0) + 1; if (!v || b[5] > v[0]) v = [b[5], b[0]]; } q = b[4]; });
+      if (!u) return; r.n++; r.g.push(g); if (g >= BIG) r.U["데이"] = (r.U["데이"] || 0) + 1; if (g <= -BIG) r.D["데이"] = (r.D["데이"] || 0) + 1; r.up.push(u[0]); r.uh.push(u[1]); r.dn.push(n[0]); r.dh.push(n[1]); r.tv.push(v[1]);
+    }); return R;
+  }
+  var api = { calc: calc, today: today, kr: kr, mid: mid, top: top, W: W, C: C }; if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
+  root.BXWK = api; if (/\/bix2\/(index\.html)?$/.test(location.pathname)) return;
+  var DB = {}, AT = {}, SEL = {}, busy = 0, css = document.createElement("style");
+  css.textContent = ".wkz{margin:8px 0 4px;background:#13233D;border:1px solid #2B3D5C;border-radius:12px;padding:10px 12px;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;color:#E8EEF8}.xlc-fs .wkz{display:none}.wkz .h{display:flex;justify-content:space-between;font-size:13px;color:#A9B5C9;font-weight:700}.wkz .a{display:block;font-size:16.5px;margin-top:3px}.wkz p{margin:3px 0 0;color:#C9D3E3}.wkz .u{color:#FF6B6B;font-weight:700}.wkz .d{color:#6CA6FF;font-weight:700}.wkz .t{display:flex;gap:5px;margin-top:8px}.wkz .t button{flex:1;min-height:44px;border:1px solid #3B4C69;background:#0B1628;color:#C9D3E3;border-radius:10px;font:700 14px/1.15 -apple-system,'Noto Sans KR',Roboto,sans-serif;padding:0}.wkz .t button.on{background:#fff;color:#0B1628;border-color:#fff}.wkz .t small{display:block;font-size:11px;font-weight:400}.wkz svg{display:block;width:100%;height:auto;margin-top:8px}.wkz .s{font-size:12.5px;color:#A9B5C9}";
+  document.head.appendChild(css);
+  function pc(v, n) { return (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(n || 0) + "%"; }
+  function hrs(o, t) { return o.h.slice(0, 2).map(function (h) { return kr(h, t) + "시"; }).join("와 ") + (o.h.length > 2 ? " 등" : ""); }
+  function plot(r, t) {
+    var x0 = 2, w = 17.4, m = 58, s = 40 / Math.max(3, r.n), h = '<svg viewBox="0 0 300 118" role="img" aria-label="시간마다 5% 넘게 움직인 횟수"><path d="M0 58H300" stroke="#3B4C69"/>';
+    C.forEach(function (c, i) {
+      var x = x0 + i * w, u = r.U[c] || 0, d = r.D[c] || 0; if (u) h += '<rect x="' + x.toFixed(1) + '" y="' + (m - 1 - u * s).toFixed(1) + '" width="13" height="' + (u * s).toFixed(1) + '" rx="2" fill="#FF6B6B"/><text x="' + (x + 6.5).toFixed(1) + '" y="' + (m - 4 - u * s).toFixed(1) + '" fill="#E8EEF8" font-size="10" text-anchor="middle">' + u + "</text>";
+      if (d) h += '<rect x="' + x.toFixed(1) + '" y="' + (m + 1) + '" width="13" height="' + (d * s).toFixed(1) + '" rx="2" fill="#4F8DF0"/>' + '<text x="' + (x + 6.5).toFixed(1) + '" y="' + (m + 10.5 + d * s).toFixed(1) + '" fill="#E8EEF8" font-size="10" text-anchor="middle">' + d + "</text>";
+      if (!i || i % 2) h += '<text x="' + (x + 6.5).toFixed(1) + '" y="116" fill="#A9B5C9" font-size="10" text-anchor="middle">' + (i ? kr(c, t) + "시" : "데이") + "</text>";
+    }); return h + "</svg>";
+  }
+  function html(s) {
+    var t = Date.now(), o = DB[s], n = today(t), k = SEL[s] == null ? n : SEL[s], h = '<div class="h"><span>🗓 요일별 움직인 시간 (최근 두 달)</span></div>', r, u, d, dn;
+    if (!o) return h + "<p>두 달치를 받는 중이에요</p>"; if (o === 1 || !o.some(function (x) { return x.n; })) return h + "<p>두 달치 자료를 못 받았거나 거래가 거의 없었어요</p>";
+    h += '<div class="t">' + W.map(function (x, i) { return '<button type="button" data-w="' + i + '"' + (i === k ? ' class="on"' : "") + ">" + x + "<small>" + (i === n ? "오늘" : o[i].n + "번") + "</small></button>"; }).join("") + "</div>"; r = o[k]; if (!r.n) return h + "<p>" + W[k] + "요일에는 거래가 거의 없었어요</p>";
+    u = top(r.uh); d = top(r.dh); dn = r.g.filter(function (x) { return x < 0; }).length;
+    h += '<b class="a">' + W[k] + "요일 " + r.n + "번 중 " + u.n + "번은 " + hrs(u, t) + "에 가장 크게 올랐어요</b>" + "<p>가장 크게 오른 한 시간: 보통 <span class='u'>" + pc(mid(r.up)) + "</span>, 최고 <span class='u'>" + pc(Math.max.apply(null, r.up)) + "</span></p><p>가장 크게 내린 한 시간: 보통 <span class='d'>" + pc(mid(r.dn)) + "</span>, " + hrs(d, t) + " (" + d.n + "번)</p><p>데이장이 끝났을 때: " + r.n + "번 중 " + dn + "번 내려 있었어요. 보통 " + pc(mid(r.g), 1) + "</p>" + plot(r, t);
+    return h + "<p class='s'>막대는 한 시간에 5% 넘게 <span class='u'>오른</span> 횟수와 <span class='d'>내린</span> 횟수예요. 데이장 안의 움직임은 지난 자료가 없어 끝난 값만 봐요. 누가 샀는지는 알 수 없고, 요일마다 " + r.n + "번 안팎뿐이라 우연일 수 있어요</p>";
+  }
+  function pull(s) {
+    var n = Date.now(); if (busy && n - busy < 15e3 || n - (AT[s] || 0) < (DB[s] && DB[s] !== 1 ? 36e5 : 6e4) || !window.BXAC || !BXAC.ask) return; busy = n; AT[s] = n;
+    BXAC.ask("req", ["https://api.robinhood.com/marketdata/historicals/?symbols=" + s + "&interval=hour&span=3month&bounds=24_7"], function (d) { busy = 0; var r = d && d.results && d.results[0]; try { if (r && r.symbol === s && (r.historicals || []).length) DB[s] = calc(r.historicals, Date.now()); else DB[s] = DB[s] || 1; } catch (e) { DB[s] = DB[s] || 1; } tick(); });
+  }
+  function sym(n) { var s = ((n.querySelector(".fsn") || {}).textContent || "").trim(), r = n.closest("[data-s]"); return s || (r ? r.dataset.s : ""); }
+  function tick() {
+    if (document.hidden) return; [].forEach.call(document.querySelectorAll(".xlc"), function (n) {
+      var t = n.querySelector(".sgz") || n.querySelector(".mzy") || n.querySelector(".bx-gd"), s, g, h; if (!t || !n.offsetWidth || !/^[A-Z.]{1,6}$/.test(s = sym(n))) return; g = n.querySelector(".wkz");
+      if (!g) { g = document.createElement("div"); g.className = "wkz"; g.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("[data-w]"); if (b) { SEL[sym(n)] = +b.dataset.w; tick(); } }); ["touchstart", "touchmove", "pointerdown", "wheel"].forEach(function (k) { g.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); }); }
+      if (g.previousSibling !== t && !(t.nextSibling && t.nextSibling.className === "sgz")) t.parentNode.insertBefore(g, t.nextSibling); pull(s); h = html(s); if (g.__h !== h) { g.innerHTML = h; g.__h = h; }
+    });
+  }
+  api.html = html; setInterval(tick, 900);
+})(typeof window !== "undefined" ? window : globalThis);
