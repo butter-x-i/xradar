@@ -8,6 +8,11 @@
   function wd(d) { return (new Date(d + "T00:00Z").getUTCDay() + 6) % 7; }
   /* 지금 장의 요일. 한국 10시에 다음 날로 넘어감. 주말은 월 */
   function today(t) { var a = ny(t), w = wd(a.d) + (a.h >= 20 ? 1 : 0); return w > 4 ? 0 : w; }
+  /* 오늘 요일부터 장이 열리는 차례 (버터 12/30 16:01 "요일순 오늘 기준으로 하고 그다음은 내일 모레 순"). 수요일이면 수 목 금 월 화 */
+  function turn(n) { return [0, 1, 2, 3, 4].map(function (i) { return (n + i) % 5; }); }
+  function near(k, n) { return ["오늘", "내일", "모레"][(k - n + 7) % 7] || ""; }
+  /* 종목의 다섯 요일 [보통 폭, 시, 번, 날수, 시 개수] → 가장 크게 오르던 요일 {k, v, g 오늘부터 몇 번째 장}. m번이 안 되는 요일은 안 봄 */
+  function best(A, n, m) { var o = null; turn(n).forEach(function (k, g) { var v = A && A[k]; if (v && v[3] >= m && (!o || v[0] > o.v[0])) o = { k: k, v: v, g: g }; }); return o; }
   /* 뉴욕 시 → 지금 한국 시 (여름과 겨울이 섞여도 장 시각으로 맞춤) */
   function kr(h, t) { var d = (new Date(t).getUTCHours() + 9 - ny(t).h + 48) % 24; return (h + d) % 24; }
   function mid(a) { var b = a.slice().sort(function (x, y) { return x - y; }), n = b.length; return !n ? null : n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; }
@@ -23,7 +28,7 @@
       if (!u) return; r.n++; r.g.push(g); add(r, "데이", g, g); r.up.push(u[0]); r.uh.push(u[1]); r.dn.push(n[0]); r.dh.push(n[1]); r.tv.push(v[1]);
     }); return R;
   }
-  var api = { calc: calc, today: today, kr: kr, mid: mid, top: top, W: W, C: C }; if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
+  var api = { calc: calc, today: today, kr: kr, mid: mid, top: top, W: W, C: C, turn: turn, near: near, best: best }; if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.BXWK = api; if (/\/bix2\/(index\.html)?$/.test(location.pathname)) return;
   var DB = {}, AT = {}, SEL = {}, busy = 0, css = document.createElement("style");
   css.textContent = ".wkz{margin:8px 0 4px;background:#13233D;border:1px solid #2B3D5C;border-radius:12px;padding:10px 12px;font:14px/1.45 -apple-system,'Noto Sans KR',Roboto,sans-serif;color:#E8EEF8}.xlc-fs .wkz{display:none}.wkz .h{display:flex;justify-content:space-between;font-size:13px;color:#A9B5C9;font-weight:700}.wkz{word-break:keep-all}.wkz .a{display:block;font-size:16.5px;margin-top:9px}.wkz p{margin:3px 0 0;color:#C9D3E3}.wkz .u{color:#FF6B6B;font-weight:700}.wkz .d{color:#6CA6FF;font-weight:700}.wkz .t{display:flex;gap:5px;margin-top:8px}.wkz .t button{flex:1;min-height:44px;border:1px solid #3B4C69;background:#0B1628;color:#C9D3E3;border-radius:10px;font:700 14px/1.15 -apple-system,'Noto Sans KR',Roboto,sans-serif;padding:0}.wkz .t button.on{background:#fff;color:#0B1628;border-color:#fff}.wkz .t small{display:block;font-size:11px;font-weight:400}.wkz svg{display:block;width:100%;height:auto;margin-top:8px}.wkz .s{font-size:12.5px;color:#A9B5C9}";
@@ -41,7 +46,7 @@
   function html(s) {
     var t = Date.now(), o = DB[s], n = today(t), k = SEL[s] == null ? n : SEL[s], h = '<div class="h"><span>🗓 요일별 움직인 시간 (최근 두 달)</span></div>', r, u, d, dn;
     if (!o) return h + "<p>두 달치를 받는 중이에요</p>"; if (o === 1 || !o.some(function (x) { return x.n; })) return h + "<p>두 달치 자료를 못 받았거나 거래가 거의 없었어요</p>";
-    h += '<div class="t">' + W.map(function (x, i) { return '<button type="button" data-w="' + i + '"' + (i === k ? ' class="on"' : "") + ">" + x + "<small>" + (i === n ? "오늘" : o[i].n + "번") + "</small></button>"; }).join("") + "</div>"; r = o[k]; if (!r.n) return h + "<p>" + W[k] + "요일에는 거래가 거의 없었어요</p>";
+    h += '<div class="t">' + turn(n).map(function (i) { return '<button type="button" data-w="' + i + '"' + (i === k ? ' class="on"' : "") + ">" + W[i] + "<small>" + (near(i, n) || o[i].n + "번") + "</small></button>"; }).join("") + "</div>"; r = o[k]; if (!r.n) return h + "<p>" + W[k] + "요일에는 거래가 거의 없었어요</p>";
     u = top(r.uh); d = top(r.dh); dn = r.g.filter(function (x) { return x < 0; }).length;
     h += '<b class="a">' + W[k] + "요일 " + r.n + "번" + (u.n < 2 ? ", 크게 오른 시간이 매번 달랐어요" : " 중 " + u.n + "번은 " + (u.h.length > 1 ? "각각 " : "") + hrs(u, t) + "에 가장 크게 올랐어요") + "</b>" + "<p>그 한 시간에 보통 <span class='u'>" + pc(mid(r.up)) + "</span>, 가장 컸을 때 <span class='u'>" + pc(Math.max.apply(null, r.up)) + "</span></p><p>가장 크게 내린 한 시간엔 보통 <span class='d'>" + pc(mid(r.dn)) + "</span>" + (d.n < 2 ? "" : "<br>" + r.n + "번 중 " + d.n + "번은 " + (d.h.length > 1 ? "각각 " : "") + hrs(d, t)) + "</p><p>데이장이 끝났을 때 " + r.n + "번 중 " + dn + "번 내려 있었어요<br>전날 끝과 견줘 보통 " + pc(mid(r.g), 1) + "</p>" + plot(r, t);
     return h + "<p class='s'>막대는 그 시간에 평균 몇 % <span class='u'>올랐고</span> <span class='d'>내렸는지</span>예요. 데이장 안의 움직임은 지난 자료가 없어 끝난 값만 봐요. 누가 샀는지는 알 수 없고, 요일마다 " + r.n + "번 안팎뿐이라 우연일 수 있어요</p>";
@@ -59,34 +64,34 @@
     });
   }
   api.html = html; setInterval(tick, 900);
-  /* 요일순 정렬 (와이 12/29, 버터 "요일 경향 별 정렬하고 싶어"): 오늘 요일에 "가장 크게 오른 한 시간"의 보통 폭이 큰 종목부터. 위 칸의 첫 숫자와 같은 셈
-     그 요일이 3번이 안 되면 꼴등. 정렬을 골랐을 때만 다섯 종목씩 받고, 그날 잰 값은 폰에 적어 두고 다시 씀 */
-  var KEY = "bx:wks", MINN = 3, V = {}, VD = "", TRY = {}, going = 0, goAt = 0, drawn = 0, left = 0;
+  /* 요일순 정렬 (와이 12/29, 버터 "요일 경향 별 정렬하고 싶어"): 종목마다 "가장 크게 오른 한 시간"의 보통 폭이 가장 큰 요일을 찾아, 그 요일이 오늘인 종목 → 내일 → 모레 차례로 세움(버터 12/30). 같은 요일 안에서는 폭이 큰 것부터. 위 칸의 첫 숫자와 같은 셈
+     3번이 안 되는 요일은 안 보고, 다 모자라면 꼴등. 정렬을 골랐을 때만 다섯 종목씩 받고, 그날 잰 값은 폰에 적어 두고 다시 씀 */
+  var KEY = "bx:wks2", MINN = 3, V = {}, VD = "", TRY = {}, going = 0, goAt = 0, drawn = 0, left = 0;
   function dkey() { var t = Date.now(); return new Date(t - 36e5).toISOString().slice(0, 10) + "/" + today(t); }              // 한국 10시에 바뀜
-  function sum(R) { var r = R[today(Date.now())], u = r && r.n ? top(r.uh) : null; return u ? [+mid(r.up).toFixed(4), u.h[0], u.n, r.n, u.h.length] : [0, 0, 0, 0, 0]; }
+  function sum(R) { return R.map(function (r) { var u = r.n ? top(r.uh) : null; return u ? [+mid(r.up).toFixed(4), u.h[0], u.n, r.n, u.h.length] : [0, 0, 0, 0, 0]; }); }
   function same() { var k = dkey(); if (VD === k) return; VD = k; V = {}; TRY = {}; try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && o.d === k && o.V) V = o.V; } catch (e) {} }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify({ d: VD, V: V })); } catch (e) {} }
   function picked() { var a = document.getElementById("xsortSel"), b = document.querySelector(".bx-x2 select"); return !!(a && a.value === "o:wk" || b && b.value === "wk"); }
-  function good(s) { var v = V[s]; return v && v[3] >= MINN ? v : null; }
+  function good(s) { return best(V[s], today(Date.now()), MINN); }
   function again(f) { var n = Date.now(); if (window.__xRender && (f || n - drawn > 4e3)) { drawn = n; try { window.__xRender(); } catch (e) {} } }
   function sorter() {
     if (document.hidden) return; var y = picked(), n = Date.now(); if (y) { same(); if (going && n - goAt > 2e4) going = 0;
       var I = ((window.__xD && window.__xD.items) || []).map(function (x) { return x.s; }).filter(function (s) { return /^[A-Z.]{1,8}$/.test(s) && !V[s]; }), L = I.filter(function (s) { return n - (TRY[s] || 0) > 12e4; }).slice(0, 5); left = I.length;
       if (L.length && !going && window.BXAC && BXAC.ask) { going = 1; goAt = n; L.forEach(function (s) { TRY[s] = n; });
-        BXAC.ask("req", ["https://api.robinhood.com/marketdata/historicals/?symbols=" + L.join(",") + "&interval=hour&span=3month&bounds=24_7"], function (d) { going = 0; ((d && d.results) || []).forEach(function (r) { if (!r || !r.symbol || !(r.historicals || []).length) return; try { var R = calc(r.historicals, Date.now()); DB[r.symbol] = R; AT[r.symbol] = Date.now(); V[r.symbol] = sum(R); } catch (e) {} }); if (d && d.results) L.forEach(function (s) { if (!V[s]) V[s] = [0, 0, 0, 0, 0]; }); left = I.filter(function (s) { return !V[s]; }).length; keep(); again(left <= 0); paint(); });
+        BXAC.ask("req", ["https://api.robinhood.com/marketdata/historicals/?symbols=" + L.join(",") + "&interval=hour&span=3month&bounds=24_7"], function (d) { going = 0; ((d && d.results) || []).forEach(function (r) { if (!r || !r.symbol || !(r.historicals || []).length) return; try { var R = calc(r.historicals, Date.now()); DB[r.symbol] = R; AT[r.symbol] = Date.now(); V[r.symbol] = sum(R); } catch (e) {} }); if (d && d.results) L.forEach(function (s) { if (!V[s]) V[s] = []; }); left = I.filter(function (s) { return !V[s]; }).length; keep(); again(left <= 0); paint(); });
       } }
     paint();
   }
   function paint() {
-    var y = picked(), h = document.getElementById("sorts"), e = document.getElementById("bxwk"), t = Date.now(), w = W[today(t)], x = y ? w + "요일에 크게 오르던 순" + (left > 0 ? " · " + left + "종목 받는 중" : "") + " · 몇 번뿐이라 우연일 수 있어요" : "";
+    var y = picked(), h = document.getElementById("sorts"), e = document.getElementById("bxwk"), t = Date.now(), n = today(t), x = y ? "가장 크게 오르던 요일이 " + turn(n).map(function (k) { return W[k]; }).join("→") + " 차례" + (left > 0 ? " · " + left + "종목 받는 중" : "") + " · 몇 번뿐이라 우연일 수 있어요" : "";
     if (x && h && !e) { e = document.createElement("div"); e.id = "bxwk"; h.after(e); } if (e) { if (e.textContent !== x) e.textContent = x; e.style.display = x ? "" : "none"; }
     document.querySelectorAll("#main .row[data-s]").forEach(function (r) {
-      var v = y && good(r.dataset.s), q = r.querySelector(".bx-wk"), z = v ? "🗓 " + w + "요일 보통 " + pc(v[0]) + (v[2] > 1 && v[4] === 1 ? " · " + kr(v[1], t) + "시에 " + v[3] + "번 중 " + v[2] + "번" : " · 시간은 매번 달라요") : y && V[r.dataset.s] ? "🗓 " + w + "요일 기록이 모자라요" : "";
+      var v = y && good(r.dataset.s), q = r.querySelector(".bx-wk"), z = v ? "🗓 " + (near(v.k, n) ? near(v.k, n) + " " : "") + W[v.k] + "요일에 가장 셈 · 보통 " + pc((v = v.v)[0]) + (v[2] > 1 && v[4] === 1 ? " · " + kr(v[1], t) + "시에 " + v[3] + "번 중 " + v[2] + "번" : " · 시간은 매번 달라요") : y && V[r.dataset.s] ? "🗓 요일 기록이 모자라요" : "";
       if (!q) { if (!z) return; q = document.createElement("div"); q.className = "bx-wk"; var c = r.querySelector(".xtv"); c = c && c.closest(".sub"); if (c) c.after(q); else { c = r.querySelector(".nm"); if (!c) return; c.parentNode.appendChild(q); } } if (q.textContent !== z) q.textContent = z; q.style.display = z ? "" : "none";
     });
   }
   css.textContent += ".bx-wk{order:8;flex:0 0 100%;font-size:12px;color:#FFD166;font-weight:700}#bxwk{flex:0 0 100%;font-size:11.5px;color:#A9B5C9;padding:2px 0 0}";
-  window.__wkNow = function (s) { var v = good(s); return v ? v[0] : null; };                                          // 클수록 앞. 모르면 null(꼴등)
+  window.__wkNow = function (s) { var v = good(s); return v ? (5 - v.g) * 1e3 + v.v[0] : null; };                      // 클수록 앞. 오늘 요일이 맨 앞. 모르면 null(꼴등)
   var MM = document.getElementById("main"); if (MM && window.MutationObserver) new MutationObserver(paint).observe(MM, { childList: true });
   document.addEventListener("change", function (e) { if (e.target.closest && e.target.closest("#sorts")) setTimeout(function () { sorter(); again(true); }, 0); }); setInterval(sorter, 1500);
 })(typeof window !== "undefined" ? window : globalThis);
