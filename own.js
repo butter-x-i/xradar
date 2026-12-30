@@ -37,7 +37,8 @@
     D.feed = D.feed.map(function (x) { if (!x || x.c !== "hold" && !OF.test(x.tx || "")) return x; var N = A.concat(B.filter(function (s) { return x.t * 1e3 <= f[s]; })), t = N.length ? cut(x.tx, N) : x.tx; if (t === x.tx) return x; if (!t) return null; var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.tx = t; if (Array.isArray(x.s)) y.s = x.s.filter(function (s) { return N.indexOf(s) < 0; }); return y; }).filter(Boolean);
   }
   function freed(D) { var L = D && D.items, o = nos(); if (!Array.isArray(L)) return; L.forEach(function (x) { if (x && o[x.s] && !x.hold && !x.hold0) { fk(x.s, Date.now()); mark(x.s, 0); } }); }
-  function take(D) { if (!D) return; freed(D); clean(D.items); feed(D); }
+  var BETA = /\/bix2\//.test((g.location || {}).pathname || "");   // 베타는 앱 기록을 읽기만 함
+  function take(D) { if (!D) return; if (!BETA) freed(D); clean(D.items); feed(D); }
   /* 한 번만: 12/29 나우에서 "안 샀어요, 삭제"를 누른 것과 AMOD(버터 "나 이거 안 샀는데", "지워")를 안 들고 있는 것으로 옮김 */
   function once() { var k = "bx:no1230", d; try { if (g.localStorage.getItem(k)) return; g.localStorage.setItem(k, "1"); d = JSON.parse(g.localStorage.getItem("bx:nowdel")) || {}; } catch (e) { d = d || {}; } Object.keys(d).forEach(function (s) { if (!all()[s] && !nos()[s]) mark(s, Date.now()); }); if (!isNo("AMOD")) { X.drop("AMOD"); mark("AMOD", Date.now()); } }
   function put(k, s, p, q) { if (!/^[A-Z.]{1,8}$/.test(s)) return false; var L = load(); if (k === "b") { if (nos()[s]) mark(s, 0); fk(s, 0); } L.push({ id: Date.now(), t: Date.now(), k: k, s: s, p: p > 0 ? +p : null, q: q > 0 ? +q : null }); try { g.localStorage.setItem(K, JSON.stringify(L)); return true; } catch (e) { return false; } }
@@ -46,6 +47,6 @@
     no: function (s) { var D = X.drop(s), ok = mark(s, Date.now()); clean((g.__xD || {}).items); feed(g.__xD); return { s: s, D: D, ok: ok && !all()[s] }; },
     yes: function (u) { mark(u.s, 0); if (u.D.length) X.back(u.D); ((g.__xD || {}).items || []).forEach(function (x) { if (x.s === u.s && x.hold0) { x.hold = x.hold0; delete x.hold0; } }); } };
   /* 레이더 자료가 새로 올 때마다 그리기 전에 뺌 */
-  if (g.document) { once(); var xd = g.__xD; try { take(xd); } catch (e) {} try { Object.defineProperty(g, "__xD", { configurable: true, enumerable: true, get: function () { return xd; }, set: function (v) { xd = v; try { take(v); } catch (e) {} } }); } catch (e) {} }
+  if (g.document) { if (!BETA) once(); var xd = g.__xD; try { take(xd); } catch (e) {} try { Object.defineProperty(g, "__xD", { configurable: true, enumerable: true, get: function () { return xd; }, set: function (v) { xd = v; try { take(v); } catch (e) {} } }); } catch (e) {} }
   g.BXOW = X; if (typeof module !== "undefined" && module.exports) module.exports = X;
 })(typeof window !== "undefined" ? window : globalThis);
